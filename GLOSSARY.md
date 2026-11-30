@@ -39,3 +39,7 @@ _Avoid_: módulo, sección, chunk
 **Reporte de seguridad**:
 Documento final de `security-council` con los hallazgos priorizados por severidad.
 _Avoid_: informe, auditoría (como documento)
+
+**Orquestador**:
+Sesión Gemini Neon que conduce `security-council`: arma el mapa, lanza a los auditores, sintetiza los hallazgos y escribe el reporte. No tiene override (ADR-0001).
+_Avoid_: líder, coordinador, delegado
