@@ -148,10 +148,15 @@ check_readme_rows() {
     fail
     return
   fi
+  # Solo cuenta la sección "## Skills": desde su encabezado hasta el próximo "## ".
+  local table
+  table=$(tr -d '\r' < "$ROOT/README.md" | awk '
+    /^## / { insec = ($0 == "## Skills"); next }
+    insec { print }')
   for d in "$ROOT"/skills/*/; do
     [ -f "$d/SKILL.md" ] || continue
     name=$(basename "$d")
-    tr -d '\r' < "$ROOT/README.md" | grep -qF "| \`$name\` |" \
+    printf '%s\n' "$table" | grep -qF "| \`$name\` |" \
       || out="$out  skills/$name: no tiene fila en la tabla de skills del README.md (falta una fila que empiece con | \`$name\` |)"$'\n'
   done
   if [ -n "$out" ]; then

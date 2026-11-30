@@ -145,6 +145,19 @@ r=$(fresh_copy readme-row-deleted)
 sed -i '/^| `council` |/d' "$r/README.md"
 expect readme-row-deleted "$r" 1 'skills/council: no tiene fila'
 
+# 6c. Una fila fuera de la tabla de skills (otra sección del README) no cuenta.
+r=$(fresh_copy readme-row-elsewhere)
+mkdir -p "$r/skills/solo-afuera"
+printf -- '---
+name: solo-afuera
+description: fake para selftest
+---
+
+# solo-afuera
+' > "$r/skills/solo-afuera/SKILL.md"
+printf '\n## Otra sección\n\n| `solo-afuera` | x | x | x |\n' >> "$r/README.md"
+expect readme-row-elsewhere "$r" 1 'skills/solo-afuera: no tiene fila'
+
 echo
 if [ $failures = 0 ]; then echo "SELFTEST: todos los escenarios ok"; exit 0
 else echo "SELFTEST: $failures escenario(s) mal"; exit 1; fi
