@@ -139,9 +139,39 @@ check_derived() {
   fi
 }
 
+# --- Chequeo 4: toda skill de skills/ tiene su fila en el README ----------
+check_readme_rows() {
+  local out="" d name
+  if [ ! -f "$ROOT/README.md" ]; then
+    echo "FAIL skills en el README:"
+    echo "  README.md: no existe en $ROOT"
+    fail
+    return
+  fi
+  # Solo cuenta la sección "## Skills": desde su encabezado hasta el próximo "## ".
+  local table
+  table=$(tr -d '\r' < "$ROOT/README.md" | awk '
+    /^## / { insec = ($0 == "## Skills"); next }
+    insec { print }')
+  for d in "$ROOT"/skills/*/; do
+    [ -f "$d/SKILL.md" ] || continue
+    name=$(basename "$d")
+    printf '%s\n' "$table" | grep -q "^| \`$name\` |" \
+      || out="$out  skills/$name: no tiene fila en la tabla de skills del README.md (falta una fila que empiece con | \`$name\` |)"$'\n'
+  done
+  if [ -n "$out" ]; then
+    echo "FAIL skills en el README:"
+    printf '%s' "$out"
+    fail
+  else
+    echo "PASS skills en el README"
+  fi
+}
+
 echo "verify-mstack check-static sobre $ROOT"
 check_foundation_clean
 check_names
 check_derived
+check_readme_rows
 [ $status = 0 ] && echo "RESULTADO: todo en verde" || echo "RESULTADO: hay chequeos en rojo"
 exit $status

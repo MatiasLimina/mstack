@@ -33,7 +33,7 @@ vienen exactamente cuatro H2, en este orden: `Sub-features`, `How to get to it
 
 ## Features
 
-- [Chequeos estáticos](./static-checks.md): fundación sin OpenSpec, `name:` igual a la carpeta, derivadas con Origen y NOTICE, y el selftest que inyecta cada falla.
+- [Chequeos estáticos](./static-checks.md): fundación sin OpenSpec, `name:` igual a la carpeta, derivadas con Origen y NOTICE, fila de cada skill en el README, y el selftest que inyecta cada falla.
 - [Instalar las skills desde el repo](./install-from-repo.md): lleva `skills/` a `~/.claude/skills/` con backup y restore, y es la precondición de la corrida de punta a punta.
 - [Cadena de fundación de punta a punta](./foundation-chain.md): desde un repo vacío hasta KB, glosario, ADRs, el issue de roadmap y AGENTS.md, con todas las verificaciones de #10.
 - [Regenerar AGENTS.md sin pisar `## Agent skills`](./agent-instruction-rerun.md): la segunda corrida de `agent-instruction` después de `/setup-matt-pocock-skills`.
