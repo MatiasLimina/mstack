@@ -151,8 +151,8 @@ check_readme_rows() {
   for d in "$ROOT"/skills/*/; do
     [ -f "$d/SKILL.md" ] || continue
     name=$(basename "$d")
-    tr -d '' < "$ROOT/README.md" | grep -qF "| \`$name\` |"       || out="$out  skills/$name: no tiene fila en la tabla de skills del README.md (falta una fila que empiece con | \`$name\` |)"$'
-'
+    tr -d '\r' < "$ROOT/README.md" | grep -qF "| \`$name\` |" \
+      || out="$out  skills/$name: no tiene fila en la tabla de skills del README.md (falta una fila que empiece con | \`$name\` |)"$'\n'
   done
   if [ -n "$out" ]; then
     echo "FAIL skills en el README:"
