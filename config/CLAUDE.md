@@ -24,7 +24,8 @@ GitHub Issues y cada ticket se cierra con su propio PR.
 
 ```
 /mattpocock-skills:grill-with-docs ─┬─ (trabado / dudas de diseño) ──→ council
-                                    └─ (cómo se ve algo) ──→ /design-studio → docs/design/
+                                    ├─ (cómo se ve algo) ──→ /design-studio → docs/design/
+                                    └─ (dudas de seguridad) ──→ /security-council → docs/security/
           ▼
 /mattpocock-skills:to-spec        → issue de spec en GitHub
           ▼
@@ -148,10 +149,12 @@ Las skills leen estos valores; si falta alguno, usan su default.
 
 Si no tenés acceso al modelo asignado, usá `sonnet` y seguí.
 
-Overrides de skills: ninguno. `gemini-loop`, `council`, `babysit-pr` y
-`design-studio` usan sus defaults. Para cambiar uno, agregalo acá como
-`skill: valor` (p. ej. `council — tercer miembro: <proveedor/modelo>` o
-`design-studio — líder: <proveedor/modelo>`); solo lo que difiera del default.
+Overrides de skills: ninguno. `gemini-loop`, `council`, `babysit-pr`,
+`design-studio` y `security-council` usan sus defaults. Para cambiar uno,
+agregalo acá como `skill: valor` (p. ej. `council — tercer miembro:
+<proveedor/modelo>`, `design-studio — líder: <proveedor/modelo>` o
+`security-council — auditor carbon: <proveedor/modelo>`); solo lo que difiera
+del default.
 
 ## Memoria (engram)
 
