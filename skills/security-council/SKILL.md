@@ -35,7 +35,8 @@ Dos chequeos, en este orden. Si uno falla, frená y reportá el motivo.
 1. **Sesión en Gemini Neon.** Si corrés en otro modelo, decile al usuario que
    cambie el modelo del hilo a Gemini Neon en T3 Code (selector de modelo) y
    que vuelva a invocar `/security-council`.
-2. **`orchestrator_capabilities` disponible.** Llamala y resolvé los dos
+2. **`orchestrator_capabilities` disponible.** Leé "Overrides de skills" en
+   `~/.claude/CLAUDE.md` (Neon no lo carga solo), llamala y resolvé los dos
    auditores. Sin ella (fuera de T3 Code) reportá el bloqueo y terminá: la
    skill corre completa o no corre.
 
@@ -70,20 +71,26 @@ Criterio de cierre: stack nombrado, con cada contradicción anotada.
 
 ## 3. Mapa
 
-Lanzá el agente `scout` para armar el **mapa de superficie de ataque**: rutas
+Lanzá el scout con `delegate_task` (`claudeAgent` / `claude-haiku-5-5`, effort
+`medium`, `role: "research"`, solo lectura) para armar el **mapa de superficie
+de ataque**: rutas
 y líneas agrupadas por categoría (entradas y rutas, autenticación y
 autorización, manejo de secretos, configuración de seguridad, dependencias),
 sin conclusiones ni juicios. Pasale el alcance y el stack. En una Consulta, el
-mapa corre cuando la consulta toca código existente.
+mapa corre cuando la consulta toca código existente; si no lo toca, el paso se
+saltea y el alcance es el stack y el punto de integración previsto.
 
-Criterio de cierre: cada categoría tiene sus rutas o dice "sin entradas".
+Criterio de cierre: cada categoría tiene sus rutas o dice "sin entradas", o la
+Consulta no toca código existente y el mapa quedó salteado.
 
 ## 4. Escáneres
 
 Buscá en el PATH los escáneres deterministas conocidos (de secretos, de
 dependencias, de patrones de código: por ejemplo `gitleaks`, `trufflehog`,
 `osv-scanner`, `npm audit`, `pip-audit`, `semgrep`, `trivy`, según el stack) y
-corré los instalados. Su salida es evidencia para los auditores.
+corré los instalados. Su salida es evidencia para los auditores. Corré los
+escáneres de secretos con su opción de redacción cuando la tengan (por ejemplo
+`gitleaks --redact`), para que el valor no quede en la salida de la herramienta.
 
 Enmascarala antes de que llegue al brief o al reporte: de los escáneres de
 secretos dejá ruta:línea y tipo de secreto, y reemplazá el valor por `***`.
@@ -122,7 +129,8 @@ contiene:
   limitan al mapa.
 
 Con el primer resultado, verificá cada uno de sus hallazgos contra el código
-(confirmado o refutado) mientras el otro auditor sigue. Si un auditor falla o
+(o, en una Consulta sin código, contra el stack y el punto de integración):
+confirmado o refutado, mientras el otro auditor sigue. Si un auditor falla o
 no responde, reportalo y que el usuario decida si seguís con uno solo o
 abortás.
 
@@ -142,11 +150,13 @@ y cada hallazgo del primero está verificado.
    lanzá una `delegate_task` nueva por auditor, cuyo brief contiene solo ese
    hallazgo, el argumento del otro auditor y la evidencia. Las demás
    discrepancias no la necesitan.
-5. Ordená por severidad y, en una Consulta, dentro de cada nivel de menor a
+5. Sumá las contradicciones de stack del paso 2 como hallazgos de severidad
+   baja con origen **orquestador**, con la evidencia de la doc y del código.
+6. Ordená por severidad y, en una Consulta, dentro de cada nivel de menor a
    mayor esfuerzo.
 
-Criterio de cierre: todo hallazgo reportado tiene origen, evidencia
-`archivo:línea` y medida, y ninguno queda sin verificar o sin destino
+Criterio de cierre: todo hallazgo reportado tiene origen, evidencia (con el
+formato de [formato.md](formato.md)) y medida, y ninguno queda sin verificar o sin destino
 (hallazgo o Descartado).
 
 ## 8. Reporte

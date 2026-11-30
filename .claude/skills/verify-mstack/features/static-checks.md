@@ -3,7 +3,8 @@
 Antes de mergear, el dev quiere saber en segundos, sin correr agentes, si el
 repo rompió alguna regla de forma: una skill de fundación que vuelve a
 mencionar OpenSpec, una skill cuyo `name:` no coincide con su carpeta (y por eso
-no se invoca con su nombre) o una skill derivada sin crédito.
+no se invoca con su nombre), una skill derivada sin crédito o una skill sin
+fila en la tabla del README.
 
 ## Sub-features
 
@@ -11,6 +12,7 @@ no se invoca con su nombre) o una skill derivada sin crédito.
 - `static-foundation-absent` no falla por una skill de fundación que todavía no está en el repo; la nombra como no revisada.
 - `static-names` falla si el `name:` del frontmatter de una skill (de `skills/` o de `.claude/skills/`) no coincide con su carpeta, o si falta el frontmatter.
 - `static-derived` falla si una skill con `<!-- Origen:` no figura en NOTICE, si una skill de fundación no tiene Origen o si NOTICE lista una skill que no existe o no tiene Origen.
+- `static-readme-rows` falla si una carpeta de `skills/` no tiene una fila que empiece con `` | `<nombre>` | `` en la sección `## Skills` del README, y nombra la skill.
 - `static-selftest` prueba que cada uno de los chequeos anteriores falla ante la falla inyectada.
 
 ## How to get to it (user POV)
@@ -26,7 +28,7 @@ Preconditions:
 - `doctor.sh` sin `MAL`.
 - `OUT` creado.
 
-- **Chequeos sobre el repo.** Corré `bash .claude/skills/verify-mstack/scripts/check-static.sh 2>&1 | tee "$OUT/static.txt"; echo "exit=${PIPESTATUS[0]}" | tee -a "$OUT/static.txt"`. Hay tres líneas `PASS`/`FAIL` y `RESULTADO`. El exit es `0` solo si las tres pasan. Contrastalo con la tabla de resultados esperados de `SKILL.md`.
+- **Chequeos sobre el repo.** Corré `bash .claude/skills/verify-mstack/scripts/check-static.sh 2>&1 | tee "$OUT/static.txt"; echo "exit=${PIPESTATUS[0]}" | tee -a "$OUT/static.txt"`. Hay cuatro líneas `PASS`/`FAIL` y `RESULTADO`. El exit es `0` solo si las cuatro pasan. Contrastalo con la tabla de resultados esperados de `SKILL.md`.
 - **Falla inyectada.** Corré `bash .claude/skills/verify-mstack/scripts/selftest.sh "$OUT" 2>&1 | tee "$OUT/selftest.txt"`. Cada escenario imprime `ok <nombre>` y el final dice `SELFTEST: todos los escenarios ok`. En `$OUT/selftest-opsx.txt` aparece `FAIL fundación sin OpenSpec` con `skills/kb-creator/SKILL.md:<línea>: ... /opsx:propose`, y en `$OUT/selftest-name.txt` aparece `name: 'consejo' pero la carpeta es 'council'`.
 - **Otra copia.** Para revisar una rama sin cambiarte, corré `git worktree add "$TMP_WT" <rama>` y después `bash .claude/skills/verify-mstack/scripts/check-static.sh "$TMP_WT"`. Al terminar, `git worktree remove "$TMP_WT"`.
 - **Prueba.** `$OUT/static.txt` con exit `0` (o con los FAIL esperados para el estado del repo) y `$OUT/selftest.txt` con todos los escenarios `ok`.

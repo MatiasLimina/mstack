@@ -6,11 +6,12 @@ reporte (paso 8) usan estos formatos.
 ## Hallazgo
 
 ```markdown
-### <título>
+#### <título>
 
 - **Severidad**: crítica | alta | media | baja
-- **Origen**: consenso | solo Opus | solo Carbon
-- **Evidencia**: `archivo:línea` (una o varias)
+- **Origen**: consenso | solo Opus | solo Carbon | orquestador
+- **Evidencia**: `archivo:línea` (una o varias); en una Consulta sin código, el
+  punto de integración o la restricción del stack que la motiva
 - **Medida propuesta**: <qué hacer, concreto>
 - **Esfuerzo**: bajo | medio | alto   <!-- solo en Consulta -->
 ```
@@ -21,6 +22,8 @@ reporte (paso 8) usan estos formatos.
 - Con severidad en disputa: `Severidad: alta (Opus: alta, Carbon: media)`.
 - Un auditor entrega sus hallazgos con este formato, sin el campo Origen (lo
   asigna el orquestador al sintetizar).
+- `orquestador` es el origen de las contradicciones entre doc y código que
+  detecta el paso 2.
 
 ## Reporte
 
