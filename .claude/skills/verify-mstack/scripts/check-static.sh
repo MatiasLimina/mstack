@@ -169,8 +169,8 @@ check_readme_rows() {
 }
 
 # --- Chequeo 5: la tabla del gate final dice lo mismo en CLAUDE.md y README -
-# Imprime "NIVEL<TAB>fila" por cada fila de la primera tabla que aparece después
-# de la primera línea que matchea START_RE. Saltea el encabezado y el separador.
+# Imprime "NIVEL<TAB>línea<TAB>fila" por cada fila de la primera tabla que aparece
+# después de la primera línea que matchea START_RE. Saltea encabezado y separador.
 gate_rows() {
   tr -d '\r' < "$1" | START="$2" awk '
     BEGIN { re = ENVIRON["START"] }
@@ -178,40 +178,46 @@ gate_rows() {
     /^\|/ { intable = 1
             if ($0 ~ /^\| *Nivel *\|/ || $0 ~ /^\|[-| :]*$/) next
             lvl = $0; sub(/^\| */, "", lvl); sub(/ *\|.*/, "", lvl)
-            print lvl "\t" $0; next }
+            print lvl "\t" NR "\t" $0; next }
     intable { exit }'
 }
 
+# Imprime "línea<TAB>fila" del nivel LEVEL dentro de la salida de gate_rows.
+gate_row_for() {
+  printf '%s\n' "$2" | awk -F'\t' -v l="$1" '$1 == l { print $2 "\t" $3; exit }'
+}
+
 check_gates() {
-  local out="" claude="config/CLAUDE.md" readme="README.md" f a b lvl a_row b_row
+  local out="" claude="config/CLAUDE.md" readme="README.md" f
+  local claude_rows readme_rows lvl claude_row readme_row
   for f in "$claude" "$readme"; do
     [ -f "$ROOT/$f" ] || out="$out  $f: no existe en $ROOT"$'\n'
   done
   if [ -z "$out" ]; then
-    a=$(gate_rows "$ROOT/$claude" '^### Gate final$')
-    b=$(gate_rows "$ROOT/$readme" '^Gate final según')
-    [ -z "$a" ] && out="$out  $claude: no encontré la tabla bajo '### Gate final'"$'\n'
-    [ -z "$b" ] && out="$out  $readme: no encontré la tabla bajo 'Gate final según ...'"$'\n'
+    claude_rows=$(gate_rows "$ROOT/$claude" '^### Gate final$')
+    readme_rows=$(gate_rows "$ROOT/$readme" '^Gate final según')
+    [ -z "$claude_rows" ] && out="$out  $claude: no encontré la tabla bajo '### Gate final'"$'\n'
+    [ -z "$readme_rows" ] && out="$out  $readme: no encontré la tabla bajo 'Gate final según ...'"$'\n'
   fi
   if [ -z "$out" ]; then
-    for lvl in $(printf '%s\n%s\n' "$a" "$b" | cut -f1 | awk '!seen[$0]++'); do
-      a_row=$(printf '%s\n' "$a" | awk -F'\t' -v l="$lvl" '$1 == l { print $2; exit }')
-      b_row=$(printf '%s\n' "$b" | awk -F'\t' -v l="$lvl" '$1 == l { print $2; exit }')
-      if [ -z "$a_row" ]; then
-        out="$out  $lvl: está en $readme pero falta en $claude"$'\n'
-      elif [ -z "$b_row" ]; then
-        out="$out  $lvl: está en $claude pero falta en $readme"$'\n'
-      elif [ "$a_row" != "$b_row" ]; then
-        out="$out  $lvl: $claude dice '$a_row' y $readme dice '$b_row'"$'\n'
+    for lvl in $(printf '%s\n%s\n' "$claude_rows" "$readme_rows" | cut -f1 | awk '!seen[$0]++'); do
+      claude_row=$(gate_row_for "$lvl" "$claude_rows")
+      readme_row=$(gate_row_for "$lvl" "$readme_rows")
+      if [ -z "$claude_row" ]; then
+        out="$out  $lvl: está en $readme:${readme_row%%$'\t'*} pero falta en $claude"$'\n'
+      elif [ -z "$readme_row" ]; then
+        out="$out  $lvl: está en $claude:${claude_row%%$'\t'*} pero falta en $readme"$'\n'
+      elif [ "${claude_row#*$'\t'}" != "${readme_row#*$'\t'}" ]; then
+        out="$out  $lvl: $claude:${claude_row%%$'\t'*} dice '${claude_row#*$'\t'}' y $readme:${readme_row%%$'\t'*} dice '${readme_row#*$'\t'}'"$'\n'
       fi
     done
   fi
   if [ -n "$out" ]; then
-    echo "FAIL static-gates: la tabla del gate final difiere entre config/CLAUDE.md y README.md:"
+    echo "FAIL tabla del gate final (static-gates): difiere entre $claude y $readme:"
     printf '%s' "$out"
     fail
   else
-    echo "PASS static-gates"
+    echo "PASS tabla del gate final (static-gates)"
   fi
 }
 

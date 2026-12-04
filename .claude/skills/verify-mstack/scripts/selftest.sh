@@ -164,7 +164,7 @@ expect readme-row-elsewhere "$r" 1 'skills/solo-afuera: no tiene fila'
 # 7. La fila MEDIUM del gate cambia solo en el README: static-gates falla y nombra la fila.
 r=$(fresh_copy gates-medium)
 sed -i 's/^| MEDIUM | .*/| MEDIUM | `mattpocock-skills:code-review` |/' "$r/README.md"
-expect gates-medium "$r" 1 '^  MEDIUM: config/CLAUDE.md dice .* y README.md dice '
+expect gates-medium "$r" 1 '^  MEDIUM: config/CLAUDE\.md:[0-9]+ dice .* y README\.md:[0-9]+ dice '
 
 echo
 if [ $failures = 0 ]; then echo "SELFTEST: todos los escenarios ok"; exit 0
