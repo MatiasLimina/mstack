@@ -175,6 +175,7 @@ gate_rows() {
   tr -d '\r' < "$1" | START="$2" awk '
     BEGIN { re = ENVIRON["START"] }
     !found { if ($0 ~ re) found = 1; next }
+    !intable && /^#/ { exit }
     /^\|/ { intable = 1
             if ($0 ~ /^\| *Nivel *\|/ || $0 ~ /^\|[-| :]*$/) next
             lvl = $0; sub(/^\| */, "", lvl); sub(/ *\|.*/, "", lvl)
@@ -200,7 +201,7 @@ check_gates() {
     [ -z "$readme_rows" ] && out="$out  $readme: no encontré la tabla bajo 'Gate final según ...'"$'\n'
   fi
   if [ -z "$out" ]; then
-    for lvl in $(printf '%s\n%s\n' "$claude_rows" "$readme_rows" | cut -f1 | awk '!seen[$0]++'); do
+    while IFS= read -r lvl; do
       claude_row=$(gate_row_for "$lvl" "$claude_rows")
       readme_row=$(gate_row_for "$lvl" "$readme_rows")
       if [ -z "$claude_row" ]; then
@@ -210,7 +211,7 @@ check_gates() {
       elif [ "${claude_row#*$'\t'}" != "${readme_row#*$'\t'}" ]; then
         out="$out  $lvl: $claude:${claude_row%%$'\t'*} dice '${claude_row#*$'\t'}' y $readme:${readme_row%%$'\t'*} dice '${readme_row#*$'\t'}'"$'\n'
       fi
-    done
+    done < <(printf '%s\n%s\n' "$claude_rows" "$readme_rows" | cut -f1 | awk '!seen[$0]++')
   fi
   if [ -n "$out" ]; then
     echo "FAIL tabla del gate final (static-gates): difiere entre $claude y $readme:"
