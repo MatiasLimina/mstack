@@ -52,7 +52,11 @@ no saltea un pedido de aprobación del harness o del sistema si aparece.
 2. **Probalo.** Conseguí prueba de cada cambio que hiciste. Ver "Prueba".
 3. **Conseguí feedback.** Corré la skill `mattpocock-skills:code-review` (no el `/code-review` built-in) sobre el
    diff y resolvé sus hallazgos. Después usá la skill `gemini-loop` como gate
-   entre proveedores. Si `mattpocock-skills:code-review` no está disponible en el proyecto,
+   entre proveedores. Este par es el piso de full-send en cualquier nivel de
+   governance, LOW incluido, aunque la tabla del gate final pida menos: nadie
+   mira mientras corrés. Si el nivel más alto que toca el diff pide más (en
+   CRITICAL, `council`), sumalo según la tabla del gate final del `CLAUDE.md`
+   global. Si `mattpocock-skills:code-review` no está disponible en el proyecto,
    preguntale al usuario antes de seguir.
 4. **Abrí el PR** con la skill `file-pr`. Antes, hacé rebase sobre la última
    versión de la rama default. Agregá una línea corta a la descripción que diga

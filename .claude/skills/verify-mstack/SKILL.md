@@ -1,6 +1,6 @@
 ---
 name: verify-mstack
-description: Verifica cambios en mstack (repo de skills para agentes) antes de mergearlos. Corre chequeos estáticos sobre skills/ y NOTICE.md (fundación sin OpenSpec, name: igual a la carpeta, derivadas acreditadas, toda skill de skills/ con su fila en el README) y guía la corrida de punta a punta de la cadena de fundación sobre un repo de prueba en GitHub. Usala en el paso verify de cualquier ticket de mstack, o cuando el usuario pida verificar el repo o la fundación.
+description: Verifica cambios en mstack (repo de skills para agentes) antes de mergearlos. Corre chequeos estáticos sobre skills/ y NOTICE.md (fundación sin OpenSpec, name: igual a la carpeta, derivadas acreditadas, toda skill de skills/ con su fila en el README, tabla del gate final igual en config/CLAUDE.md y README) y guía la corrida de punta a punta de la cadena de fundación sobre un repo de prueba en GitHub. Usala en el paso verify de cualquier ticket de mstack, o cuando el usuario pida verificar el repo o la fundación.
 ---
 
 # verify-mstack
@@ -68,8 +68,8 @@ bash .claude/skills/verify-mstack/scripts/check-static.sh 2>&1 | tee "$OUT/stati
 bash .claude/skills/verify-mstack/scripts/selftest.sh "$OUT" 2>&1 | tee "$OUT/selftest.txt"
 ```
 
-- `check-static.sh [ROOT]`: cuatro chequeos (el cuarto: toda carpeta de `skills/` tiene su fila en la tabla de la sección `## Skills` del README, una fila en otra sección no cuenta; si falta, nombra la skill), exit 0/1. Cada FAIL lista `archivo:línea` y el motivo.
-- `selftest.sh [OUT]`: inyecta cada falla (una mención a `/opsx`, governance `CRÍTICO` en vez de `CRITICAL`, un `name:` distinto, una entrada de NOTICE que falta, un Origen que falta, una skill sin fila en el README, una fila fuera de la sección `## Skills`) en una copia temporal y comprueba que `check-static` la atrape. Corrélo si tocaste `check-static.sh`.
+- `check-static.sh [ROOT]`: cinco chequeos (el cuarto: toda carpeta de `skills/` tiene su fila en la tabla de la sección `## Skills` del README, una fila en otra sección no cuenta; si falta, nombra la skill; el quinto, `static-gates`: la tabla del gate final dice lo mismo, fila por fila, en `config/CLAUDE.md` y en el README; si no, nombra el nivel), exit 0/1. Cada FAIL lista `archivo:línea` y el motivo.
+- `selftest.sh [OUT]`: inyecta cada falla (una mención a `/opsx`, governance `CRÍTICO` en vez de `CRITICAL`, un `name:` distinto, una entrada de NOTICE que falta, un Origen que falta, una skill sin fila en el README, una fila fuera de la sección `## Skills`, la fila MEDIUM del gate cambiada solo en el README) en una copia temporal y comprueba que `check-static` la atrape. Corrélo si tocaste `check-static.sh`.
 - `check-e2e.sh snapshot|check TEST_REPO ...`: verificaciones finales de la corrida de punta a punta. Ver el feature.
 
 Resultado esperado según el estado del repo:

@@ -58,9 +58,9 @@ Gate final según el nivel de governance del cambio (detalle en `config/CLAUDE.m
 | Nivel | Revisión |
 |---|---|
 | LOW | Tests en verde |
-| MEDIUM | `code-review` (Matt) |
-| HIGH | `code-review` + `gemini-loop` |
-| CRITICAL | `code-review` + `gemini-loop` + `council` |
+| MEDIUM | `mattpocock-skills:code-review` + `gemini-loop` |
+| HIGH | `mattpocock-skills:code-review` + `gemini-loop` |
+| CRITICAL | `mattpocock-skills:code-review` + `gemini-loop` + `council` |
 
 ### Fundación
 
