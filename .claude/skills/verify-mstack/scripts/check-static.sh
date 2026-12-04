@@ -168,10 +168,58 @@ check_readme_rows() {
   fi
 }
 
+# --- Chequeo 5: la tabla del gate final dice lo mismo en CLAUDE.md y README -
+# Imprime "NIVEL<TAB>fila" por cada fila de la primera tabla que aparece después
+# de la primera línea que matchea START_RE. Saltea el encabezado y el separador.
+gate_rows() {
+  tr -d '\r' < "$1" | START="$2" awk '
+    BEGIN { re = ENVIRON["START"] }
+    !found { if ($0 ~ re) found = 1; next }
+    /^\|/ { intable = 1
+            if ($0 ~ /^\| *Nivel *\|/ || $0 ~ /^\|[-| :]*$/) next
+            lvl = $0; sub(/^\| */, "", lvl); sub(/ *\|.*/, "", lvl)
+            print lvl "\t" $0; next }
+    intable { exit }'
+}
+
+check_gates() {
+  local out="" claude="config/CLAUDE.md" readme="README.md" f a b lvl a_row b_row
+  for f in "$claude" "$readme"; do
+    [ -f "$ROOT/$f" ] || out="$out  $f: no existe en $ROOT"$'\n'
+  done
+  if [ -z "$out" ]; then
+    a=$(gate_rows "$ROOT/$claude" '^### Gate final$')
+    b=$(gate_rows "$ROOT/$readme" '^Gate final según')
+    [ -z "$a" ] && out="$out  $claude: no encontré la tabla bajo '### Gate final'"$'\n'
+    [ -z "$b" ] && out="$out  $readme: no encontré la tabla bajo 'Gate final según ...'"$'\n'
+  fi
+  if [ -z "$out" ]; then
+    for lvl in $(printf '%s\n%s\n' "$a" "$b" | cut -f1 | awk '!seen[$0]++'); do
+      a_row=$(printf '%s\n' "$a" | awk -F'\t' -v l="$lvl" '$1 == l { print $2; exit }')
+      b_row=$(printf '%s\n' "$b" | awk -F'\t' -v l="$lvl" '$1 == l { print $2; exit }')
+      if [ -z "$a_row" ]; then
+        out="$out  $lvl: está en $readme pero falta en $claude"$'\n'
+      elif [ -z "$b_row" ]; then
+        out="$out  $lvl: está en $claude pero falta en $readme"$'\n'
+      elif [ "$a_row" != "$b_row" ]; then
+        out="$out  $lvl: $claude dice '$a_row' y $readme dice '$b_row'"$'\n'
+      fi
+    done
+  fi
+  if [ -n "$out" ]; then
+    echo "FAIL static-gates: la tabla del gate final difiere entre config/CLAUDE.md y README.md:"
+    printf '%s' "$out"
+    fail
+  else
+    echo "PASS static-gates"
+  fi
+}
+
 echo "verify-mstack check-static sobre $ROOT"
 check_foundation_clean
 check_names
 check_derived
 check_readme_rows
+check_gates
 [ $status = 0 ] && echo "RESULTADO: todo en verde" || echo "RESULTADO: hay chequeos en rojo"
 exit $status

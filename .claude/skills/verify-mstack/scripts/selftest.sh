@@ -18,7 +18,8 @@ trap 'rm -rf "$SCRATCH"' EXIT
 
 failures=0
 
-# Copia limpia de lo que lee check-static: skills/, .claude/skills/, NOTICE.md.
+# Copia limpia de lo que lee check-static: skills/, .claude/skills/, NOTICE.md,
+# README.md y config/CLAUDE.md.
 fresh_copy() {
   local dst="$SCRATCH/$1"
   mkdir -p "$dst/.claude"
@@ -26,6 +27,8 @@ fresh_copy() {
   cp -r "$REPO/.claude/skills" "$dst/.claude/skills"
   cp "$REPO/NOTICE.md" "$dst/NOTICE.md"
   cp "$REPO/README.md" "$dst/README.md"
+  mkdir -p "$dst/config"
+  cp "$REPO/config/CLAUDE.md" "$dst/config/CLAUDE.md"
   # Las skills de fundación reales se sacan: el selftest prueba el verificador, no el
   # estado del repo (entre #13 y #17 están a medio adaptar y harían fallar el baseline).
   # La lista sale de check-static.sh, para no mantenerla en dos lugares.
@@ -157,6 +160,11 @@ description: fake para selftest
 ' > "$r/skills/solo-afuera/SKILL.md"
 printf '\n## Otra sección\n\n| `solo-afuera` | x | x | x |\n' >> "$r/README.md"
 expect readme-row-elsewhere "$r" 1 'skills/solo-afuera: no tiene fila'
+
+# 7. La fila MEDIUM del gate cambia solo en el README: static-gates falla y nombra la fila.
+r=$(fresh_copy gates-medium)
+sed -i 's/^| MEDIUM | .*/| MEDIUM | `mattpocock-skills:code-review` |/' "$r/README.md"
+expect gates-medium "$r" 1 '^  MEDIUM: config/CLAUDE.md dice .* y README.md dice '
 
 echo
 if [ $failures = 0 ]; then echo "SELFTEST: todos los escenarios ok"; exit 0

@@ -112,7 +112,7 @@ nivel más alto que toque:
 | Nivel | Revisión |
 |---|---|
 | LOW | Tests en verde |
-| MEDIUM | `mattpocock-skills:code-review` |
+| MEDIUM | `mattpocock-skills:code-review` + `gemini-loop` |
 | HIGH | `mattpocock-skills:code-review` + `gemini-loop` |
 | CRITICAL | `mattpocock-skills:code-review` + `gemini-loop` + `council` |
 
@@ -143,7 +143,7 @@ Las skills leen estos valores; si falta alguno, usan su default.
 |---|---|---|
 | orchestrator | opus | medium |
 | scout | haiku | medium |
-| implement | sonnet | medium (high si governance HIGH/CRITICAL) |
+| implement | opus | medium (high si governance HIGH/CRITICAL) |
 | advisor | opus | high |
 | default | sonnet | medium |
 
