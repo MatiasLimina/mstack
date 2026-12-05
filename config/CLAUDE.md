@@ -32,7 +32,7 @@ LOW/MEDIUM, que se cierran con un PR por spec (ADR-0003 de mstack).
           ▼
 /mattpocock-skills:to-tickets     → issues hijos de la spec, con bloqueos y governance:*
           ▼
-¿algún ticket HIGH/CRITICAL? (ADR-0003 de mstack)
+¿algún ticket HIGH/CRITICAL o sin label? (ADR-0003 de mstack)
   ├─ no → /mattpocock-skills:implement-spec #<spec>  (worktrees en paralelo, un PR por spec)
   │         ▼
   │       verify-<proyecto> → gate final del nivel de la spec → PR listo → babysit-pr
@@ -74,6 +74,11 @@ LOW/MEDIUM, que se cierran con un PR por spec (ADR-0003 de mstack).
   actualizada como `<tipo>/<N>-<slug>` (`<tipo>`: `feat`, `fix`, `refactor`,
   `docs` o `chore`; `<slug>`: el título del issue en kebab-case corto).
   Arrancá un ticket recién cuando sus bloqueantes estén mergeados.
+- En `implement-spec`, abrí siempre el PR draft de la rama integrada con
+  `Closes` de la spec y de cada ticket; nunca cierres issues con
+  `gh issue close`. No lo marques listo en el último paso de la skill:
+  primero `verify-<proyecto>` y el gate final del nivel de la spec, y recién
+  después `gh pr ready`.
 - El `code-review` que corre `implement` (o `implement-spec` sobre la rama
   integrada) cuenta como el `code-review` del gate final para ese diff; el
   gate suma lo que falte según el nivel.

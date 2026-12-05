@@ -42,7 +42,7 @@ LOW/MEDIUM, que van en un PR por spec
                   ▼
 /mattpocock-skills:to-tickets     → issues hijos con bloqueos y governance:*
                   ▼
-¿algún ticket HIGH/CRITICAL? (ADR-0003)
+¿algún ticket HIGH/CRITICAL o sin label? (ADR-0003)
   ├─ no → /mattpocock-skills:implement-spec #<spec>  (worktrees en paralelo, un PR por spec)
   │         ▼
   │       verify-<proyecto> → gate final del nivel de la spec → PR listo → babysit-pr
