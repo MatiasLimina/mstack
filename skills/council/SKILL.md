@@ -1,12 +1,12 @@
 ---
 name: council
-description: Convoca un consejo de tres modelos de distintos proveedores (Opus, Gemini y un tercero que nombra el usuario) para revisar o dar feedback. Gemini es Carbon si hay código que revisar y Neon para ideas o feedback sin código. Usala cuando el usuario diga "council".
+description: Convoca un consejo de tres modelos de distintos proveedores (Opus, Gemini y un tercero que nombra el usuario o, si no lo nombra, uno gratis de OpenCode que la skill recomienda) para revisar o dar feedback. Gemini es Carbon si hay código que revisar y Neon para ideas o feedback sin código. Usala cuando el usuario diga "council".
 ---
 
 <!-- Origen: tstack/skills/council (MIT, Theo Browne). Ver NOTICE.md.
      Cambios: miembros fijos Opus + Gemini, tercer miembro elegido por el
-     usuario al invocarlo; Gemini vía antigravity (Carbon para revisar código,
-     Neon para ideas). -->
+     usuario al invocarlo o recomendado entre los gratis de OpenCode; Gemini
+     vía antigravity (Carbon para revisar código, Neon para ideas). -->
 
 # council
 
@@ -27,14 +27,18 @@ Tres delegados de tres proveedores distintos, todos con razonamiento alto:
    - Si da feedback o explora ideas sin código que revisar: `antigravity` /
      `gemini-4-neon`, `thought_level: high`.
 3. El modelo que el usuario nombra al invocarlo (por ejemplo,
-   "council con GPT Sol"), con su nivel de razonamiento alto.
+   "council con GPT Sol") o, si no nombra ninguno, el modelo gratis de
+   OpenCode que el usuario aceptó de tu recomendación, con su nivel de
+   razonamiento más alto.
 
 Es un solo asiento de Gemini, no dos. Si la consulta mezcla revisión de código
 e ideas, va Carbon, salvo que la implementación se vaya a descartar. Decidí
 cuál va antes de lanzar y no lo cambies a mitad del consejo.
 
-Si el usuario no nombra el tercer miembro, preguntale cuál antes de lanzar
-cualquier delegado. No elijas uno por tu cuenta ni arranques con dos.
+Si el usuario nombra el tercer miembro, usá ese, sin análisis ni
+recomendación. Si no lo nombra, recomendale uno (ver "Recomendar el tercer
+miembro") y esperá su OK antes de lanzar cualquier delegado, incluidos Opus y
+Gemini. No arranques con dos.
 
 - Gemini va siempre por `antigravity` (cuota del plan), nunca por `opencode`.
 - Si el usuario nombra otros miembros, usá esos en el asiento que corresponda,
@@ -42,6 +46,41 @@ cualquier delegado. No elijas uno por tu cuenta ni arranques con dos.
   diff). Reemplazar a Gemini no cubre el tercer asiento.
 - Si un miembro no está disponible, reportalo. No lo sustituyas por otro
   (tampoco Carbon por Neon ni al revés).
+
+## Recomendar el tercer miembro
+
+Solo cuando el usuario no lo nombró. La recomendación cambia el tercer asiento;
+Opus y el asiento de Gemini siguen como arriba.
+
+1. **Analizá el pedido.** ¿Revisa código o explora ideas? ¿Qué lenguaje y
+   stack? ¿Qué tamaño tiene el diff (`git diff --stat`)? ¿Qué dominio toca
+   (seguridad, UI, datos, otro)?
+2. **Listá los candidatos.** Llamá a `orchestrator_capabilities` con
+   `search: "-free"` (los de OpenCode Zen, `opencode/...-free`) y con
+   `search: ":free"` (los gratis de OpenRouter, `openrouter/...:free`). Los dos
+   tipos aparecen bajo el proveedor `opencode` y son candidatos; ningún otro.
+   Cada búsqueda trae pocos modelos: si la respuesta trae `omittedModels`,
+   repetila sumando el proveedor del modelo (por ejemplo `":free nvidia"`,
+   `":free qwen"`). Si después de tres búsquedas extra sigue omitiendo,
+   seguí con los que tenés y decilo en la recomendación. Sacá los routers (por ejemplo
+   `openrouter/openrouter/free`): no se sabe qué modelo contesta. Nunca
+   recomiendes un modelo pago de OpenRouter ni uno que no esté en esa lista.
+3. **Buscá en la web**, priorizando las fuentes, el mapa tarea → fuente y las
+   reglas para cruzarlas de [fuentes.md](fuentes.md). Lo que solo dice un blog
+   o el proveedor sobre su propio modelo cuenta como no verificado.
+4. **Presentá la recomendación** y frená:
+   - el modelo elegido (id de `orchestrator_capabilities`) y el motivo, con la
+     fuente y el dato que lo sostienen; si el dato es de otra variante de la
+     misma familia, nombrá la variante medida;
+   - dos alternativas, cada una con su motivo en una línea;
+   - si un candidato guarda o entrena con lo que le mandás y el diff es de un
+     repo privado, decilo.
+
+   Si las fuentes no dicen nada útil para la tarea o para esos modelos,
+   recomendá igual por ventana de contexto y especialidad declarada, y escribí
+   **sin datos de benchmark** al lado del modelo. No inventes puntajes.
+5. **Esperá el OK.** El usuario puede aceptar, elegir una alternativa o nombrar
+   otro. No lances ningún delegado antes.
 
 ## Lanzar
 
