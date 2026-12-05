@@ -222,11 +222,38 @@ check_gates() {
   fi
 }
 
+# --- Chequeo 6: los documentos que nombra el council existen ---------------
+# Parte de static-gates. Cuenta los links Markdown relativos a un .md, como
+# [fuentes.md](fuentes.md); un link roto deja la recomendación del tercer
+# asiento sin sus fuentes.
+check_council_sources() {
+  local out="" skill="skills/council/SKILL.md" n target
+  if [ -f "$ROOT/$skill" ]; then
+    while IFS=$'\t' read -r n target; do
+      [ -f "$ROOT/skills/council/$target" ] \
+        || out="$out  $skill:$n: nombra $target pero skills/council/$target no existe"$'\n'
+    done < <(tr -d '\r' < "$ROOT/$skill" | awk '{
+      line = $0
+      while (match(line, /\]\([^)#: ]+\.md\)/)) {
+        print NR "\t" substr(line, RSTART + 2, RLENGTH - 3)
+        line = substr(line, RSTART + RLENGTH)
+      }}')
+  fi
+  if [ -n "$out" ]; then
+    echo "FAIL fuentes del council (static-gates):"
+    printf '%s' "$out"
+    fail
+  else
+    echo "PASS fuentes del council (static-gates)"
+  fi
+}
+
 echo "verify-mstack check-static sobre $ROOT"
 check_foundation_clean
 check_names
 check_derived
 check_readme_rows
 check_gates
+check_council_sources
 [ $status = 0 ] && echo "RESULTADO: todo en verde" || echo "RESULTADO: hay chequeos en rojo"
 exit $status

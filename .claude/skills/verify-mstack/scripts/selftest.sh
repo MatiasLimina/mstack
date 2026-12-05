@@ -166,6 +166,11 @@ r=$(fresh_copy gates-medium)
 sed -i 's/^| MEDIUM | .*/| MEDIUM | `mattpocock-skills:code-review` |/' "$r/README.md"
 expect gates-medium "$r" 1 '^  MEDIUM: config/CLAUDE\.md:[0-9]+ dice .* y README\.md:[0-9]+ dice '
 
+# 8. El council nombra su documento de fuentes y el archivo no existe: static-gates falla y lo nombra.
+r=$(fresh_copy council-sources)
+rm "$r/skills/council/fuentes.md"
+expect council-sources "$r" 1 '^  skills/council/SKILL\.md:[0-9]+: nombra fuentes\.md pero skills/council/fuentes\.md no existe'
+
 echo
 if [ $failures = 0 ]; then echo "SELFTEST: todos los escenarios ok"; exit 0
 else echo "SELFTEST: $failures escenario(s) mal"; exit 1; fi
