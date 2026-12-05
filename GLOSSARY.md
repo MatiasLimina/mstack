@@ -2,6 +2,24 @@
 
 Stack personal de skills para agentes: el workflow, las skills que lo componen y los roles de los modelos que participan.
 
+## Workflow
+
+**Turno libre**:
+Corrida que el usuario lanza antes de ausentarse para que los agentes trabajen solos durante ese tiempo muerto, gastando la cuota de Claude y de Gemini.
+_Avoid_: nightly, cron
+
+**Turno nocturno**:
+Variante del turno libre que corre en la nube de madrugada, con la PC apagada y solo con Claude; lo que necesita a Gemini queda pendiente para el próximo turno libre.
+_Avoid_: turno libre (para esta variante), job en la nube
+
+**Ensayo**:
+Corrida del turno libre que solo informa lo que haría, sin abrir PRs, implementar ni comentar.
+_Avoid_: dry run, simulación
+
+**Repos permitidos**:
+Lista de repos donde el turno libre y el turno nocturno pueden abrir PRs sin preguntar.
+_Avoid_: whitelist, repos del turno
+
 ## security-council
 
 **Auditoría**:

@@ -29,7 +29,9 @@ trabajar.
 
 El modo de trabajo de Matt Pocock con agregados. Los pasos con `/` los
 escribís vos (esas skills no las puede invocar un agente); el resto lo encadena
-el agente. Tracker en GitHub Issues: un PR por ticket.
+el agente. Tracker en GitHub Issues: un PR por ticket, salvo las specs todas
+LOW/MEDIUM, que van en un PR por spec
+([ADR-0003](docs/adr/0003-implement-spec-con-un-pr-por-spec-solo-en-low-medium.md)).
 
 ```
 /mattpocock-skills:grill-with-docs ─┬─ (trabado / dudas de diseño) ──→ council          [divergente]
@@ -38,16 +40,20 @@ el agente. Tracker en GitHub Issues: un PR por ticket.
                   ▼
 /mattpocock-skills:to-spec        → issue de spec
                   ▼
-/mattpocock-skills:to-tickets     → issues hijos con bloqueos
+/mattpocock-skills:to-tickets     → issues hijos con bloqueos y governance:*
                   ▼
-por ticket desbloqueado (rama <tipo>/<N>-<slug>):
-  /mattpocock-skills:implement #N  (tdd + code-review) ── (mismo error 2 veces) ──→ advisor  [causa raíz]
-                  ▼
-  verify-<proyecto>                                                  [¿funciona de verdad?]
-                  ▼
-  gate final según governance                                        [convergente]
-                  ▼
-  file-pr (Closes #N) → babysit-pr   ← full-stop / full-send encadenan desde verify
+¿algún ticket HIGH/CRITICAL? (ADR-0003)
+  ├─ no → /mattpocock-skills:implement-spec #<spec>  (worktrees en paralelo, un PR por spec)
+  │         ▼
+  │       verify-<proyecto> → gate final del nivel de la spec → PR listo → babysit-pr
+  └─ sí → por ticket desbloqueado (rama <tipo>/<N>-<slug>):
+            /mattpocock-skills:implement #N  (tdd + code-review) ── (mismo error 2 veces) ──→ advisor  [causa raíz]
+                    ▼
+            verify-<proyecto>                                        [¿funciona de verdad?]
+                    ▼
+            gate final según governance                              [convergente]
+                    ▼
+            file-pr (Closes #N) → babysit-pr   ← full-stop / full-send encadenan desde verify
 ```
 
 Cada proyecto necesita antes `/mattpocock-skills:setup-matt-pocock-skills` con

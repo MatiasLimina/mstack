@@ -20,7 +20,8 @@ quitar worktree → `git worktree remove "C:\..."`; variable de entorno →
 ## Workflow
 
 Trabajo con el modo de Matt Pocock más algunos agregados. El tracker es
-GitHub Issues y cada ticket se cierra con su propio PR.
+GitHub Issues y cada ticket se cierra con su propio PR, salvo las specs todas
+LOW/MEDIUM, que se cierran con un PR por spec (ADR-0003 de mstack).
 
 ```
 /mattpocock-skills:grill-with-docs ─┬─ (trabado / dudas de diseño) ──→ council
@@ -29,16 +30,20 @@ GitHub Issues y cada ticket se cierra con su propio PR.
           ▼
 /mattpocock-skills:to-spec        → issue de spec en GitHub
           ▼
-/mattpocock-skills:to-tickets     → issues hijos de la spec, con bloqueos
+/mattpocock-skills:to-tickets     → issues hijos de la spec, con bloqueos y governance:*
           ▼
-por cada ticket desbloqueado (su rama, su PR):
-  /mattpocock-skills:implement #N (tdd + code-review adentro) ── (mismo error 2 veces) ──→ advisor
-          ▼
-  verify-<proyecto>
-          ▼
-  gate final (según governance, ver abajo)
-          ▼
-  file-pr (Closes #N) → babysit-pr   ← full-stop / full-send encadenan desde verify
+¿algún ticket HIGH/CRITICAL? (ADR-0003 de mstack)
+  ├─ no → /mattpocock-skills:implement-spec #<spec>  (worktrees en paralelo, un PR por spec)
+  │         ▼
+  │       verify-<proyecto> → gate final del nivel de la spec → PR listo → babysit-pr
+  └─ sí → por cada ticket desbloqueado (su rama, su PR):
+            /mattpocock-skills:implement #N (tdd + code-review adentro) ── (mismo error 2 veces) ──→ advisor
+                    ▼
+            verify-<proyecto>
+                    ▼
+            gate final (según governance, ver abajo)
+                    ▼
+            file-pr (Closes #N) → babysit-pr   ← full-stop / full-send encadenan desde verify
 ```
 
 - Con `/` adelante: la escribe el usuario (la skill no es invocable por un
@@ -52,13 +57,25 @@ por cada ticket desbloqueado (su rama, su PR):
   de ese ítem como `- [ ] R-NN #N`: conservá su ID `R-NN` (lo usan las
   dependencias y el camino crítico) y reemplazá el resto por el número de la
   spec, para que GitHub la tilde al cerrarse.
+- En la fase de `to-tickets`: después de publicar los tickets,
+  1. creá los labels `governance:low`, `governance:medium`,
+     `governance:high` y `governance:critical` que falten en el repo;
+  2. poné en cada ticket exactamente uno: el nivel más alto de la tabla
+     "Governance por dominio" (abajo) entre los dominios que toca ese ticket,
+     aunque la spec declare otro;
+  3. mostrá la tabla ticket → nivel y el nivel de la spec: el más alto de sus
+     tickets, y un ticket sin label cuenta como HIGH;
+  4. anunciá el camino (ADR-0003 de mstack) con el comando exacto: spec toda
+     LOW/MEDIUM → `/mattpocock-skills:implement-spec #<spec>`; si no,
+     `/mattpocock-skills:implement #N` por cada ticket desbloqueado.
 - `implement` commitea en la rama actual, así que antes de `/implement #N`
   parate en la rama del ticket: si no existe, creala desde la default
   actualizada como `<tipo>/<N>-<slug>` (`<tipo>`: `feat`, `fix`, `refactor`,
   `docs` o `chore`; `<slug>`: el título del issue en kebab-case corto).
   Arrancá un ticket recién cuando sus bloqueantes estén mergeados.
-- El `code-review` que corre `implement` cuenta como el `code-review` del gate
-  final para ese diff; el gate suma lo que falte según el nivel.
+- El `code-review` que corre `implement` (o `implement-spec` sobre la rama
+  integrada) cuenta como el `code-review` del gate final para ese diff; el
+  gate suma lo que falte según el nivel.
 - Antes de implementar, ubicá el estado del proyecto: leé su `CLAUDE.md` /
   `AGENTS.md` y, si existen, `knowledge-base/`, `GLOSSARY.md`, `docs/adr/`
   y el issue de roadmap.
