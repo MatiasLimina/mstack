@@ -28,8 +28,8 @@ Tres delegados de tres proveedores distintos, todos con razonamiento alto:
      `gemini-4-neon`, `thought_level: high`.
 3. El modelo que el usuario nombra al invocarlo (por ejemplo,
    "council con GPT Sol") o, si no nombra ninguno, el modelo gratis de
-   OpenCode que el usuario aceptó de tu recomendación. Con su nivel de
-   razonamiento alto.
+   OpenCode que el usuario aceptó de tu recomendación, con su nivel de
+   razonamiento más alto.
 
 Es un solo asiento de Gemini, no dos. Si la consulta mezcla revisión de código
 e ideas, va Carbon, salvo que la implementación se vaya a descartar. Decidí
@@ -57,11 +57,12 @@ Opus y el asiento de Gemini siguen como arriba.
    (seguridad, UI, datos, otro)?
 2. **Listá los candidatos.** Llamá a `orchestrator_capabilities` con
    `search: "-free"` (los de OpenCode Zen, `opencode/...-free`) y con
-   `search: ":free"` (los de OpenRouter, `openrouter/...:free`), y quedate con
-   los modelos del proveedor `opencode` cuyo id termina así. Cada búsqueda
-   trae pocos modelos: si la respuesta trae `omittedModels`, repetila sumando
-   el proveedor del modelo (por ejemplo `":free nvidia"`, `":free google"`)
-   hasta que no omita ninguno. Sacá los routers (por ejemplo
+   `search: ":free"` (los gratis de OpenRouter, `openrouter/...:free`). Los dos
+   tipos aparecen bajo el proveedor `opencode` y son candidatos; ningún otro.
+   Cada búsqueda trae pocos modelos: si la respuesta trae `omittedModels`,
+   repetila sumando el proveedor del modelo (por ejemplo `":free nvidia"`,
+   `":free google"`). Si después de tres búsquedas sigue omitiendo, seguí con
+   los que tenés y decilo en la recomendación. Sacá los routers (por ejemplo
    `openrouter/openrouter/free`): no se sabe qué modelo contesta. Nunca
    recomiendes un modelo pago de OpenRouter ni uno que no esté en esa lista.
 3. **Buscá en la web**, priorizando las fuentes, el mapa tarea → fuente y las

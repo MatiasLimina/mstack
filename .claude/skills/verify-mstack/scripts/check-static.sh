@@ -224,8 +224,8 @@ check_gates() {
 
 # --- Chequeo 6: los documentos que nombra el council existen ---------------
 # Parte de static-gates. Cuenta los links Markdown relativos a un .md, como
-# [fuentes.md](fuentes.md); un link roto deja la recomendación del tercer
-# asiento sin sus fuentes.
+# [fuentes.md](fuentes.md) o (fuentes.md#5-mapa); un link roto deja la
+# recomendación del tercer asiento sin sus fuentes.
 check_council_sources() {
   local out="" skill="skills/council/SKILL.md" n target
   if [ -f "$ROOT/$skill" ]; then
@@ -234,8 +234,10 @@ check_council_sources() {
         || out="$out  $skill:$n: nombra $target pero skills/council/$target no existe"$'\n'
     done < <(tr -d '\r' < "$ROOT/$skill" | awk '{
       line = $0
-      while (match(line, /\]\([^)#: ]+\.md\)/)) {
-        print NR "\t" substr(line, RSTART + 2, RLENGTH - 3)
+      while (match(line, /\]\([^)#: ]+\.md(#[^)]*)?\)/)) {
+        target = substr(line, RSTART + 2, RLENGTH - 3)
+        sub(/#.*/, "", target)
+        print NR "\t" target
         line = substr(line, RSTART + RLENGTH)
       }}')
   fi

@@ -171,6 +171,12 @@ r=$(fresh_copy council-sources)
 rm "$r/skills/council/fuentes.md"
 expect council-sources "$r" 1 '^  skills/council/SKILL\.md:[0-9]+: nombra fuentes\.md pero skills/council/fuentes\.md no existe'
 
+# 8b. Un link con ancla (fuentes.md#5-mapa) también cuenta.
+r=$(fresh_copy council-sources-anchor)
+sed -i 's/](fuentes\.md)/](fuentes.md#5-mapa)/' "$r/skills/council/SKILL.md"
+rm "$r/skills/council/fuentes.md"
+expect council-sources-anchor "$r" 1 '^  skills/council/SKILL\.md:[0-9]+: nombra fuentes\.md pero'
+
 echo
 if [ $failures = 0 ]; then echo "SELFTEST: todos los escenarios ok"; exit 0
 else echo "SELFTEST: $failures escenario(s) mal"; exit 1; fi
