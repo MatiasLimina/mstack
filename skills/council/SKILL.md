@@ -1,12 +1,12 @@
 ---
 name: council
-description: Convoca un consejo de tres modelos de distintos proveedores (Opus, Gemini y un tercero que nombra el usuario o, si no lo nombra, uno gratis de OpenCode que la skill recomienda) para revisar o dar feedback. Gemini es Carbon si hay código que revisar y Neon para ideas o feedback sin código. Usala cuando el usuario diga "council".
+description: Convoca un consejo de tres modelos de distintos proveedores (Opus, Gemini y un tercero que nombra el usuario o, si no lo nombra, uno gratis de OpenCode que la skill recomienda) para revisar o dar feedback. Gemini es Carbon si revisa un cambio CRITICAL o de seguridad, y Neon para todo lo demás. Usala cuando el usuario diga "council".
 ---
 
 <!-- Origen: tstack/skills/council (MIT, Theo Browne). Ver NOTICE.md.
      Cambios: miembros fijos Opus + Gemini, tercer miembro elegido por el
      usuario al invocarlo o recomendado entre los gratis de OpenCode; Gemini
-     vía antigravity (Carbon para revisar código, Neon para ideas). -->
+     vía antigravity (Carbon para CRITICAL o seguridad, Neon para el resto). -->
 
 # council
 
@@ -22,17 +22,20 @@ Tres delegados de tres proveedores distintos, todos con razonamiento alto:
 
 1. `claudeAgent` / `claude-opus-5-5`, effort `high`
 2. Gemini, según lo que se consulta:
-   - Si el consejo revisa código (hay un diff, un PR o una implementación que
-     revisar): `antigravity` / `gemini-4-carbon`, `thought_level: high`.
-   - Si da feedback o explora ideas sin código que revisar: `antigravity` /
+   - Si el consejo revisa un cambio CRITICAL (label `governance:critical` en
+     el ticket o la spec) o el tema es seguridad (auth, permisos, secretos,
+     superficie de ataque): `antigravity` / `gemini-4-carbon`,
+     `thought_level: high`.
+   - Para todo lo demás, haya código que revisar o no: `antigravity` /
      `gemini-4-neon`, `thought_level: high`.
 3. El modelo que el usuario nombra al invocarlo (por ejemplo,
    "council con GPT Sol") o, si no nombra ninguno, el modelo gratis de
    OpenCode que el usuario aceptó de tu recomendación, con su nivel de
    razonamiento más alto.
 
-Es un solo asiento de Gemini, no dos. Si la consulta mezcla revisión de código
-e ideas, va Carbon, salvo que la implementación se vaya a descartar. Decidí
+Es un solo asiento de Gemini, no dos. Si la consulta mezcla un cambio CRITICAL
+o de seguridad con otra cosa, va Carbon, salvo que la implementación se vaya a
+descartar. Decidí
 cuál va antes de lanzar y no lo cambies a mitad del consejo.
 
 Si el usuario nombra el tercer miembro, usá ese, sin análisis ni

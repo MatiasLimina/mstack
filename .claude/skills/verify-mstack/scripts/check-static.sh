@@ -250,6 +250,30 @@ check_council_sources() {
   fi
 }
 
+# --- Chequeo 7: ninguna skill nombra un modelo fuera de uso ----------------
+# Argon salió de Antigravity y Hydrogen no se usa (issue #53). Busca la palabra
+# suelta, sin importar mayúsculas: "Jargon" no cuenta. Para retirar otro
+# modelo, sumá su nombre a RETIRED_MODELS.
+RETIRED_MODELS="argon hydrogen"
+
+check_retired_models() {
+  local out="" f re
+  re="(^|[^a-z])($(printf '%s' "$RETIRED_MODELS" | tr ' ' '|'))([^a-z]|$)"
+  while IFS= read -r f; do
+    out="$out$(tr -d '\r' < "$f" | RE="$re" awk -v f="${f#$ROOT/}" '
+      BEGIN { re = ENVIRON["RE"] }
+      tolower($0) ~ re { print "  " f ":" NR ":" $0 }')"
+    [ -n "$out" ] && [ "${out: -1}" != $'\n' ] && out="$out"$'\n'
+  done < <(find "$ROOT/skills" -type f -name '*.md'; ls "$ROOT/README.md" "$ROOT/config/CLAUDE.md" 2>/dev/null)
+  if [ -n "$out" ]; then
+    echo "FAIL modelos fuera de uso (static-models): estas líneas nombran $RETIRED_MODELS:"
+    printf '%s' "$out"
+    fail
+  else
+    echo "PASS modelos fuera de uso (static-models)"
+  fi
+}
+
 echo "verify-mstack check-static sobre $ROOT"
 check_foundation_clean
 check_names
@@ -257,5 +281,6 @@ check_derived
 check_readme_rows
 check_gates
 check_council_sources
+check_retired_models
 [ $status = 0 ] && echo "RESULTADO: todo en verde" || echo "RESULTADO: hay chequeos en rojo"
 exit $status

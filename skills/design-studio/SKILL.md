@@ -18,13 +18,15 @@ app queda intacto: la ganadora se implementa después por el flujo normal
 |---|---|---|
 | Líder y diseñador | `antigravity` / `gemini-4-neon` | `thought_level: high` |
 | Diseñador | `claudeAgent` / `claude-opus-5-5` | effort `high` |
-| Diseñador | `antigravity` / `gemini-4-argon` | `thought_level: high` |
+| Diseñador | `opencode` / un modelo gratis (ver [Diseñador de OpenCode](#diseñador-de-opencode)) | su nivel más alto |
 
 - Un miembro se cambia con una línea en "Overrides de skills" del
   `CLAUDE.md` global, una por rol: `design-studio — líder: <proveedor>/<modelo>`,
-  `design-studio — diseñador opus: ...` o `design-studio — diseñador argon: ...`.
+  `design-studio — diseñador opus: ...` o `design-studio — diseñador opencode: ...`.
   Los roles sin línea usan la tabla.
 - Gemini va siempre por `antigravity`, nunca por `opencode`.
+- El tercer diseñador viene de OpenCode para sumar un ángulo de otra familia
+  de modelos.
 - **Neon lidera con lo que escribe**: el brief y la crítica. La orquestación
   (lanzar delegados, renderizar, mostrar) la hace esta sesión, porque un
   delegado no puede lanzar otros delegados.
@@ -36,10 +38,25 @@ cualquier otra cosa.
 
 - Sin `orchestrator_capabilities` (fuera de T3 Code) o sin Neon: no arranques.
   Reportá el motivo.
-- Si falta Opus o Argon: decile al usuario quién falta y preguntale si sigue
-  con menos opciones.
+- Si falta Opus: decile al usuario y preguntale si sigue con menos opciones.
+  Si falta el diseñador de OpenCode que eligió, mostrale las alternativas de
+  la recomendación.
 - Cada miembro que falta se reporta; el reemplazo lo elige el usuario,
   nunca vos.
+
+## Diseñador de OpenCode
+
+El usuario lo nombra al invocar la skill ("design-studio con Qwen") o en el
+override `design-studio — diseñador opencode: <proveedor>/<modelo>`; en ese
+caso usá ese, sin recomendar. Si no, recomendale uno:
+
+- Seguí los pasos 2 a 4 de "Recomendar el tercer miembro" del
+  [council](../council/SKILL.md#recomendar-el-tercer-miembro): solo modelos
+  gratis de OpenCode, fuentes y reglas de [fuentes.md](../council/fuentes.md).
+  La tarea es la fila "UI / web" del mapa, también para imágenes.
+- Armala mientras Neon escribe el brief (paso 2) y presentala en la parada
+  del brief (paso 3): el modelo elegido con motivo y dos alternativas.
+- No lances diseñadores hasta que el usuario acepte uno.
 
 ## 1. Detectar el medio
 
@@ -70,7 +87,7 @@ cubre:
 - Restricciones: design system, marca, accesibilidad, idioma del contenido.
 - Pantallas: las que nombra el pedido, máximo 3. Si el pedido es amplio
   ("diseñame la app"), Neon elige las 2 o 3 más representativas y lo dice.
-- Una **dirección** por diseñador (Opus, Argon, Neon), distinta entre sí: una
+- Una **dirección** por diseñador (Opus, OpenCode, Neon), distinta entre sí: una
   frase de estilo más 2-3 decisiones concretas (paleta, tipografía, densidad,
   layout). Las direcciones que dio el usuario se respetan tal cual; Neon
   completa solo las libres.
@@ -78,15 +95,16 @@ cubre:
 ## 3. Parada del brief
 
 Mostrale al usuario un resumen del brief: medio detectado, restricciones,
-pantallas y la dirección de cada diseñador. Esperá su OK. Si cambia o
-reemplaza una dirección, actualizá el brief y seguí sin volver a parar. Esta
-es la única parada antes de diseñar.
+pantallas y la dirección de cada diseñador, más la recomendación del
+diseñador de OpenCode si hace falta. Esperá su OK al brief y al diseñador. Si
+cambia o reemplaza una dirección, o elige otro modelo, actualizá y seguí sin
+volver a parar. Esta es la única parada antes de diseñar.
 
 ## 4. Diseño en paralelo
 
 Creá una **carpeta de corrida** fuera del repo (el scratchpad de la sesión si
 existe; si no, el directorio temporal del sistema) con una subcarpeta por
-diseñador: `opus/`, `argon/`, `neon/`.
+diseñador: `opus/`, `opencode/`, `neon/`.
 
 Lanzá los tres con `delegate_task` en paralelo, cada uno con el brief completo,
 su dirección, la ruta absoluta de su subcarpeta y estas reglas:
@@ -125,7 +143,8 @@ cumple el brief (y si no, por qué) y cuál es su favorita.
 
 ## 6. Presentación
 
-Mostrá cada opción con `html_render`, en orden A (Opus), B (Argon), C (Neon),
+Mostrá cada opción con `html_render`, en orden A (Opus), B (OpenCode, con el
+nombre del modelo), C (Neon),
 cada una con su párrafo de crítica. Las que Neon marcó como "no cumple" se
 muestran igual, con la marca y el motivo. Cerrá con la favorita de Neon y
 preguntale al usuario cuál elige.
