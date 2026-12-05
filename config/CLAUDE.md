@@ -60,7 +60,8 @@ LOW/MEDIUM, que se cierran con un PR por spec (ADR-0003 de mstack).
 - En la fase de `to-tickets`: después de publicar los tickets,
   1. creá los labels `governance:low`, `governance:medium`,
      `governance:high` y `governance:critical` que falten en el repo;
-  2. poné en cada ticket exactamente uno: el nivel más alto de la tabla
+  2. sumale a cada ticket exactamente uno, sin sacar sus otros labels (como
+     `ready-for-agent`): el nivel más alto de la tabla
      "Governance por dominio" (abajo) entre los dominios que toca ese ticket,
      aunque la spec declare otro;
   3. mostrá la tabla ticket → nivel y el nivel de la spec: el más alto de sus
