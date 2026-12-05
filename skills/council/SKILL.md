@@ -61,8 +61,8 @@ Opus y el asiento de Gemini siguen como arriba.
    tipos aparecen bajo el proveedor `opencode` y son candidatos; ningún otro.
    Cada búsqueda trae pocos modelos: si la respuesta trae `omittedModels`,
    repetila sumando el proveedor del modelo (por ejemplo `":free nvidia"`,
-   `":free google"`). Si después de tres búsquedas sigue omitiendo, seguí con
-   los que tenés y decilo en la recomendación. Sacá los routers (por ejemplo
+   `":free google"`). Si después de tres búsquedas extra sigue omitiendo,
+   seguí con los que tenés y decilo en la recomendación. Sacá los routers (por ejemplo
    `openrouter/openrouter/free`): no se sabe qué modelo contesta. Nunca
    recomiendes un modelo pago de OpenRouter ni uno que no esté en esa lista.
 3. **Buscá en la web**, priorizando las fuentes, el mapa tarea → fuente y las
@@ -70,7 +70,8 @@ Opus y el asiento de Gemini siguen como arriba.
    o el proveedor sobre su propio modelo cuenta como no verificado.
 4. **Presentá la recomendación** y frená:
    - el modelo elegido (id de `orchestrator_capabilities`) y el motivo, con la
-     fuente y el dato que lo sostienen;
+     fuente y el dato que lo sostienen; si el dato es de otra variante de la
+     misma familia, nombrá la variante medida;
    - dos alternativas, cada una con su motivo en una línea;
    - si un candidato guarda o entrena con lo que le mandás y el diff es de un
      repo privado, decilo.
