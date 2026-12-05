@@ -55,8 +55,10 @@ caso usá ese, sin recomendar. Si no, recomendale uno:
   gratis de OpenCode, fuentes y reglas de [fuentes.md](../council/fuentes.md).
   La tarea es la fila "UI / web" del mapa, también para imágenes.
 - Armala mientras Neon escribe el brief (paso 2) y presentala en la parada
-  del brief (paso 3): el modelo elegido con motivo y dos alternativas.
-- No lances diseñadores hasta que el usuario acepte uno.
+  del brief (paso 3): el modelo elegido con motivo y dos alternativas. Esa
+  parada reemplaza el "frená" del paso 4 del council.
+- Neon escribe el brief antes de la parada porque es miembro fijo; ningún
+  otro delegado arranca hasta que el usuario acepte el diseñador.
 
 ## 1. Detectar el medio
 

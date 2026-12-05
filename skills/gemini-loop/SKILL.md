@@ -36,7 +36,8 @@ El `thought_level` de la cadena normal sale del nivel: `medium` en MEDIUM,
 Overrides: si el `CLAUDE.md` / `AGENTS.md` del usuario define
 `gemini-loop — cadena: <modelos>`, esa reemplaza la cadena normal; si define
 `gemini-loop — cadena arriesgada: <modelos>`, esa reemplaza la arriesgada. Un
-override conserva el `thought_level` de la cadena que reemplaza.
+override conserva el `thought_level` que le toca a la cadena que reemplaza
+(en la normal, el que corresponde al nivel).
 
 Reglas del fallback (valen para las dos cadenas):
 

@@ -33,10 +33,11 @@ Tres delegados de tres proveedores distintos, todos con razonamiento alto:
    OpenCode que el usuario aceptó de tu recomendación, con su nivel de
    razonamiento más alto.
 
-Es un solo asiento de Gemini, no dos. Si la consulta mezcla un cambio CRITICAL
-o de seguridad con otra cosa, va Carbon, salvo que la implementación se vaya a
-descartar. Decidí
-cuál va antes de lanzar y no lo cambies a mitad del consejo.
+Es un solo asiento de Gemini, no dos. Un cambio sin label de governance cuenta
+como HIGH (va Neon, salvo que el tema sea seguridad). Si la consulta mezcla un
+cambio CRITICAL o de seguridad con otra cosa, va Carbon, salvo que la
+implementación se vaya a descartar. Decidí cuál va antes de lanzar y no lo
+cambies a mitad del consejo.
 
 Si el usuario nombra el tercer miembro, usá ese, sin análisis ni
 recomendación. Si no lo nombra, recomendale uno (ver "Recomendar el tercer
