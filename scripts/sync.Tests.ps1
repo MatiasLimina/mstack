@@ -240,7 +240,8 @@ function Get-SourceClaudeMd {
 
 $EngramBlock = "<!-- BEGIN ENGRAM MEMORY PROTOCOL -->`n`n## Engram`n`nUsá mem_save.`n`n<!-- END ENGRAM MEMORY PROTOCOL -->`n"
 
-$StaleMstackBlock = "<!-- BEGIN MSTACK — managed by mstack sync.ps1 -->`n`nviejo`n`n<!-- END MSTACK -->`n"
+# Encabezado viejo a propósito: el bloque se reconoce por el prefijo de BEGIN.
+$StaleMstackBlock = "<!-- BEGIN MSTACK (v0) -->`n`nviejo`n`n<!-- END MSTACK -->`n"
 
 Describe "sync.ps1: bloque de mstack en el GEMINI.md de Gemini" {
 
