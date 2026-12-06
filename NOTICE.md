@@ -219,16 +219,58 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## frontend-design — Anthropic
+
+Archivos derivados:
+
+- `skills/design-studio/oficio.md` (de `skills/frontend-design/SKILL.md`, commit `41bbe19`; destilada y traducida al español)
+
+Fuente: https://github.com/anthropics/skills
+
+Licencia: Apache-2.0 (texto completo en [Apache License 2.0](#apache-license-20)). La declara en: archivo `skills/frontend-design/LICENSE.txt` del repo. El `THIRD_PARTY_NOTICES.md` de ese repo cubre componentes de otras skills (imageio, FFmpeg, Pillow y fuentes OFL); ninguno se usa en `frontend-design`, así que no se conserva nada de él. El repo no publica un archivo `NOTICE`.
+
+## interface-design — Damola Akinleye (Dammyjay93)
+
+Archivos derivados:
+
+- `skills/design-studio/oficio.md` (de `.claude/skills/interface-design/SKILL.md`, commit `2f9be32`; solo las cuatro pruebas de calidad: swap, squint, signature y token)
+
+Fuente: https://github.com/Dammyjay93/interface-design
+
+```
+MIT License
+
+Copyright (c) 2026 Damola Akinleye
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## Apache License 2.0
 
-Licencia de las cinco skills de fundación de arriba. Ninguno de esos repos
+Licencia de las cinco skills de fundación de arriba y de la referencia de oficio de `design-studio` (`frontend-design`). Ninguno de esos repos
 publica un archivo `NOTICE` ni completa la línea de copyright del apéndice;
 `kb-creator`, `roadmap-generator` y `agent-instruction` declaran
 `metadata.author: gentleman-programming` en su frontmatter, que se conserva.
 
 Cumplimiento de la sección 4: cada skill conserva sus avisos y archivos
 originales (incluido `LICENSE` donde existe), el texto de la licencia va abajo
-y cada `SKILL.md` modificado lo dice en su encabezado `<!-- Origen: ... -->`.
+y cada archivo modificado lo dice en su encabezado `<!-- Origen: ... -->`.
 
 ```
 
