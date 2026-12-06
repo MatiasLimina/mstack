@@ -422,6 +422,19 @@ Describe "sync.ps1: bloque de mstack en el GEMINI.md de Gemini" {
         @{ Name = "más de un bloque"; Text = "<!-- BEGIN MSTACK -->`nuno`n<!-- END MSTACK -->`n<!-- BEGIN MSTACK -->`ndos`n<!-- END MSTACK -->`n" }
         @{ Name = "END antes que BEGIN"; Text = "<!-- END MSTACK -->`nviejo`n<!-- BEGIN MSTACK -->`n" }
     )
+    It "con el bloque al día y un segundo bloque, avisa en vez de reportar UNCHANGED" {
+        $sb = New-Sandbox
+        Invoke-Sync $sb | Out-Null
+        $broken = [System.IO.File]::ReadAllText($sb.GeminiMd) + "`n" + $StaleMstackBlock
+        [System.IO.File]::WriteAllText($sb.GeminiMd, $broken)
+
+        $out = Invoke-Sync $sb
+
+        [System.IO.File]::ReadAllText($sb.GeminiMd) | Should Be $broken
+        ($out -match '^WARN\s+gemini: .*GEMINI\.md.*marcadores') | Should Not BeNullOrEmpty
+        ($out -match '^UNCHANGED\s+gemini/GEMINI\.md') | Should BeNullOrEmpty
+    }
+
     foreach ($case in $brokenCases) {
         It "con marcadores rotos ($($case.Name)) avisa, no toca GEMINI.md, no deja backup y sigue" {
             $sb = New-Sandbox

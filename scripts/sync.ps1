@@ -336,7 +336,9 @@ function Sync-T3AntigravitySkillsJson {
     }
 }
 
-$MstackBlockBegin = "<!-- BEGIN MSTACK — managed by mstack sync.ps1 -->"
+# BEGIN se reconoce por prefijo: tolera que cambie el resto del encabezado.
+$MstackBlockBeginPrefix = "<!-- BEGIN MSTACK"
+$MstackBlockBegin = "$MstackBlockBeginPrefix — managed by mstack sync.ps1 -->"
 $MstackBlockEnd = "<!-- END MSTACK -->"
 
 function Get-MstackBlock {
@@ -389,17 +391,8 @@ function Sync-GeminiMd {
 
     $current = [System.IO.File]::ReadAllText($Path)
 
-    # El bloque se arma con LF; un editor de Windows puede haber pasado el archivo a CRLF.
-    if (($current -replace "`r`n", "`n").Contains($block)) {
-        $Counts.Unchanged++
-        Write-Output ("UNCHANGED {0}" -f $label)
-        return
-    }
-
-    # BEGIN se busca por prefijo: tolera que cambie el texto del encabezado.
-    $beginMarker = "<!-- BEGIN MSTACK"
     $ordinal = [System.StringComparison]::Ordinal
-    $beginCount = [regex]::Matches($current, [regex]::Escape($beginMarker)).Count
+    $beginCount = [regex]::Matches($current, [regex]::Escape($MstackBlockBeginPrefix)).Count
     $endCount = [regex]::Matches($current, [regex]::Escape($MstackBlockEnd)).Count
 
     if ($beginCount -eq 0 -and $endCount -eq 0) {
@@ -408,13 +401,21 @@ function Sync-GeminiMd {
         $updated = $current + $separator + $block
     }
     else {
-        $beginIdx = $current.IndexOf($beginMarker, $ordinal)
+        # Se valida antes del UNCHANGED: un bloque al día no tapa un marcador suelto o un segundo bloque.
+        $beginIdx = $current.IndexOf($MstackBlockBeginPrefix, $ordinal)
         $endIdx = $current.IndexOf($MstackBlockEnd, $ordinal)
         if ($beginCount -ne 1 -or $endCount -ne 1 -or $endIdx -lt $beginIdx) {
             # Marcadores que no cuadran: adivinar el tramo podría borrar contenido ajeno.
             $Counts.Skipped++
             $Counts.Warnings++
             Write-Output ("WARN      gemini: {0} tiene marcadores BEGIN/END MSTACK rotos; no se toca" -f $Path)
+            return
+        }
+
+        # El bloque se arma con LF; un editor de Windows puede haber pasado el archivo a CRLF.
+        if (($current -replace "`r`n", "`n").Contains($block)) {
+            $Counts.Unchanged++
+            Write-Output ("UNCHANGED {0}" -f $label)
             return
         }
 
