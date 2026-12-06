@@ -110,9 +110,16 @@ existe; si no, el directorio temporal del sistema) con una subcarpeta por
 diseñador: `opus/`, `opencode/`, `neon/`.
 
 Lanzá los tres con `delegate_task` en paralelo, cada uno con el brief completo,
-su dirección, la ruta absoluta de su subcarpeta y estas reglas:
+su dirección, la ruta absoluta de su subcarpeta, la ruta absoluta de la
+[referencia de oficio](oficio.md) (`oficio.md`, junto a este `SKILL.md`; los
+diseñadores son de otros proveedores y no cargan plugins, así que la leen por
+esa ruta) y estas reglas:
 
 - El repo es de solo lectura. Escribe únicamente en su subcarpeta.
+- Trabaja en dos pasadas, como dice la referencia de oficio: primero escribe su
+  plan (paleta, tipografía y layout), lo revisa contra la lista de clichés y
+  recién después construye. Lo que el brief pide explícitamente le gana a la
+  lista de clichés.
 - Entrega según el medio:
   - **web**: `opcion.html` autocontenido (CSS y JS inline, sin dependencias
     remotas salvo fuentes), con layout responsive.
@@ -122,7 +129,8 @@ su dirección, la ruta absoluta de su subcarpeta y estas reglas:
     ventana (barra de título y controles del sistema operativo del proyecto).
   - **imagen**: ver [Imágenes](#imágenes).
 - Una nota `decisiones.md` de 5-10 líneas: paleta, tipografía, layout y cómo
-  interpretó su dirección.
+  interpretó su dirección. Suma el plan revisado y lo que cambió al revisarlo
+  contra la lista de clichés.
 
 No esperes sin hacer nada: renderizá cada opción a medida que llega.
 
@@ -140,16 +148,21 @@ Capturá cada opción con `html_preview`:
 Revisá la salida de consola de `html_preview`. Si una opción no renderiza,
 devolvésela a su autor con el error y esperá la corrección.
 
-Con las tres opciones listas, lanzá a Neon para la **crítica**: pasale el brief
-y las rutas de las tres carpetas. Por cada opción: fortalezas, debilidades, si
+Con las tres opciones listas, lanzá a Neon para la **crítica**: pasale el brief,
+las rutas de las tres carpetas y la ruta absoluta de la
+[referencia de oficio](oficio.md). Por cada opción: fortalezas, debilidades, si
 cumple el brief (y si no, por qué) y cuál es su favorita.
+
+La crítica suma los clichés y las cuatro pruebas (swap, squint, signature y
+token) de la referencia. Una opción con un cliché que el brief no pidió se marca
+con el motivo y se muestra igual. Lo que el brief pide explícitamente no se marca.
 
 ## 6. Presentación
 
 Mostrá cada opción con `html_render`, en orden A (Opus), B (OpenCode, con el
 nombre del modelo), C (Neon),
-cada una con su párrafo de crítica. Las que Neon marcó como "no cumple" se
-muestran igual, con la marca y el motivo. Cerrá con la favorita de Neon y
+cada una con su párrafo de crítica. Las que Neon marcó como "no cumple" o
+por un cliché que el brief no pidió se muestran igual, con la marca y el motivo. Cerrá con la favorita de Neon y
 preguntale al usuario cuál elige.
 
 ## 7. Retoques

@@ -12,7 +12,7 @@ trabajar.
 | `file-pr` | "abrí el PR" | Abre un PR con título y descripción concisos, sin secretos. | Adaptada de `file-pr` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `babysit-pr` | "vigilá el PR" | Vigila CI y reviews del PR hasta que esté listo para mergear. Incluye `pr-wait`. | Adaptada de `babysit-pr` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `council` | "council" | Convoca a Opus, Gemini y un tercer modelo a elección para revisar o dar feedback. Gemini es Carbon si revisa un cambio CRITICAL o de seguridad, y Neon para todo lo demás. Si no nombrás al tercero, te recomienda un modelo gratis de OpenCode (motivo y dos alternativas, según sus [fuentes](skills/council/fuentes.md)) y espera tu OK. | Adaptada de `council` ([tstack](https://github.com/t3dotgg/tstack)) |
-| `design-studio` | `/design-studio` | Explora un diseño (web, móvil, escritorio o imagen): Gemini Neon lidera, tres diseñadores proponen en paralelo (Neon, Opus y un modelo gratis de OpenCode que te recomienda, como el `council`) y elegís entre capturas. La ganadora queda en `docs/design/`. Solo la invocás vos. | Propia |
+| `design-studio` | `/design-studio` | Explora un diseño (web, móvil, escritorio o imagen): Gemini Neon lidera, tres diseñadores proponen en paralelo (Neon, Opus y un modelo gratis de OpenCode que te recomienda, como el `council`) y elegís entre capturas. La ganadora queda en `docs/design/`. Los diseñadores siguen una referencia de oficio que frena los clichés visuales de la IA. Solo la invocás vos. | Propia, con referencias de `frontend-design` ([anthropics/skills](https://github.com/anthropics/skills)) e `interface-design` ([Dammyjay93](https://github.com/Dammyjay93/interface-design)) |
 | `security-council` | `/security-council` | Audita la seguridad de un sistema o consulta qué medidas tomar: Gemini Neon orquesta, Opus y Gemini Carbon auditan en paralelo y el reporte priorizado queda en `docs/security/` (ignorado por git si el repo es público). Solo la invocás vos. | Propia |
 | `golden-paths` | `/golden-paths` | Audita los flujos críticos de un repo existente (Inicial o Actualización), registra sus archivos dueños y governance en `docs/golden-paths/registry.json` y deja un plan de blindaje en 5 bloques en `docs/golden-paths/audit.md` listo para `to-spec`. Solo la invocás vos. | Propia |
 | `learn-taste` | `/learn-taste` | Convierte las correcciones de diseño de la sesión en reglas con su motivo y las escribe en `docs/design/DESIGN.md`. Propone cada regla y escribe solo las que aprobás; un motivo que no diste se marca como inferido y se confirma antes. Solo la invocás vos. | Adaptada de `learn-taste` ([emilkowalski/skills](https://github.com/emilkowalski/skills)) |
@@ -241,6 +241,16 @@ Este stack se apoya en el trabajo de otros. Gracias a:
 
 - **Emil Kowalski** — [skills](https://github.com/emilkowalski/skills) (MIT).
   `learn-taste` es una adaptación de su skill homónima.
+  Ver [`NOTICE.md`](NOTICE.md).
+
+- **Anthropic** — [skills](https://github.com/anthropics/skills) (Apache-2.0).
+  La referencia de oficio de `design-studio` (`skills/design-studio/oficio.md`)
+  está destilada de su skill `frontend-design`.
+  Ver [`NOTICE.md`](NOTICE.md).
+
+- **Damola Akinleye (Dammyjay93)** — [interface-design](https://github.com/Dammyjay93/interface-design) (MIT).
+  Las cuatro pruebas de calidad (swap, squint, signature y token) de la
+  referencia de oficio de `design-studio` vienen de su skill.
   Ver [`NOTICE.md`](NOTICE.md).
 
 Si alguna skill de este repo pasa a derivar de otro trabajo, su licencia y
