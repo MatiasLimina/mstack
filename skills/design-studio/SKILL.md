@@ -61,7 +61,7 @@ caso usá ese, sin recomendar. Si no, recomendale uno:
 - Neon escribe el brief antes de la parada porque es miembro fijo; ningún
   otro delegado arranca hasta que el usuario acepte el diseñador.
 
-## 1. Detectar el medio
+## 1. Detectar el medio y el tipo de pantalla
 
 Leé el pedido y el repo para decidir el **medio**:
 
@@ -74,6 +74,19 @@ Leé el pedido y el repo para decidir el **medio**:
 
 Si las señales se contradicen o no hay ninguna, preguntale al usuario el medio.
 
+Decidí también el **tipo de pantalla**, independiente del medio:
+
+| Tipo de pantalla | Señales |
+|---|---|
+| operación | dashboard, panel de admin, herramienta, pantalla de configuración, interfaz de datos: el usuario viene a completar una tarea |
+| presentación | landing, sitio, marketing, precios: el usuario viene a decidir algo |
+
+Si el pedido mezcla los dos o no alcanza para decidir, preguntale al usuario.
+Solo las **pantallas de operación** usan la [referencia de dashboards](dashboards.md)
+(`dashboards.md`, junto a este `SKILL.md`); en una **pantalla de presentación** no
+se aplica. Si el pedido trae pantallas de los dos tipos, la referencia vale solo
+para las de operación.
+
 Buscá también el **design system** del proyecto (tokens, config de Tailwind,
 variables CSS, librería de componentes, tema). Lo que encuentres es una
 restricción del brief. Juntá además las referencias y las direcciones que el
@@ -82,7 +95,7 @@ usuario haya dado al invocar la skill.
 ## 2. Brief (Neon)
 
 Lanzá a Neon con `delegate_task` (rol `design`, repo de solo lectura) para que
-escriba el **brief**. Pasale el pedido, el medio, el design system (rutas, no
+escriba el **brief**. Pasale el pedido, el medio, el tipo de pantalla, el design system (rutas, no
 archivos pegados), las referencias y las direcciones del usuario. El brief
 cubre:
 
@@ -90,6 +103,11 @@ cubre:
 - Restricciones: design system, marca, accesibilidad, idioma del contenido.
 - Pantallas: las que nombra el pedido, máximo 3. Si el pedido es amplio
   ("diseñame la app"), Neon elige las 2 o 3 más representativas y lo dice.
+- Solo en pantallas de operación, la **exploración del dominio** de la
+  [referencia de dashboards](dashboards.md), antes de las direcciones: 5
+  conceptos del mundo del producto, 5 colores de ese mundo, una firma y 3
+  elecciones obvias descartadas con su alternativa. Neon la lee por su ruta
+  absoluta (los delegados no cargan plugins).
 - Una **dirección** por diseñador (Opus, OpenCode, Neon), distinta entre sí: una
   frase de estilo más 2-3 decisiones concretas (paleta, tipografía, densidad,
   layout). Las direcciones que dio el usuario se respetan tal cual; Neon
@@ -97,7 +115,7 @@ cubre:
 
 ## 3. Parada del brief
 
-Mostrale al usuario un resumen del brief: medio detectado, restricciones,
+Mostrale al usuario un resumen del brief: medio y tipo de pantalla detectados (y la exploración del dominio, si es de operación), restricciones,
 pantallas y la dirección de cada diseñador, más la recomendación del
 diseñador de OpenCode si hace falta. Esperá su OK al brief y al diseñador. Si
 cambia o reemplaza una dirección, o elige otro modelo, actualizá y seguí sin
@@ -120,6 +138,9 @@ esa ruta) y estas reglas:
   plan (paleta, tipografía y layout), lo revisa contra la lista de clichés y
   recién después construye. Lo que el brief pide explícitamente le gana a la
   lista de clichés.
+- En pantallas de operación, lee también la ruta absoluta de la
+  [referencia de dashboards](dashboards.md) y suma la ficha de oficio a su
+  `decisiones.md`. En pantallas de presentación no la lee.
 - Entrega según el medio:
   - **web**: `opcion.html` autocontenido (CSS y JS inline, sin dependencias
     remotas salvo fuentes), con layout responsive.
@@ -130,7 +151,9 @@ esa ruta) y estas reglas:
   - **imagen**: ver [Imágenes](#imágenes).
 - Una nota `decisiones.md` de 5-10 líneas: paleta, tipografía, layout y cómo
   interpretó su dirección. Suma el plan revisado y lo que cambió al revisarlo
-  contra la lista de clichés.
+  contra la lista de clichés. En pantallas de operación suma además la **ficha
+  de oficio** de la referencia de dashboards: intención, punto focal,
+  profundidad, superficies y espaciado, cada uno con su porqué.
 
 No esperes sin hacer nada: renderizá cada opción a medida que llega.
 
@@ -149,13 +172,15 @@ Revisá la salida de consola de `html_preview`. Si una opción no renderiza,
 devolvésela a su autor con el error y esperá la corrección.
 
 Con las tres opciones listas, lanzá a Neon para la **crítica**: pasale el brief,
-las rutas de las tres carpetas y la ruta absoluta de la
-[referencia de oficio](oficio.md). Por cada opción: fortalezas, debilidades, si
+las rutas de las tres carpetas, el tipo de pantalla y la ruta absoluta de la
+[referencia de oficio](oficio.md) (y, en pantallas de operación, la de la
+[referencia de dashboards](dashboards.md)). Por cada opción: fortalezas, debilidades, si
 cumple el brief (y si no, por qué) y cuál es su favorita.
 
 La crítica suma los clichés y las cuatro pruebas (swap, squint, signature y
 token) de la referencia. Una opción con un cliché que el brief no pidió se marca
-con el motivo y se muestra igual. Lo que el brief pide explícitamente no se marca.
+con el motivo y se muestra igual. Lo que el brief pide explícitamente no se marca. En pantallas de operación, la
+crítica revisa además la ficha de oficio: un campo sin porqué se marca.
 
 ## 6. Presentación
 
