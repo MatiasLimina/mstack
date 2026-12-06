@@ -103,9 +103,19 @@ check_names() {
 # --- Chequeo 3: derivadas con encabezado Origen y entrada en NOTICE --------
 has_origin() { head -n 20 "$1" | grep -q '<!-- Origen:'; }
 
+notice_paths() {
+  # Primer path de cada viñeta "- `skills/<x>...`" de NOTICE.md (los siguientes de la misma viñeta se ignoran).
+  tr -d '\r' < "$ROOT/NOTICE.md" | sed -n 's|^- `\(skills/[^`]*\)`.*|\1|p' | sed 's|/$||' | sort -u
+}
+
+# Viñetas a nivel skill: skills/<x> -> <x>
 notice_skills() {
-  # Primer path de cada viñeta "- `skills/<x>...`" de NOTICE.md -> <x>
-  tr -d '\r' < "$ROOT/NOTICE.md" | sed -n 's|^- `skills/\([^`/]*\).*|\1|p' | sort -u
+  notice_paths | sed -n 's|^skills/\([^/]*\)$|\1|p'
+}
+
+# Viñetas a nivel archivo (skills/<x>/<ruta>): se imprime el path completo.
+notice_files() {
+  notice_paths | grep '^skills/[^/]*/.'
 }
 
 check_derived() {
@@ -130,6 +140,16 @@ check_derived() {
       out="$out  NOTICE.md: lista skills/$name pero su SKILL.md no tiene encabezado Origen"$'\n'
     fi
   done
+  # c) Toda viñeta a nivel archivo apunta a un archivo que existe y tiene Origen.
+  local f
+  while IFS= read -r f; do
+    [ -z "$f" ] && continue
+    if [ ! -f "$ROOT/$f" ]; then
+      out="$out  NOTICE.md: lista $f pero ese archivo no existe"$'\n'
+    elif ! has_origin "$ROOT/$f"; then
+      out="$out  NOTICE.md: lista $f pero ese archivo no tiene encabezado Origen en las primeras 20 líneas"$'\n'
+    fi
+  done < <(notice_files)
   if [ -n "$out" ]; then
     echo "FAIL derivadas con Origen y NOTICE:"
     printf '%s' "$out"
