@@ -46,30 +46,16 @@ Criterio de cierre: lista final de golden paths, `governance` y nivel de verific
 
 ## 4. Auditoría en paralelo
 
-Lanzá un subagente de solo lectura en paralelo por cada golden path confirmado (usando la herramienta nativa de subagentes de tu sesión). Cada brief incluye el stack, el nombre del path, su `governance`, su nivel de verificación y el formato de salida de [formato.md](formato.md) para el relevamiento por path.
+Lanzá un subagente de solo lectura en paralelo por cada golden path confirmado (usando la herramienta nativa de subagentes de tu sesión). Cada brief incluye el stack, el nombre del path, su `governance`, su nivel de verificación y la plantilla "Relevamiento por path" de [formato.md](formato.md). En modo **Actualización**, sumá al brief la entrada previa del path en `registry.json` para detectar drift y degradación de guardrails.
 
-Cada subagente inspecciona el código real y devuelve con evidencia (`archivo:línea`):
-1. **Punto de entrada** exacto.
-2. **Estado mutado** (tablas/colecciones, sesiones, colas, efectos externos).
-3. **Archivos dueños** exactos (todos los módulos que el flujo atraviesa y posee).
-4. **Duplicaciones ("one core truth")**: caminos paralelos, helpers repetidos o fuentes de verdad duplicadas que tocan el mismo concepto.
-5. **Tests actuales**: unitarios, integración y E2E existentes para ese path (o "sin cobertura").
-6. **Fronteras de entrada para fuzzing**: inputs de usuario, prompts, queries, webhooks o payloads donde validar rechazo de entradas inválidas y paso de entradas válidas.
-7. En modo **Actualización**: archivos dueños movidos/borrados respecto al registro previo y degradación de guardrails (comentarios `disable`, `.skip`/`.only` o reglas desactivadas).
-
-Criterio de cierre: todos los subagentes entregaron su relevamiento con evidencia `archivo:línea` en cada punto.
+Criterio de cierre: todos los subagentes entregaron su relevamiento completo con evidencia `archivo:línea` en cada punto de [formato.md](formato.md).
 
 ## 5. Síntesis y escritura de artefactos
 
-Consolidá los resultados de los subagentes y escribí **únicamente** estos dos archivos usando el schema y la plantilla de [formato.md](formato.md):
+Consolidá los resultados de los subagentes y escribí **únicamente** estos dos archivos conforme a [formato.md](formato.md):
 
-1. `docs/golden-paths/registry.json` — registro vivo en JSON válido, con versión de schema y los datos confirmados de cada golden path (en modo Actualización, conservá los paths no re-auditados y aplicá los cambios verificados).
-2. `docs/golden-paths/audit.md` — diagnóstico y plan de blindaje (en modo Actualización, encabezado con el delta respecto al registro anterior) organizado siempre en los **5 bloques en orden**:
-   1. **One core truth**: duplicados y fuentes de verdad paralelas a unificar antes de blindar.
-   2. **Leyes y guardrails anti-bypass**: los 4 ADRs base a crear en `docs/adr/` (un camino canónico, un dueño por concepto, los golden paths solo cambian con sus pruebas en verde, el linter es ineludible) y las reglas concretas para el linter/AST y CI del stack (bloqueo de comentarios `disable`, `.skip`/`.only`, flags de bypass como `--no-verify` y edición de configs/archivos de guardrails, con mensajes de error que nombran el fix).
-   3. **Drift lock y tests selectivos**: mapa en CI que consume `docs/golden-paths/registry.json` para bloquear cambios en archivos dueños sin validar/actualizar sus pruebas/spec, 1 E2E sobre DB con seed por path, ejecución rápida en PRs que no tocan ningún golden path y corrida completa cuando se toca el core.
-   4. **Fuzzing de fronteras y verificación formal**: fuzzing en las fronteras relevadas (probando que lo inválido falla y lo válido sigue pasando) + invariantes/property-based en todos los paths, y TLA+/TLC + config roto + trace checking en DB solo en los paths marcados como `formal`.
-   5. **Limpieza de `AGENTS.md` y `verify-<proyecto>`**: reglas verificables por máquina a mover fuera de prosa hacia lint/CI, enlaces a `docs/golden-paths/registry.json` y `docs/adr/` respetando el bloque administrado de `agent-instruction`, y actualizaciones sugeridas para `verify-<proyecto>`.
+1. `docs/golden-paths/registry.json` — registro vivo en JSON válido con los datos confirmados de cada golden path (en modo Actualización, conservá los paths no re-auditados y aplicá los cambios verificados).
+2. `docs/golden-paths/audit.md` — diagnóstico y plan de blindaje en los **5 bloques en orden** definidos en [formato.md](formato.md) (1. One core truth, 2. Leyes y guardrails anti-bypass, 3. Drift lock y tests selectivos, 4. Fuzzing de fronteras y verificación formal, 5. Limpieza de `AGENTS.md` y `verify-<proyecto>`), precedido por el delta si es modo Actualización.
 
 Verificá antes de cerrar que `docs/golden-paths/registry.json` parsea como JSON válido y que ningún otro archivo del repo fue modificado.
 

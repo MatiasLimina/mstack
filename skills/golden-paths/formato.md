@@ -14,9 +14,11 @@ Referencia de `golden-paths`: define el relevamiento por path (paso 4), el schem
 - **Archivos dueños**:
   - `<ruta/al/archivo>`
 - **Duplicados (one core truth)**: <`archivo:línea` + qué duplica, o "Ninguno">
-- **Tests actuales**:
+- **Tests y specs actuales**:
   - Unitarios/integración: `<ruta>` (o "Ninguno")
   - E2E: `<ruta>` (o "Ninguno")
+  - Fuzz: `<ruta>` (o "Ninguno")
+  - Spec formal: `<ruta>` (o "Ninguno")
 - **Fronteras de entrada (fuzzing)**: <`archivo:línea` + tipo de entrada: prompt, query, payload, webhook>
 - **Drift / degradación** *(solo modo Actualización)*: <archivos movidos/borrados, `disable`/`.skip` detectados, o "Ninguno">
 ```
@@ -118,7 +120,7 @@ Reglas de campos:
 ### Fuzzing de fronteras (todos los paths)
 - **<path-id>** — `<archivo:línea>` (<tipo de entrada>): <casos inválidos que deben fallar y válidos que deben pasar>.
 
-### Invariantes / property-based (`standard`)
+### Invariantes / property-based (todos los paths)
 - **<path-id>**: <invariantes clave a probar en el lenguaje del stack>.
 
 ### Verificación formal (`formal` — TLA+/TLC + trace checking)
