@@ -16,12 +16,12 @@ trabajar.
 | `security-council` | `/security-council` | Audita la seguridad de un sistema o consulta qué medidas tomar: Gemini Neon orquesta, Opus y Gemini Carbon auditan en paralelo y el reporte priorizado queda en `docs/security/` (ignorado por git si el repo es público). Solo la invocás vos. | Propia |
 | `golden-paths` | `/golden-paths` | Audita los flujos críticos de un repo existente (Inicial o Actualización), registra sus archivos dueños y governance en `docs/golden-paths/registry.json` y deja un plan de blindaje en 5 bloques en `docs/golden-paths/audit.md` listo para `to-spec`. Solo la invocás vos. | Propia |
 | `learn-taste` | `/learn-taste` | Convierte las correcciones de diseño de la sesión en reglas con su motivo y las escribe en `docs/design/DESIGN.md`. Propone cada regla y escribe solo las que aprobás; un motivo que no diste se marca como inferido y se confirma antes. Solo la invocás vos. | Adaptada de `learn-taste` ([emilkowalski/skills](https://github.com/emilkowalski/skills)) |
+| `extract-taste` | "extraé el gusto de `<fuente>`" | Convierte una referencia visual (URL, imagen, video o app) en un lienzo con su gusto: paleta, tipografías, escala, firma y piezas en código, con valores medidos y de 3 a 6 reglas con números. Queda en `docs/design/taste/<fuente>/`; la fuente nunca se commitea. | Adaptada de `extract-taste` ([ibelick/skills](https://github.com/ibelick/skills)) |
 | `full-send` | "full send" | Lleva el cambio solo hasta un PR mergeado: prueba, code-review, gemini-loop, PR y vigilancia. | Adaptada de `full-send` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `full-stop` | "full stop" | Igual que `full-send`, pero deja el PR listo sin mergear. | Adaptada de `full-stop` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `opsx-orchestrator` | "opsx" | Modo orquestador OpenSpec (propose/apply/archive), opt-in para proyectos que usan `openspec/`. | Propia (antes vivía en el `CLAUDE.md` global) |
 | `leaving-pr-comments` | (automática) | Formatea los comentarios que un agente deja en GitHub en tu nombre. La usan `file-pr` y `babysit-pr`. | Adaptada de `leaving-pr-comments` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `unslop` | `/unslop` | Saca de un texto las marcas típicas de la escritura de IA. Solo la invocás vos. | Copia de `unslop` ([pstack](https://github.com/cursor/plugins/tree/main/pstack)) |
-| `extract-taste` | "extraé el gusto de `<fuente>`" | Convierte una referencia visual (URL, imagen, video o app) en un lienzo con su gusto: paleta, tipografías, escala, firma y piezas en código, con valores medidos y de 3 a 6 reglas con números. Queda en `docs/design/taste/<fuente>/`; la fuente nunca se commitea. | Adaptada de `extract-taste` ([ibelick/skills](https://github.com/ibelick/skills)) |
 | `discovery-research` | "investiguemos el producto" | Fundación, paso opcional: investiga competidores (con `web-scraper`) y guía una Q&A sobre el producto antes de la KB. Deja el resultado en `discovery/`. | Adaptada de [Group-Active-IA/discovery-research](https://github.com/Group-Active-IA/discovery-research) |
 | `web-scraper` | "investigá este competidor: `<URL>`" | Saca de la URL de un competidor una nota con esquema fijo. La usa `discovery-research`. | Copia de [Group-Active-IA/web-scraper](https://github.com/Group-Active-IA/web-scraper) |
 | `kb-creator` | "armá la KB" | Fundación: arma la base de conocimiento del proyecto en `knowledge-base/`, el vocabulario en `GLOSSARY.md` y las decisiones como ADRs en `docs/adr/`. | Adaptada de [Group-Active-IA/kb-creator](https://github.com/Group-Active-IA/kb-creator) |
@@ -234,20 +234,17 @@ Este stack se apoya en el trabajo de otros. Gracias a:
   La idea de una skill de verificación por proyecto (`create-verification-skill`)
   viene de ahí. `unslop` es una copia de su skill homónima.
   Ver [`NOTICE.md`](NOTICE.md).
-- **Julien Thibeaut (ibelick)** — [skills](https://github.com/ibelick/skills) (MIT).
+- **Julien Thibeaut (ibelick)** — [skills](https://github.com/ibelick/skills) (MIT).
   `extract-taste` es una adaptación de su skill homónima (el script de medición
   y el lienzo se copian sin cambios).
   Ver [`NOTICE.md`](NOTICE.md).
-
 - **Emil Kowalski** — [skills](https://github.com/emilkowalski/skills) (MIT).
   `learn-taste` es una adaptación de su skill homónima.
   Ver [`NOTICE.md`](NOTICE.md).
-
 - **Anthropic** — [skills](https://github.com/anthropics/skills) (Apache-2.0).
   La referencia de oficio de `design-studio` (`skills/design-studio/oficio.md`)
   está destilada de su skill `frontend-design`.
   Ver [`NOTICE.md`](NOTICE.md).
-
 - **Damola Akinleye (Dammyjay93)** — [interface-design](https://github.com/Dammyjay93/interface-design) (MIT).
   Las cuatro pruebas de calidad (swap, squint, signature y token) de la
   referencia de oficio de `design-studio` vienen de su skill, y la referencia

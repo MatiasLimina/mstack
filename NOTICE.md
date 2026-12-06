@@ -264,8 +264,10 @@ SOFTWARE.
 
 ## Apache License 2.0
 
-Licencia de las cinco skills de fundación de arriba y de la referencia de oficio de `design-studio` (`frontend-design`). Ninguno de esos repos
-publica un archivo `NOTICE` ni completa la línea de copyright del apéndice;
+Licencia de las cinco skills de fundación de arriba y de la referencia de
+oficio de `design-studio` (`skills/design-studio/oficio.md`, derivada de
+`frontend-design`). Ninguno de esos repos publica un archivo `NOTICE` ni
+completa la línea de copyright del apéndice;
 `kb-creator`, `roadmap-generator` y `agent-instruction` declaran
 `metadata.author: gentleman-programming` en su frontmatter, que se conserva.
 
