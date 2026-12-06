@@ -244,11 +244,12 @@ md_links() {
 # check_sibling_links SKILL LABEL: falla si un .md de skills/SKILL/ enlaza un
 # .md que no existe junto a él. Si la skill no está en ROOT, pasa.
 check_sibling_links() {
-  local skill="$1" label="$2" out="" f n target
+  local skill="$1" label="$2" out="" f n target dest
   while IFS= read -r f; do
     while IFS=$'\t' read -r n target; do
-      [ -f "$(dirname "$f")/$target" ] \
-        || out="$out  ${f#$ROOT/}:$n: nombra $target pero skills/$skill/$target no existe"$'\n'
+      dest="$(dirname "$f")/$target"
+      [ -f "$dest" ] \
+        || out="$out  ${f#"$ROOT"/}:$n: nombra $target pero ${dest#"$ROOT"/} no existe"$'\n'
     done < <(md_links "$f")
   done < <([ -d "$ROOT/skills/$skill" ] && find "$ROOT/skills/$skill" -maxdepth 1 -type f -name '*.md' | sort)
   if [ -n "$out" ]; then
