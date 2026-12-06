@@ -35,7 +35,9 @@ existe o no tiene providers, se omite con un aviso.
 GEMINI.md global de Gemini. El script mantiene ahí un bloque entre marcadores
 BEGIN/END MSTACK con config\CLAUDE.md y un preámbulo para Neon, sin tocar el
 resto del archivo (backup en GEMINI.md.bak si cambia). T3 Code lo recopia a su
-provider de Antigravity en cada hilo nuevo. Por defecto:
+provider de Antigravity en cada hilo nuevo. Si el bloque está desactualizado,
+reemplaza solo el tramo entre marcadores; si los marcadores no cuadran, avisa y
+no toca el archivo. Por defecto:
 "$env:USERPROFILE\.gemini\GEMINI.md". Si no existe, se crea solo con el bloque.
 
 .PARAMETER SkipAntigravity
@@ -334,7 +336,9 @@ function Sync-T3AntigravitySkillsJson {
     }
 }
 
-$MstackBlockBegin = "<!-- BEGIN MSTACK — managed by mstack sync.ps1 -->"
+# BEGIN se reconoce por prefijo: tolera que cambie el resto del encabezado.
+$MstackBlockBeginPrefix = "<!-- BEGIN MSTACK"
+$MstackBlockBegin = "$MstackBlockBeginPrefix — managed by mstack sync.ps1 -->"
 $MstackBlockEnd = "<!-- END MSTACK -->"
 
 function Get-MstackBlock {
@@ -387,24 +391,42 @@ function Sync-GeminiMd {
 
     $current = [System.IO.File]::ReadAllText($Path)
 
-    # El bloque se arma con LF; un editor de Windows puede haber pasado el archivo a CRLF.
-    if (($current -replace "`r`n", "`n").Contains($block)) {
-        $Counts.Unchanged++
-        Write-Output ("UNCHANGED {0}" -f $label)
-        return
-    }
+    $ordinal = [System.StringComparison]::Ordinal
+    $beginCount = [regex]::Matches($current, [regex]::Escape($MstackBlockBeginPrefix)).Count
+    $endCount = [regex]::Matches($current, [regex]::Escape($MstackBlockEnd)).Count
 
-    if ($current.Contains("<!-- BEGIN MSTACK") -or $current.Contains($MstackBlockEnd)) {
-        # Reemplazar un bloque existente todavía no está soportado: avisar antes que duplicarlo.
-        $Counts.Skipped++
-        $Counts.Warnings++
-        Write-Output ("WARN      gemini: {0} ya tiene un bloque de mstack distinto; no se toca" -f $Path)
-        return
+    if ($beginCount -eq 0 -and $endCount -eq 0) {
+        # Sin bloque: va al final, separado del contenido previo por una línea en blanco.
+        $separator = if ($current.Length -eq 0) { "" } elseif ($current.EndsWith("`n")) { "`n" } else { "`n`n" }
+        $updated = $current + $separator + $block
     }
+    else {
+        # Se valida antes del UNCHANGED: un bloque al día no tapa un marcador suelto o un segundo bloque.
+        $beginIdx = $current.IndexOf($MstackBlockBeginPrefix, $ordinal)
+        $endIdx = $current.IndexOf($MstackBlockEnd, $ordinal)
+        if ($beginCount -ne 1 -or $endCount -ne 1 -or $endIdx -lt $beginIdx) {
+            # Marcadores que no cuadran: adivinar el tramo podría borrar contenido ajeno.
+            $Counts.Skipped++
+            $Counts.Warnings++
+            Write-Output ("WARN      gemini: {0} tiene marcadores BEGIN/END MSTACK rotos; no se toca" -f $Path)
+            return
+        }
 
-    # Sin bloque: va al final, separado del contenido previo por una línea en blanco.
-    $separator = if ($current.Length -eq 0) { "" } elseif ($current.EndsWith("`n")) { "`n" } else { "`n`n" }
-    $updated = $current + $separator + $block
+        # El bloque se arma con LF; un editor de Windows puede haber pasado el archivo a CRLF.
+        if (($current -replace "`r`n", "`n").Contains($block)) {
+            $Counts.Unchanged++
+            Write-Output ("UNCHANGED {0}" -f $label)
+            return
+        }
+
+        # Reemplaza de BEGIN a END inclusive, con el salto de línea que sigue a END.
+        # Lo de antes y después queda byte por byte.
+        $tail = $endIdx + $MstackBlockEnd.Length
+        $rest = $current.Substring($tail)
+        if ($rest.StartsWith("`r`n", $ordinal)) { $tail += 2 }
+        elseif ($rest.StartsWith("`n", $ordinal)) { $tail += 1 }
+        $updated = $current.Substring(0, $beginIdx) + $block + $current.Substring($tail)
+    }
 
     if (-not $DryRun) {
         Copy-Item -LiteralPath $Path -Destination "$Path.bak" -Force

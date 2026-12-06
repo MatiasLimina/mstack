@@ -240,6 +240,9 @@ function Get-SourceClaudeMd {
 
 $EngramBlock = "<!-- BEGIN ENGRAM MEMORY PROTOCOL -->`n`n## Engram`n`nUsá mem_save.`n`n<!-- END ENGRAM MEMORY PROTOCOL -->`n"
 
+# Encabezado viejo a propósito: el bloque se reconoce por el prefijo de BEGIN.
+$StaleMstackBlock = "<!-- BEGIN MSTACK (v0) -->`n`nviejo`n`n<!-- END MSTACK -->`n"
+
 Describe "sync.ps1: bloque de mstack en el GEMINI.md de Gemini" {
 
     It "si GEMINI.md no existe, lo crea solo con el bloque de mstack" {
@@ -363,15 +366,92 @@ Describe "sync.ps1: bloque de mstack en el GEMINI.md de Gemini" {
         ($out -match '^UNCHANGED\s+gemini/GEMINI\.md') | Should Not BeNullOrEmpty
     }
 
-    It "si ya hay un bloque de mstack distinto, no agrega un segundo bloque" {
+    It "si el bloque de mstack está desactualizado, reemplaza solo el tramo entre marcadores" {
         $sb = New-Sandbox
-        $stale = $EngramBlock + "`n<!-- BEGIN MSTACK — managed by mstack sync.ps1 -->`nviejo`n<!-- END MSTACK -->`n"
+        $before = $EngramBlock + "`n## A mano`n`nNo tocar.`n`n"
+        $after = "`n## Después`n`nTampoco tocar.`n"
+        $stale = $before + $StaleMstackBlock + $after
         [System.IO.File]::WriteAllText($sb.GeminiMd, $stale)
 
         $out = Invoke-Sync $sb
 
-        [System.IO.File]::ReadAllText($sb.GeminiMd) | Should Be $stale
-        ($out -match '^WARN\s+gemini: .*GEMINI\.md') | Should Not BeNullOrEmpty
+        $text = [System.IO.File]::ReadAllText($sb.GeminiMd)
+        $text.StartsWith($before + "<!-- BEGIN MSTACK — managed by mstack sync.ps1 -->`n") | Should Be $true
+        $text.EndsWith("<!-- END MSTACK -->`n" + $after) | Should Be $true
+        $text.Contains((Get-SourceClaudeMd)) | Should Be $true
+        $text.Contains("viejo") | Should Be $false
+        ([regex]::Matches($text, '<!-- BEGIN MSTACK')).Count | Should Be 1
+        [System.IO.File]::ReadAllText("$($sb.GeminiMd).bak") | Should Be $stale
+        ($out -match '^UPDATED\s+gemini/GEMINI\.md.*GEMINI\.md\.bak') | Should Not BeNullOrEmpty
+    }
+
+    It "con finales CRLF, el contenido fuera del bloque queda idéntico al reemplazarlo" {
+        $sb = New-Sandbox
+        $before = ($EngramBlock + "`n") -replace "`n", "`r`n"
+        $after = "`r`n## Después`r`n"
+        $stale = $before + ($StaleMstackBlock -replace "`n", "`r`n") + $after
+        [System.IO.File]::WriteAllText($sb.GeminiMd, $stale)
+
+        $out = Invoke-Sync $sb
+
+        $text = [System.IO.File]::ReadAllText($sb.GeminiMd)
+        $text.StartsWith($before + "<!-- BEGIN MSTACK") | Should Be $true
+        $text.EndsWith("<!-- END MSTACK -->`n" + $after) | Should Be $true
+        $text.Contains((Get-SourceClaudeMd)) | Should Be $true
+        ($out -match '^UPDATED\s+gemini/GEMINI\.md') | Should Not BeNullOrEmpty
+
+        # La próxima corrida ya lo ve al día.
+        $again = Invoke-Sync $sb
+        ($again -match '^UNCHANGED\s+gemini/GEMINI\.md') | Should Not BeNullOrEmpty
+    }
+
+    It "con -DryRun sobre un bloque desactualizado anuncia UPDATED sin escribir" {
+        $sb = New-Sandbox
+        [System.IO.File]::WriteAllText($sb.GeminiMd, $EngramBlock + "`n" + $StaleMstackBlock)
+        $before = Get-Bytes $sb.GeminiMd
+
+        $out = Invoke-Sync $sb -DryRun
+
+        (Get-Bytes $sb.GeminiMd) | Should Be $before
+        (Test-Path -LiteralPath "$($sb.GeminiMd).bak") | Should Be $false
+        ($out -match '^UPDATED\s+gemini/GEMINI\.md') | Should Not BeNullOrEmpty
+    }
+
+    $brokenCases = @(
+        @{ Name = "BEGIN sin END"; Text = "<!-- BEGIN MSTACK — managed by mstack sync.ps1 -->`nviejo`n" }
+        @{ Name = "END sin BEGIN"; Text = "viejo`n<!-- END MSTACK -->`n" }
+        @{ Name = "más de un bloque"; Text = "<!-- BEGIN MSTACK -->`nuno`n<!-- END MSTACK -->`n<!-- BEGIN MSTACK -->`ndos`n<!-- END MSTACK -->`n" }
+        @{ Name = "END antes que BEGIN"; Text = "<!-- END MSTACK -->`nviejo`n<!-- BEGIN MSTACK -->`n" }
+    )
+    It "con el bloque al día y un segundo bloque, avisa en vez de reportar UNCHANGED" {
+        $sb = New-Sandbox
+        Invoke-Sync $sb | Out-Null
+        $broken = [System.IO.File]::ReadAllText($sb.GeminiMd) + "`n" + $StaleMstackBlock
+        [System.IO.File]::WriteAllText($sb.GeminiMd, $broken)
+
+        $out = Invoke-Sync $sb
+
+        [System.IO.File]::ReadAllText($sb.GeminiMd) | Should Be $broken
+        ($out -match '^WARN\s+gemini: .*GEMINI\.md.*marcadores') | Should Not BeNullOrEmpty
+        ($out -match '^UNCHANGED\s+gemini/GEMINI\.md') | Should BeNullOrEmpty
+    }
+
+    foreach ($case in $brokenCases) {
+        It "con marcadores rotos ($($case.Name)) avisa, no toca GEMINI.md, no deja backup y sigue" {
+            $sb = New-Sandbox
+            $dest = New-Provider $sb
+            $broken = $EngramBlock + "`n" + $case.Text
+            [System.IO.File]::WriteAllText($sb.GeminiMd, $broken)
+            $before = Get-Bytes $sb.GeminiMd
+
+            $out = Invoke-Sync $sb
+
+            (Get-Bytes $sb.GeminiMd) | Should Be $before
+            (Test-Path -LiteralPath "$($sb.GeminiMd).bak") | Should Be $false
+            ($out -match '^WARN\s+gemini: .*GEMINI\.md.*marcadores') | Should Not BeNullOrEmpty
+            (Test-Path -LiteralPath $dest) | Should Be $true
+            ($out -match '^Resumen:') | Should Not BeNullOrEmpty
+        }
     }
 
     It "si GEMINI.md no se puede escribir, avisa y sigue con skills.json" {
