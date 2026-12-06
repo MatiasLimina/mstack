@@ -131,8 +131,11 @@ Para que Neon siga el mismo workflow que Claude, el script también mantiene en
 resuelva o ignore lo que es solo de Claude, como `scout` o `advisor`, y que
 saltee engram si no tiene sus herramientas). El resto del archivo, como el
 bloque de engram, queda intacto; si el archivo cambia, el anterior queda en
-`GEMINI.md.bak`. Si ya hay un bloque de mstack distinto, avisa con `WARN` y no
-lo toca. T3 Code recopia `~/.gemini/GEMINI.md` a su provider de Antigravity en
+`GEMINI.md.bak`. Si el bloque ya existe pero quedó desactualizado, reemplaza
+solo lo que hay entre los marcadores. Si los marcadores no cuadran (BEGIN sin
+END, END sin BEGIN, END antes que BEGIN o más de un bloque), avisa con `WARN`,
+no toca el archivo y sigue con el resto del sync: arreglalo a mano y volvé a
+correrlo. T3 Code recopia `~/.gemini/GEMINI.md` a su provider de Antigravity en
 cada hilo nuevo, así que el bloque llega al próximo hilo de Neon. Ojo: Gemini
 CLI y Antigravity fuera de T3 leen el mismo archivo y también lo reciben.
 `-SkipAntigravity` también saltea este paso, y `-GeminiMd` cambia la ruta.
