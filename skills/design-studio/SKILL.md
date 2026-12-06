@@ -103,15 +103,15 @@ variables CSS, librería de componentes, tema). Lo que encuentres es una
 restricción del brief. Juntá además las referencias y las direcciones que el
 usuario haya dado al invocar la skill.
 
+Creá siempre la **carpeta de corrida** fuera del repo (el scratchpad de la
+sesión si existe; si no, el directorio temporal del sistema), con una
+subcarpeta por diseñador: `opus/`, `opencode/`, `neon/`. La usan los lienzos
+de abajo y el paso 4, aunque no haya referencias que medir.
+
 ### Medir las referencias visuales
 
 Si el usuario dio referencias visuales (una URL o una imagen), medilas antes
 del brief, **hasta 2**: si dio más, preguntale cuáles dos usar.
-
-Primero creá la **carpeta de corrida** fuera del repo (el scratchpad de la
-sesión si existe; si no, el directorio temporal del sistema), con una
-subcarpeta por diseñador: `opus/`, `opencode/`, `neon/`. El paso 4 la
-reutiliza.
 
 `<fuente>` es el slug corto de la referencia, como lo define
 [extract-taste](../extract-taste/SKILL.md): en kebab-case, el host de la URL
