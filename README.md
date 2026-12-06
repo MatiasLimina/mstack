@@ -125,6 +125,18 @@ reapuntar, el script copia `skills.json` a cada una (backup en
 `WARN` y sigue: abrí Antigravity una vez en T3 Code y volvé a correrlo.
 `-T3AntigravityProvidersDir` cambia la carpeta de providers.
 
+Para que Neon siga el mismo workflow que Claude, el script también mantiene en
+`~/.gemini/GEMINI.md` un bloque entre `<!-- BEGIN MSTACK … -->` y
+`<!-- END MSTACK -->` con `config/CLAUDE.md` y un preámbulo para Neon (que
+resuelva o ignore lo que es solo de Claude, como `scout` o `advisor`, y que
+saltee engram si no tiene sus herramientas). El resto del archivo, como el
+bloque de engram, queda intacto; si el archivo cambia, el anterior queda en
+`GEMINI.md.bak`. Si ya hay un bloque de mstack distinto, avisa con `WARN` y no
+lo toca. T3 Code recopia `~/.gemini/GEMINI.md` a su provider de Antigravity en
+cada hilo nuevo, así que el bloque llega al próximo hilo de Neon. Ojo: Gemini
+CLI y Antigravity fuera de T3 leen el mismo archivo y también lo reciben.
+`-SkipAntigravity` también saltea este paso, y `-GeminiMd` cambia la ruta.
+
 Los tests del script corren contra carpetas temporales:
 
 ```powershell
