@@ -177,6 +177,16 @@ sed -i 's/](fuentes\.md)/](fuentes.md#5-mapa)/' "$r/skills/council/SKILL.md"
 rm "$r/skills/council/fuentes.md"
 expect council-sources-anchor "$r" 1 '^  skills/council/SKILL\.md:[0-9]+: nombra fuentes\.md pero'
 
+# 9. Una skill vuelve a nombrar un modelo fuera de uso: static-models falla y nombra la línea.
+r=$(fresh_copy retired-model)
+printf '\nFallback: `antigravity` / `gemini-4-argon`.\n' >> "$r/skills/council/SKILL.md"
+expect retired-model "$r" 1 '^  skills/council/SKILL\.md:[0-9]+:.*gemini-4-argon'
+
+# 9b. El README y config/CLAUDE.md también cuentan, sin importar mayúsculas.
+r=$(fresh_copy retired-model-readme)
+printf '\nEl diseñador Hydrogen propone una opción.\n' >> "$r/README.md"
+expect retired-model-readme "$r" 1 '^  README\.md:[0-9]+:.*Hydrogen'
+
 echo
 if [ $failures = 0 ]; then echo "SELFTEST: todos los escenarios ok"; exit 0
 else echo "SELFTEST: $failures escenario(s) mal"; exit 1; fi
