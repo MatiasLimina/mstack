@@ -15,6 +15,7 @@ trabajar.
 | `design-studio` | `/design-studio` | Explora un diseño (web, móvil, escritorio o imagen): Gemini Neon lidera, tres diseñadores proponen en paralelo (Neon, Opus y un modelo gratis de OpenCode que te recomienda, como el `council`) y elegís entre capturas. La ganadora queda en `docs/design/`. Solo la invocás vos. | Propia |
 | `security-council` | `/security-council` | Audita la seguridad de un sistema o consulta qué medidas tomar: Gemini Neon orquesta, Opus y Gemini Carbon auditan en paralelo y el reporte priorizado queda en `docs/security/` (ignorado por git si el repo es público). Solo la invocás vos. | Propia |
 | `golden-paths` | `/golden-paths` | Audita los flujos críticos de un repo existente (Inicial o Actualización), registra sus archivos dueños y governance en `docs/golden-paths/registry.json` y deja un plan de blindaje en 5 bloques en `docs/golden-paths/audit.md` listo para `to-spec`. Solo la invocás vos. | Propia |
+| `learn-taste` | `/learn-taste` | Convierte las correcciones de diseño de la sesión en reglas con su motivo y las escribe en `docs/design/DESIGN.md`. Propone cada regla y escribe solo las que aprobás; un motivo que no diste se marca como inferido y se confirma antes. Solo la invocás vos. | Adaptada de `learn-taste` ([emilkowalski/skills](https://github.com/emilkowalski/skills)) |
 | `full-send` | "full send" | Lleva el cambio solo hasta un PR mergeado: prueba, code-review, gemini-loop, PR y vigilancia. | Adaptada de `full-send` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `full-stop` | "full stop" | Igual que `full-send`, pero deja el PR listo sin mergear. | Adaptada de `full-stop` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `opsx-orchestrator` | "opsx" | Modo orquestador OpenSpec (propose/apply/archive), opt-in para proyectos que usan `openspec/`. | Propia (antes vivía en el `CLAUDE.md` global) |
@@ -231,6 +232,10 @@ Este stack se apoya en el trabajo de otros. Gracias a:
 - **Lauren Tan** — [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT).
   La idea de una skill de verificación por proyecto (`create-verification-skill`)
   viene de ahí. `unslop` es una copia de su skill homónima.
+  Ver [`NOTICE.md`](NOTICE.md).
+
+- **Emil Kowalski** — [skills](https://github.com/emilkowalski/skills) (MIT).
+  `learn-taste` es una adaptación de su skill homónima.
   Ver [`NOTICE.md`](NOTICE.md).
 
 Si alguna skill de este repo pasa a derivar de otro trabajo, su licencia y
