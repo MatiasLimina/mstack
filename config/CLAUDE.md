@@ -26,7 +26,8 @@ LOW/MEDIUM, que se cierran con un PR por spec (ADR-0003 de mstack).
 ```
 /mattpocock-skills:grill-with-docs ─┬─ (trabado / dudas de diseño) ──→ council
                                     ├─ (cómo se ve algo) ──→ /design-studio → docs/design/
-                                    └─ (dudas de seguridad) ──→ /security-council → docs/security/
+                                    ├─ (dudas de seguridad) ──→ /security-council → docs/security/
+                                    └─ (blindar flujos críticos) ──→ /golden-paths → docs/golden-paths/
           ▼
 /mattpocock-skills:to-spec        → issue de spec en GitHub
           ▼
