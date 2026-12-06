@@ -177,6 +177,17 @@ sed -i 's/](fuentes\.md)/](fuentes.md#5-mapa)/' "$r/skills/council/SKILL.md"
 rm "$r/skills/council/fuentes.md"
 expect council-sources-anchor "$r" 1 '^  skills/council/SKILL\.md:[0-9]+: nombra fuentes\.md pero'
 
+# 8c. golden-paths enlaza su formato.md y el archivo no existe: static-gates falla y nombra la línea.
+r=$(fresh_copy golden-paths-links)
+rm "$r/skills/golden-paths/formato.md"
+expect golden-paths-links "$r" 1 '^  skills/golden-paths/SKILL\.md:[0-9]+: nombra formato\.md pero skills/golden-paths/formato\.md no existe'
+
+# 8d. Un link con ancla (formato.md#relevamiento) también cuenta.
+r=$(fresh_copy golden-paths-links-anchor)
+sed -i 's/](formato\.md)/](formato.md#relevamiento)/g' "$r/skills/golden-paths/SKILL.md"
+rm "$r/skills/golden-paths/formato.md"
+expect golden-paths-links-anchor "$r" 1 '^  skills/golden-paths/SKILL\.md:[0-9]+: nombra formato\.md pero'
+
 # 9. Una skill vuelve a nombrar un modelo fuera de uso: static-models falla y nombra la línea.
 r=$(fresh_copy retired-model)
 printf '\nFallback: `antigravity` / `gemini-4-argon`.\n' >> "$r/skills/council/SKILL.md"

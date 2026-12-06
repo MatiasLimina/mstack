@@ -222,35 +222,46 @@ check_gates() {
   fi
 }
 
-# --- Chequeo 6: los documentos que nombra el council existen ---------------
+# --- Chequeos 6 y 7: los .md hermanos que enlaza una skill existen --------
 # Parte de static-gates. Cuenta los links Markdown relativos a un .md, como
-# [fuentes.md](fuentes.md) o (fuentes.md#5-mapa); un link roto deja la
-# recomendación del tercer asiento sin sus fuentes.
-check_council_sources() {
-  local out="" skill="skills/council/SKILL.md" n target
-  if [ -f "$ROOT/$skill" ]; then
+# [fuentes.md](fuentes.md) o (formato.md#relevamiento), en cada .md de la
+# carpeta de la skill. Un link roto deja a la skill sin su documento: al
+# council, sin las fuentes del tercer asiento; a golden-paths, sin el formato
+# de lo que escribe.
+
+# Imprime "línea<TAB>destino" por cada link relativo a un .md de FILE, sin el ancla.
+md_links() {
+  tr -d '\r' < "$1" | awk '{
+    line = $0
+    while (match(line, /\]\([^)#: ]+\.md(#[^)]*)?\)/)) {
+      target = substr(line, RSTART + 2, RLENGTH - 3)
+      sub(/#.*/, "", target)
+      print NR "\t" target
+      line = substr(line, RSTART + RLENGTH)
+    }}'
+}
+
+# check_sibling_links SKILL LABEL: falla si un .md de skills/SKILL/ enlaza un
+# .md que no existe junto a él. Si la skill no está en ROOT, pasa.
+check_sibling_links() {
+  local skill="$1" label="$2" out="" f n target dest
+  while IFS= read -r f; do
     while IFS=$'\t' read -r n target; do
-      [ -f "$ROOT/skills/council/$target" ] \
-        || out="$out  $skill:$n: nombra $target pero skills/council/$target no existe"$'\n'
-    done < <(tr -d '\r' < "$ROOT/$skill" | awk '{
-      line = $0
-      while (match(line, /\]\([^)#: ]+\.md(#[^)]*)?\)/)) {
-        target = substr(line, RSTART + 2, RLENGTH - 3)
-        sub(/#.*/, "", target)
-        print NR "\t" target
-        line = substr(line, RSTART + RLENGTH)
-      }}')
-  fi
+      dest="$(dirname "$f")/$target"
+      [ -f "$dest" ] \
+        || out="$out  ${f#"$ROOT"/}:$n: nombra $target pero ${dest#"$ROOT"/} no existe"$'\n'
+    done < <(md_links "$f")
+  done < <([ -d "$ROOT/skills/$skill" ] && find "$ROOT/skills/$skill" -maxdepth 1 -type f -name '*.md' | sort)
   if [ -n "$out" ]; then
-    echo "FAIL fuentes del council (static-gates):"
+    echo "FAIL $label (static-gates):"
     printf '%s' "$out"
     fail
   else
-    echo "PASS fuentes del council (static-gates)"
+    echo "PASS $label (static-gates)"
   fi
 }
 
-# --- Chequeo 7: ninguna skill nombra un modelo fuera de uso ----------------
+# --- Chequeo 8: ninguna skill nombra un modelo fuera de uso ----------------
 # Argon salió de Antigravity y Hydrogen no se usa (issue #53). Busca la palabra
 # suelta, sin importar mayúsculas: "Jargon" no cuenta. Para retirar otro
 # modelo, sumá su nombre a RETIRED_MODELS.
@@ -280,7 +291,8 @@ check_names
 check_derived
 check_readme_rows
 check_gates
-check_council_sources
+check_sibling_links council "fuentes del council"
+check_sibling_links golden-paths "enlaces de golden-paths"
 check_retired_models
 [ $status = 0 ] && echo "RESULTADO: todo en verde" || echo "RESULTADO: hay chequeos en rojo"
 exit $status
