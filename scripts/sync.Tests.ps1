@@ -324,15 +324,26 @@ Describe "sync.ps1: bloque de mstack en el GEMINI.md de Gemini" {
         ($out -match '^SKIPPED\s+gemini/GEMINI\.md') | Should Not BeNullOrEmpty
     }
 
-    It "si la carpeta de GEMINI.md no existe, lo omite sin crearla" {
+    It "si la carpeta de GEMINI.md no existe, la crea con el bloque" {
         $sb = New-Sandbox
-        Remove-Item -LiteralPath (Split-Path -Parent $sb.GeminiMd) -Recurse -Force
+        $sb.GeminiMd = Join-Path $sb.Root "nuevo\.gemini\GEMINI.md"
 
         $out = Invoke-Sync $sb
 
-        (Test-Path -LiteralPath (Split-Path -Parent $sb.GeminiMd)) | Should Be $false
-        ($out -match '^SKIPPED\s+gemini/GEMINI\.md') | Should Not BeNullOrEmpty
-        ($out -match '^Resumen:') | Should Not BeNullOrEmpty
+        [System.IO.File]::ReadAllText($sb.GeminiMd) | Should Match '^<!-- BEGIN MSTACK'
+        ($out -match '^ADDED\s+gemini/GEMINI\.md') | Should Not BeNullOrEmpty
+    }
+
+    It "un GEMINI.md con finales CRLF y el bloque al día queda UNCHANGED" {
+        $sb = New-Sandbox
+        Invoke-Sync $sb | Out-Null
+        $crlf = [System.IO.File]::ReadAllText($sb.GeminiMd) -replace "`n", "`r`n"
+        [System.IO.File]::WriteAllText($sb.GeminiMd, $crlf)
+
+        $out = Invoke-Sync $sb
+
+        [System.IO.File]::ReadAllText($sb.GeminiMd) | Should Be $crlf
+        ($out -match '^UNCHANGED\s+gemini/GEMINI\.md') | Should Not BeNullOrEmpty
     }
 
     It "si ya hay un bloque de mstack distinto, no agrega un segundo bloque" {

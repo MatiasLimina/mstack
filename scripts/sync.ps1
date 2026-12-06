@@ -36,7 +36,7 @@ GEMINI.md global de Gemini. El script mantiene ahí un bloque entre marcadores
 BEGIN/END MSTACK con config\CLAUDE.md y un preámbulo para Neon, sin tocar el
 resto del archivo (backup en GEMINI.md.bak si cambia). T3 Code lo recopia a su
 provider de Antigravity en cada hilo nuevo. Por defecto:
-"$env:USERPROFILE\.gemini\GEMINI.md". Si su carpeta no existe, se omite.
+"$env:USERPROFILE\.gemini\GEMINI.md". Si no existe, se crea solo con el bloque.
 
 .PARAMETER SkipAntigravity
 No toca el skills.json de Antigravity, sus copias en T3 Code ni el GEMINI.md.
@@ -372,6 +372,10 @@ function Sync-GeminiMd {
 
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
         if (-not $DryRun) {
+            $dir = Split-Path -Parent $Path
+            if (-not (Test-Path -LiteralPath $dir -PathType Container)) {
+                New-Item -ItemType Directory -Path $dir -Force | Out-Null
+            }
             [System.IO.File]::WriteAllText($Path, $block, $utf8NoBom)
         }
         $Counts.Added++
@@ -381,7 +385,8 @@ function Sync-GeminiMd {
 
     $current = [System.IO.File]::ReadAllText((Resolve-Path -LiteralPath $Path).ProviderPath)
 
-    if ($current.Contains($block)) {
+    # El bloque se arma con LF; un editor de Windows puede haber pasado el archivo a CRLF.
+    if (($current -replace "`r`n", "`n").Contains($block)) {
         $Counts.Unchanged++
         Write-Output ("UNCHANGED {0}" -f $label)
         return
@@ -481,11 +486,6 @@ else {
 if ($SkipAntigravity) {
     $counts.Skipped++
     Write-Output "SKIPPED   gemini/GEMINI.md"
-}
-elseif (-not (Test-Path -LiteralPath (Split-Path -Parent $GeminiMd) -PathType Container)) {
-    # Sin la carpeta de Gemini no hay quién lea el archivo: no se crea.
-    $counts.Skipped++
-    Write-Output "SKIPPED   gemini/GEMINI.md (no existe la carpeta: $(Split-Path -Parent $GeminiMd))"
 }
 else {
     # Como el resto de Antigravity: si falla, avisa y el sync sigue.
