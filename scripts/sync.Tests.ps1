@@ -1,10 +1,11 @@
 # Tests de sync.ps1 (Pester 3.4+). Correr con:
-#   powershell -NoProfile -Command "Invoke-Pester -Path scripts/sync.Tests.ps1"
+#   Invoke-Pester -Path .\scripts\sync.Tests.ps1
 # Todo corre contra carpetas de TestDrive: nunca toca ~/.claude, ~/.gemini ni ~/.t3.
 
 $SyncScript = Join-Path $PSScriptRoot "sync.ps1"
 
-# skills.json tal como lo deja sync.ps1 cuando ya apunta a la versión instalada.
+# Arma en TestDrive un ~/.claude con el plugin de Matt 1.3.2, un ~/.gemini cuyo
+# skills.json ya apunta a esa versión y una carpeta de providers de T3 vacía.
 function New-Sandbox {
     $root = Join-Path $TestDrive ([guid]::NewGuid().ToString("N"))
     $claude = Join-Path $root ".claude"
@@ -27,6 +28,16 @@ function New-Sandbox {
         SkillsJson = $skillsJson
         Providers  = $providers
     }
+}
+
+# Deja el skills.json de ~/.gemini apuntando a una versión vieja del plugin
+# (lo que pasa cuando Claude Code actualiza el plugin) y devuelve ese contenido.
+function Set-StaleSkillsJson {
+    param($Sandbox)
+    $oldPath = ($Sandbox.Plugin -replace '\\', '/') -replace '/1\.3\.2/', '/1.0.0/'
+    $json = "{`"entries`":[{`"path`":`"$oldPath`"}]}"
+    [System.IO.File]::WriteAllText($Sandbox.SkillsJson, $json)
+    return $json
 }
 
 function New-Provider {
@@ -91,8 +102,7 @@ Describe "sync.ps1: skills.json hacia los providers de Antigravity de T3 Code" {
     It "lleva a T3 las rutas ya reapuntadas a la versión instalada del plugin" {
         $sb = New-Sandbox
         $dest = New-Provider $sb
-        $oldPath = ($sb.Plugin -replace '\\', '/') -replace '/1\.3\.2/', '/1.0.0/'
-        [System.IO.File]::WriteAllText($sb.SkillsJson, "{`"entries`":[{`"path`":`"$oldPath`"}]}")
+        Set-StaleSkillsJson $sb | Out-Null
 
         Invoke-Sync $sb | Out-Null
 
@@ -126,8 +136,7 @@ Describe "sync.ps1: skills.json hacia los providers de Antigravity de T3 Code" {
     It "una copia que es hardlink al skills.json de ~/.gemini queda UNCHANGED, aun tras un reapunte" {
         $sb = New-Sandbox
         $dest = New-Provider $sb
-        $oldPath = ($sb.Plugin -replace '\\', '/') -replace '/1\.3\.2/', '/1.0.0/'
-        [System.IO.File]::WriteAllText($sb.SkillsJson, "{`"entries`":[{`"path`":`"$oldPath`"}]}")
+        Set-StaleSkillsJson $sb | Out-Null
         New-Item -ItemType HardLink -Path $dest -Value $sb.SkillsJson | Out-Null
 
         $out = Invoke-Sync $sb
@@ -151,9 +160,7 @@ Describe "sync.ps1: skills.json hacia los providers de Antigravity de T3 Code" {
     It "con -DryRun anuncia UPDATED si el reapunte pendiente cambiaría la copia de T3" {
         $sb = New-Sandbox
         $dest = New-Provider $sb
-        $oldPath = ($sb.Plugin -replace '\\', '/') -replace '/1\.3\.2/', '/1.0.0/'
-        $old = "{`"entries`":[{`"path`":`"$oldPath`"}]}"
-        [System.IO.File]::WriteAllText($sb.SkillsJson, $old)
+        $old = Set-StaleSkillsJson $sb
         [System.IO.File]::WriteAllText($dest, $old)
 
         $out = Invoke-Sync $sb -DryRun
@@ -170,6 +177,35 @@ Describe "sync.ps1: skills.json hacia los providers de Antigravity de T3 Code" {
 
         (Test-Path -LiteralPath $dest) | Should Be $false
         ($out -match 't3/antigravity') | Should BeNullOrEmpty
+    }
+
+    It "si la copia de un provider falla, avisa y sigue con los demás" {
+        $sb = New-Sandbox
+        $locked = New-Provider $sb "aaa"
+        $destB = New-Provider $sb "bbb"
+        [System.IO.File]::WriteAllText($locked, '{"entries":[]}')
+        $stream = [System.IO.File]::Open($locked, 'Open', 'ReadWrite', 'None')
+        try {
+            $out = Invoke-Sync $sb
+        }
+        finally {
+            $stream.Dispose()
+        }
+
+        ($out -match '^WARN\s+t3: .*aaa') | Should Not BeNullOrEmpty
+        (Get-Bytes $destB) | Should Be (Get-Bytes $sb.SkillsJson)
+        ($out -match '^Resumen:') | Should Not BeNullOrEmpty
+    }
+
+    It "si el skills.json de ~/.gemini no es válido, no lo copia a T3" {
+        $sb = New-Sandbox
+        $dest = New-Provider $sb
+        [System.IO.File]::WriteAllText($sb.SkillsJson, 'no es json')
+
+        $out = Invoke-Sync $sb
+
+        (Test-Path -LiteralPath $dest) | Should Be $false
+        ($out -match '^WARN\s+t3:') | Should Not BeNullOrEmpty
     }
 
     It "con la carpeta de providers vacía avisa y termina el sync" {

@@ -158,9 +158,10 @@ function Sync-AntigravitySkillsJson {
         [Parameter(Mandatory)][string]$SkillsJsonPath,
         [Parameter(Mandatory)][string]$PluginCacheDir,
         [Parameter(Mandatory)][hashtable]$Counts,
-        # En DryRun, si el reapunte cambiaría el archivo, deja en Pending.Json el
-        # contenido que se habría escrito (lo usa la copia hacia T3 Code).
-        [hashtable]$Pending = @{},
+        # Lo que necesita la copia hacia T3 Code: Result.Invalid si el archivo no
+        # es un JSON con 'entries', y en DryRun Result.PendingJson con el contenido
+        # que el reapunte habría escrito.
+        [hashtable]$Result = @{},
         [switch]$DryRun
     )
 
@@ -179,6 +180,7 @@ function Sync-AntigravitySkillsJson {
         $Counts.Skipped++
         $Counts.Warnings++
         Write-Output "WARN      antigravity: skills.json no es un JSON con 'entries'; no se tocó ($SkillsJsonPath)"
+        $Result.Invalid = $true
         return
     }
 
@@ -226,7 +228,7 @@ function Sync-AntigravitySkillsJson {
         if ($changed) {
             $json = $config | ConvertTo-Json -Depth 10
             if ($DryRun) {
-                $Pending.Json = $json
+                $Result.PendingJson = $json
             }
             else {
                 Copy-Item -LiteralPath $SkillsJsonPath -Destination "$SkillsJsonPath.bak" -Force
@@ -251,8 +253,16 @@ function Sync-AntigravitySkillsJson {
     }
 }
 
+function Read-FileBytes {
+    # Los métodos .NET resuelven rutas relativas contra otro directorio que PowerShell.
+    param([Parameter(Mandatory)][string]$Path)
+    return [System.IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $Path).ProviderPath)
+}
+
 function Sync-T3AntigravitySkillsJson {
-    # Copia skills.json a la config de cada provider de Antigravity que arma T3 Code.
+    # Copia skills.json a la config de cada provider de Antigravity que arma T3 Code,
+    # que no lee ~/.gemini/config/skills.json. Como el resto de Antigravity, ante un
+    # problema avisa y sigue: un provider que falla no frena a los demás ni al sync.
     param(
         [Parameter(Mandatory)][string]$SourcePath,
         [Parameter(Mandatory)][string]$ProvidersDir,
@@ -279,31 +289,38 @@ function Sync-T3AntigravitySkillsJson {
         (New-Object System.Text.UTF8Encoding $false).GetBytes($PendingJson)
     }
     else {
-        [System.IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $SourcePath).ProviderPath)
+        Read-FileBytes -Path $SourcePath
     }
 
     foreach ($provider in $providers) {
-        $configDir = Join-Path $provider.FullName "config"
-        $dest = Join-Path $configDir "skills.json"
+        $dest = Join-Path (Join-Path $provider.FullName "config") "skills.json"
         $label = "t3/antigravity/{0}/skills.json" -f $provider.Name
-        if (-not (Test-Path -LiteralPath $dest -PathType Leaf)) {
-            if (-not $DryRun) {
-                Copy-Item -LiteralPath $SourcePath -Destination $dest -Force
+        try {
+            if (-not (Test-Path -LiteralPath $dest -PathType Leaf)) {
+                if (-not $DryRun) {
+                    Copy-Item -LiteralPath $SourcePath -Destination $dest -Force
+                }
+                $Counts.Added++
+                Write-Output ("ADDED     {0}" -f $label)
             }
-            $Counts.Added++
-            Write-Output ("ADDED     {0}" -f $label)
-        }
-        elseif ([System.Linq.Enumerable]::SequenceEqual([byte[]][System.IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $dest).ProviderPath), [byte[]]$sourceBytes)) {
-            $Counts.Unchanged++
-            Write-Output ("UNCHANGED {0}" -f $label)
-        }
-        else {
-            if (-not $DryRun) {
-                Copy-Item -LiteralPath $dest -Destination "$dest.bak" -Force
-                Copy-Item -LiteralPath $SourcePath -Destination $dest -Force
+            elseif ([System.Linq.Enumerable]::SequenceEqual([byte[]](Read-FileBytes -Path $dest), [byte[]]$sourceBytes)) {
+                # También cubre una copia que es hardlink al de ~/.gemini: ya ve el reapunte.
+                $Counts.Unchanged++
+                Write-Output ("UNCHANGED {0}" -f $label)
             }
-            $Counts.Updated++
-            Write-Output ("UPDATED   {0} (backup: skills.json.bak)" -f $label)
+            else {
+                if (-not $DryRun) {
+                    Copy-Item -LiteralPath $dest -Destination "$dest.bak" -Force
+                    Copy-Item -LiteralPath $SourcePath -Destination $dest -Force
+                }
+                $Counts.Updated++
+                Write-Output ("UPDATED   {0} (backup: skills.json.bak)" -f $label)
+            }
+        }
+        catch {
+            $Counts.Skipped++
+            $Counts.Warnings++
+            Write-Output ("WARN      t3: no se pudo actualizar {0}: {1}" -f $label, $_.Exception.Message)
         }
     }
 }
@@ -388,21 +405,28 @@ elseif (-not (Test-Path -LiteralPath $AntigravitySkillsJson -PathType Leaf)) {
     Write-Output "SKIPPED   antigravity/skills.json (no existe: $AntigravitySkillsJson)"
 }
 else {
-    $pendingSkillsJson = @{}
+    $antigravityResult = @{}
     Sync-AntigravitySkillsJson `
         -SkillsJsonPath $AntigravitySkillsJson `
         -PluginCacheDir (Join-Path $TargetRoot "plugins\cache\mattpocock\mattpocock-skills") `
         -Counts $counts `
-        -Pending $pendingSkillsJson `
+        -Result $antigravityResult `
         -DryRun:$DryRun
 
     # Va después del reapunte: T3 tiene que recibir las rutas ya corregidas.
-    Sync-T3AntigravitySkillsJson `
-        -SourcePath $AntigravitySkillsJson `
-        -ProvidersDir $T3AntigravityProvidersDir `
-        -Counts $counts `
-        -PendingJson $pendingSkillsJson['Json'] `
-        -DryRun:$DryRun
+    if ($antigravityResult['Invalid']) {
+        $counts.Skipped++
+        $counts.Warnings++
+        Write-Output "WARN      t3: no se copia skills.json a T3 Code porque no es un JSON válido"
+    }
+    else {
+        Sync-T3AntigravitySkillsJson `
+            -SourcePath $AntigravitySkillsJson `
+            -ProvidersDir $T3AntigravityProvidersDir `
+            -Counts $counts `
+            -PendingJson $antigravityResult['PendingJson'] `
+            -DryRun:$DryRun
+    }
 }
 
 Write-Output ""
