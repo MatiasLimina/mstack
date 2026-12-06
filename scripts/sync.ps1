@@ -366,6 +366,8 @@ function Sync-GeminiMd {
         [switch]$DryRun
     )
 
+    # Los métodos .NET resuelven rutas relativas contra otro directorio que PowerShell.
+    $Path = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
     $label = "gemini/GEMINI.md"
     $block = Get-MstackBlock -ClaudeMdPath $ClaudeMdPath
     $utf8NoBom = New-Object System.Text.UTF8Encoding $false
@@ -383,7 +385,7 @@ function Sync-GeminiMd {
         return
     }
 
-    $current = [System.IO.File]::ReadAllText((Resolve-Path -LiteralPath $Path).ProviderPath)
+    $current = [System.IO.File]::ReadAllText($Path)
 
     # El bloque se arma con LF; un editor de Windows puede haber pasado el archivo a CRLF.
     if (($current -replace "`r`n", "`n").Contains($block)) {

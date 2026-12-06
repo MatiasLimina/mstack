@@ -334,6 +334,23 @@ Describe "sync.ps1: bloque de mstack en el GEMINI.md de Gemini" {
         ($out -match '^ADDED\s+gemini/GEMINI\.md') | Should Not BeNullOrEmpty
     }
 
+    It "acepta una ruta relativa en -GeminiMd" {
+        $sb = New-Sandbox
+        [System.IO.File]::WriteAllText($sb.GeminiMd, $EngramBlock)
+        $absolute = $sb.GeminiMd
+        $sb.GeminiMd = ".gemini\GEMINI.md"
+        Push-Location -LiteralPath $sb.Root
+        try {
+            $out = Invoke-Sync $sb
+        }
+        finally {
+            Pop-Location
+        }
+
+        [System.IO.File]::ReadAllText($absolute).StartsWith($EngramBlock + "`n<!-- BEGIN MSTACK") | Should Be $true
+        ($out -match '^UPDATED\s+gemini/GEMINI\.md') | Should Not BeNullOrEmpty
+    }
+
     It "un GEMINI.md con finales CRLF y el bloque al día queda UNCHANGED" {
         $sb = New-Sandbox
         Invoke-Sync $sb | Out-Null
