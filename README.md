@@ -118,6 +118,19 @@ script las reapunta a la versión instalada (backup en `skills.json.bak`) y
 avisa con `WARN` de cualquier ruta que no exista. Volvé a correrlo después de
 cada actualización del plugin. `-SkipAntigravity` lo saltea.
 
+T3 Code no lee ese archivo: arma para Antigravity una config aislada por
+provider en `~/.t3/userdata/providers/antigravity/<hash>/config/`. Después de
+reapuntar, el script copia `skills.json` a cada una (backup en
+`skills.json.bak` si la copia difería). Si no encuentra ninguna, avisa con
+`WARN` y sigue: abrí Antigravity una vez en T3 Code y volvé a correrlo.
+`-T3AntigravityProvidersDir` cambia la carpeta de providers.
+
+Los tests del script corren contra carpetas temporales:
+
+```powershell
+Invoke-Pester -Path .\scripts\sync.Tests.ps1
+```
+
 ### Dependencias
 
 El workflow usa skills de terceros que este repo no copia:
