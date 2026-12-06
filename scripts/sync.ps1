@@ -256,7 +256,8 @@ function Sync-AntigravitySkillsJson {
 function Read-FileBytes {
     # Los métodos .NET resuelven rutas relativas contra otro directorio que PowerShell.
     param([Parameter(Mandatory)][string]$Path)
-    return [System.IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $Path).ProviderPath)
+    # La coma evita que PowerShell desenrolle el byte[] (un archivo vacío daría $null).
+    return , [System.IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $Path).ProviderPath)
 }
 
 function Sync-T3AntigravitySkillsJson {

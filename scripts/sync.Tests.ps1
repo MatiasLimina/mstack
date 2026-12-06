@@ -1,4 +1,4 @@
-# Tests de sync.ps1 (Pester 3.4+). Correr con:
+﻿# Tests de sync.ps1 (Pester 3.4+). Correr con:
 #   Invoke-Pester -Path .\scripts\sync.Tests.ps1
 # Todo corre contra carpetas de TestDrive: nunca toca ~/.claude, ~/.gemini ni ~/.t3.
 
@@ -97,6 +97,17 @@ Describe "sync.ps1: skills.json hacia los providers de Antigravity de T3 Code" {
         (Get-Bytes $dest) | Should Be (Get-Bytes $sb.SkillsJson)
         [System.IO.File]::ReadAllText("$dest.bak") | Should Be $stale
         ($out -match '^UPDATED\s+t3/antigravity/abc123/skills\.json.*skills\.json\.bak') | Should Not BeNullOrEmpty
+    }
+
+    It "reemplaza una copia vacía (0 bytes)" {
+        $sb = New-Sandbox
+        $dest = New-Provider $sb
+        [System.IO.File]::WriteAllBytes($dest, [byte[]]@())
+
+        $out = Invoke-Sync $sb
+
+        (Get-Bytes $dest) | Should Be (Get-Bytes $sb.SkillsJson)
+        ($out -match '^UPDATED\s+t3/antigravity/abc123/skills\.json') | Should Not BeNullOrEmpty
     }
 
     It "lleva a T3 las rutas ya reapuntadas a la versión instalada del plugin" {
