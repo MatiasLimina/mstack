@@ -62,6 +62,24 @@ _Avoid_: informe, auditoría (como documento)
 Sesión Gemini Neon que conduce `security-council`: arma el mapa, lanza a los auditores, sintetiza los hallazgos y escribe el reporte. No tiene override (ADR-0001).
 _Avoid_: líder, coordinador, delegado
 
+## design-studio
+
+**Medio**:
+Soporte en el que se entrega un diseño (web, móvil, escritorio o imagen); define el formato del prototipo.
+_Avoid_: plataforma, tipo (para esto)
+
+**Tipo de pantalla**:
+Eje independiente del medio que dice a qué viene el usuario a una pantalla: a operar o a decidir.
+_Avoid_: modo, categoría
+
+**Pantalla de operación**:
+Pantalla donde el usuario completa una tarea: dashboard, panel de admin, herramienta, configuración.
+_Avoid_: dashboard (como término general), app UI
+
+**Pantalla de presentación**:
+Pantalla donde el usuario decide algo: landing, sitio, marketing, precios.
+_Avoid_: landing (como término general), página de marketing
+
 ## golden-paths
 
 **Golden path**:
