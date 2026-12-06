@@ -23,6 +23,7 @@ function New-Sandbox {
 
     return @{
         Root       = $root
+        GeminiMd   = (Join-Path $root ".gemini\GEMINI.md")
         Claude     = $claude
         Plugin     = $plugin
         SkillsJson = $skillsJson
@@ -53,6 +54,7 @@ function Invoke-Sync {
         TargetRoot                 = $Sandbox.Claude
         AntigravitySkillsJson      = $Sandbox.SkillsJson
         T3AntigravityProvidersDir  = $Sandbox.Providers
+        GeminiMd                   = $Sandbox.GeminiMd
         SkipClaudeMd               = $true
     }
     if ($DryRun) { $params.DryRun = $true }
@@ -225,6 +227,140 @@ Describe "sync.ps1: skills.json hacia los providers de Antigravity de T3 Code" {
         $out = Invoke-Sync $sb
 
         ($out -match '^WARN\s+t3:') | Should Not BeNullOrEmpty
+        ($out -match '^Resumen:') | Should Not BeNullOrEmpty
+    }
+}
+
+# config/CLAUDE.md del repo sin BOM y con finales LF: lo que el bloque de mstack
+# tiene que llevar, sea cual sea el core.autocrlf del clon.
+function Get-SourceClaudeMd {
+    $path = Join-Path (Split-Path -Parent $PSScriptRoot) "config\CLAUDE.md"
+    return ([System.IO.File]::ReadAllText($path).TrimStart([char]0xFEFF) -replace "`r`n", "`n")
+}
+
+$EngramBlock = "<!-- BEGIN ENGRAM MEMORY PROTOCOL -->`n`n## Engram`n`nUsá mem_save.`n`n<!-- END ENGRAM MEMORY PROTOCOL -->`n"
+
+Describe "sync.ps1: bloque de mstack en el GEMINI.md de Gemini" {
+
+    It "si GEMINI.md no existe, lo crea solo con el bloque de mstack" {
+        $sb = New-Sandbox
+
+        $out = Invoke-Sync $sb
+
+        $text = [System.IO.File]::ReadAllText($sb.GeminiMd)
+        $text | Should Match '^<!-- BEGIN MSTACK'
+        $text | Should Match '<!-- END MSTACK -->\n$'
+        $text.Contains((Get-SourceClaudeMd)) | Should Be $true
+        $text | Should Match 'mem_\*'
+        ($out -match '^ADDED\s+gemini/GEMINI\.md') | Should Not BeNullOrEmpty
+    }
+
+    It "si GEMINI.md tiene engram y no el bloque, lo agrega al final sin tocar engram" {
+        $sb = New-Sandbox
+        [System.IO.File]::WriteAllText($sb.GeminiMd, $EngramBlock)
+
+        $out = Invoke-Sync $sb
+
+        $text = [System.IO.File]::ReadAllText($sb.GeminiMd)
+        $text.StartsWith($EngramBlock + "`n<!-- BEGIN MSTACK") | Should Be $true
+        $text | Should Match '<!-- END MSTACK -->\n$'
+        $text.Contains((Get-SourceClaudeMd)) | Should Be $true
+        [System.IO.File]::ReadAllText("$($sb.GeminiMd).bak") | Should Be $EngramBlock
+        ($out -match '^UPDATED\s+gemini/GEMINI\.md.*GEMINI\.md\.bak') | Should Not BeNullOrEmpty
+    }
+
+    It "re-correrlo con el bloque al día reporta UNCHANGED y no escribe" {
+        $sb = New-Sandbox
+        Invoke-Sync $sb | Out-Null
+        $before = Get-Bytes $sb.GeminiMd
+
+        $out = Invoke-Sync $sb
+
+        (Get-Bytes $sb.GeminiMd) | Should Be $before
+        (Test-Path -LiteralPath "$($sb.GeminiMd).bak") | Should Be $false
+        ($out -match '^UNCHANGED\s+gemini/GEMINI\.md') | Should Not BeNullOrEmpty
+    }
+
+    It "escribe GEMINI.md en UTF-8 sin BOM" {
+        $sb = New-Sandbox
+        [System.IO.File]::WriteAllText($sb.GeminiMd, $EngramBlock, (New-Object System.Text.UTF8Encoding $true))
+
+        Invoke-Sync $sb | Out-Null
+
+        $bytes = [System.IO.File]::ReadAllBytes($sb.GeminiMd)
+        ($bytes[0..2] -join ',') | Should Not Be '239,187,191'
+        [System.IO.File]::ReadAllText($sb.GeminiMd).StartsWith($EngramBlock) | Should Be $true
+    }
+
+    It "con -DryRun anuncia el cambio sin escribir GEMINI.md" {
+        $sb = New-Sandbox
+        [System.IO.File]::WriteAllText($sb.GeminiMd, $EngramBlock)
+        $before = Get-Bytes $sb.GeminiMd
+
+        $out = Invoke-Sync $sb -DryRun
+
+        (Get-Bytes $sb.GeminiMd) | Should Be $before
+        (Test-Path -LiteralPath "$($sb.GeminiMd).bak") | Should Be $false
+        ($out -match '^UPDATED\s+gemini/GEMINI\.md') | Should Not BeNullOrEmpty
+    }
+
+    It "con -DryRun no crea un GEMINI.md inexistente" {
+        $sb = New-Sandbox
+
+        $out = Invoke-Sync $sb -DryRun
+
+        (Test-Path -LiteralPath $sb.GeminiMd) | Should Be $false
+        ($out -match '^ADDED\s+gemini/GEMINI\.md') | Should Not BeNullOrEmpty
+    }
+
+    It "con -SkipAntigravity no toca GEMINI.md y lo reporta SKIPPED" {
+        $sb = New-Sandbox
+        [System.IO.File]::WriteAllText($sb.GeminiMd, $EngramBlock)
+        $before = Get-Bytes $sb.GeminiMd
+
+        $out = Invoke-Sync $sb -SkipAntigravity
+
+        (Get-Bytes $sb.GeminiMd) | Should Be $before
+        ($out -match '^SKIPPED\s+gemini/GEMINI\.md') | Should Not BeNullOrEmpty
+    }
+
+    It "si la carpeta de GEMINI.md no existe, lo omite sin crearla" {
+        $sb = New-Sandbox
+        Remove-Item -LiteralPath (Split-Path -Parent $sb.GeminiMd) -Recurse -Force
+
+        $out = Invoke-Sync $sb
+
+        (Test-Path -LiteralPath (Split-Path -Parent $sb.GeminiMd)) | Should Be $false
+        ($out -match '^SKIPPED\s+gemini/GEMINI\.md') | Should Not BeNullOrEmpty
+        ($out -match '^Resumen:') | Should Not BeNullOrEmpty
+    }
+
+    It "si ya hay un bloque de mstack distinto, no agrega un segundo bloque" {
+        $sb = New-Sandbox
+        $stale = $EngramBlock + "`n<!-- BEGIN MSTACK — managed by mstack sync.ps1 -->`nviejo`n<!-- END MSTACK -->`n"
+        [System.IO.File]::WriteAllText($sb.GeminiMd, $stale)
+
+        $out = Invoke-Sync $sb
+
+        [System.IO.File]::ReadAllText($sb.GeminiMd) | Should Be $stale
+        ($out -match '^WARN\s+gemini: .*GEMINI\.md') | Should Not BeNullOrEmpty
+    }
+
+    It "si GEMINI.md no se puede escribir, avisa y sigue con skills.json" {
+        $sb = New-Sandbox
+        $dest = New-Provider $sb
+        [System.IO.File]::WriteAllText($sb.GeminiMd, $EngramBlock)
+        $stream = [System.IO.File]::Open($sb.GeminiMd, 'Open', 'ReadWrite', 'None')
+        try {
+            $out = Invoke-Sync $sb
+        }
+        finally {
+            $stream.Dispose()
+        }
+
+        [System.IO.File]::ReadAllText($sb.GeminiMd) | Should Be $EngramBlock
+        ($out -match '^WARN\s+gemini: .*GEMINI\.md') | Should Not BeNullOrEmpty
+        (Test-Path -LiteralPath $dest) | Should Be $true
         ($out -match '^Resumen:') | Should Not BeNullOrEmpty
     }
 }

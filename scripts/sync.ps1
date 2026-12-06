@@ -31,8 +31,15 @@ el skills.json ya reapuntado (backup en skills.json.bak si la copia difería).
 Por defecto: "$env:USERPROFILE\.t3\userdata\providers\antigravity". Si no
 existe o no tiene providers, se omite con un aviso.
 
+.PARAMETER GeminiMd
+GEMINI.md global de Gemini. El script mantiene ahí un bloque entre marcadores
+BEGIN/END MSTACK con config\CLAUDE.md y un preámbulo para Neon, sin tocar el
+resto del archivo (backup en GEMINI.md.bak si cambia). T3 Code lo recopia a su
+provider de Antigravity en cada hilo nuevo. Por defecto:
+"$env:USERPROFILE\.gemini\GEMINI.md". Si su carpeta no existe, se omite.
+
 .PARAMETER SkipAntigravity
-No toca el skills.json de Antigravity ni sus copias en T3 Code.
+No toca el skills.json de Antigravity, sus copias en T3 Code ni el GEMINI.md.
 #>
 [CmdletBinding()]
 param(
@@ -41,6 +48,7 @@ param(
     [switch]$SkipClaudeMd,
     [string]$AntigravitySkillsJson = (Join-Path $env:USERPROFILE ".gemini\config\skills.json"),
     [string]$T3AntigravityProvidersDir = (Join-Path $env:USERPROFILE ".t3\userdata\providers\antigravity"),
+    [string]$GeminiMd = (Join-Path $env:USERPROFILE ".gemini\GEMINI.md"),
     [switch]$SkipAntigravity
 )
 
@@ -326,6 +334,79 @@ function Sync-T3AntigravitySkillsJson {
     }
 }
 
+$MstackBlockBegin = "<!-- BEGIN MSTACK — managed by mstack sync.ps1 -->"
+$MstackBlockEnd = "<!-- END MSTACK -->"
+
+function Get-MstackBlock {
+    # Bloque para GEMINI.md: preámbulo para Neon + config\CLAUDE.md. Va sin BOM y
+    # con finales LF, así no depende del core.autocrlf del clon.
+    param([Parameter(Mandatory)][string]$ClaudeMdPath)
+
+    $claudeMd = [System.IO.File]::ReadAllText($ClaudeMdPath).TrimStart([char]0xFEFF) -replace "`r`n", "`n"
+    $preamble = @(
+        "Estas son las instrucciones globales de mstack. Están escritas para Claude Code;"
+        "vos sos Gemini (Antigravity). Aplicalas igual, con dos ajustes:"
+        ""
+        "- Lo que nombre herramientas, agentes o modelos que no tenés (``scout``, ``advisor``,"
+        "  el tool ``Agent``, la tabla de modelos y effort) resolvelo vos mismo o ignoralo."
+        "- Si no tenés las herramientas ``mem_*`` de engram, salteá la sección"
+        "  ""Memoria (engram)"" y el protocolo de engram de este archivo."
+    ) -join "`n"
+
+    return "$MstackBlockBegin`n`n$preamble`n`n$($claudeMd.TrimEnd("`n"))`n`n$MstackBlockEnd`n"
+}
+
+function Sync-GeminiMd {
+    # Mantiene el bloque de mstack en el GEMINI.md global de Gemini. No escribe las
+    # copias de T3 Code: T3 las regenera desde este archivo en cada hilo nuevo.
+    param(
+        [Parameter(Mandatory)][string]$Path,
+        [Parameter(Mandatory)][string]$ClaudeMdPath,
+        [Parameter(Mandatory)][hashtable]$Counts,
+        [switch]$DryRun
+    )
+
+    $label = "gemini/GEMINI.md"
+    $block = Get-MstackBlock -ClaudeMdPath $ClaudeMdPath
+    $utf8NoBom = New-Object System.Text.UTF8Encoding $false
+
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        if (-not $DryRun) {
+            [System.IO.File]::WriteAllText($Path, $block, $utf8NoBom)
+        }
+        $Counts.Added++
+        Write-Output ("ADDED     {0}" -f $label)
+        return
+    }
+
+    $current = [System.IO.File]::ReadAllText((Resolve-Path -LiteralPath $Path).ProviderPath)
+
+    if ($current.Contains($block)) {
+        $Counts.Unchanged++
+        Write-Output ("UNCHANGED {0}" -f $label)
+        return
+    }
+
+    if ($current.Contains("<!-- BEGIN MSTACK") -or $current.Contains($MstackBlockEnd)) {
+        # Reemplazar un bloque existente todavía no está soportado: avisar antes que duplicarlo.
+        $Counts.Skipped++
+        $Counts.Warnings++
+        Write-Output ("WARN      gemini: {0} ya tiene un bloque de mstack distinto; no se toca" -f $Path)
+        return
+    }
+
+    # Sin bloque: va al final, separado del contenido previo por una línea en blanco.
+    $separator = if ($current.Length -eq 0) { "" } elseif ($current.EndsWith("`n")) { "`n" } else { "`n`n" }
+    $updated = $current + $separator + $block
+
+    if (-not $DryRun) {
+        Copy-Item -LiteralPath $Path -Destination "$Path.bak" -Force
+        [System.IO.File]::WriteAllText($Path, $updated, $utf8NoBom)
+    }
+    $Counts.Updated++
+    Write-Output ("UPDATED   {0} (backup: GEMINI.md.bak)" -f $label)
+}
+
 $counts = @{
     Added     = 0
     Updated   = 0
@@ -394,6 +475,27 @@ else {
         }
         $counts.Updated++
         Write-Output "UPDATED   CLAUDE.md (backup: CLAUDE.md.bak)"
+    }
+}
+
+if ($SkipAntigravity) {
+    $counts.Skipped++
+    Write-Output "SKIPPED   gemini/GEMINI.md"
+}
+elseif (-not (Test-Path -LiteralPath (Split-Path -Parent $GeminiMd) -PathType Container)) {
+    # Sin la carpeta de Gemini no hay quién lea el archivo: no se crea.
+    $counts.Skipped++
+    Write-Output "SKIPPED   gemini/GEMINI.md (no existe la carpeta: $(Split-Path -Parent $GeminiMd))"
+}
+else {
+    # Como el resto de Antigravity: si falla, avisa y el sync sigue.
+    try {
+        Sync-GeminiMd -Path $GeminiMd -ClaudeMdPath $SourceClaudeMd -Counts $counts -DryRun:$DryRun
+    }
+    catch {
+        $counts.Skipped++
+        $counts.Warnings++
+        Write-Output ("WARN      gemini: no se pudo actualizar {0}: {1}" -f $GeminiMd, $_.Exception.Message)
     }
 }
 
