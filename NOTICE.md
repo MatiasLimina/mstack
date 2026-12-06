@@ -234,6 +234,7 @@ Licencia: Apache-2.0 (texto completo en [Apache License 2.0](#apache-license-20)
 Archivos derivados:
 
 - `skills/design-studio/oficio.md` (de `.claude/skills/interface-design/SKILL.md`, commit `2f9be32`; solo las cuatro pruebas de calidad: swap, squint, signature y token)
+- `skills/design-studio/dashboards.md` (de `.claude/skills/interface-design/SKILL.md`, commit `2f9be32`; destilada y traducida al español, sin la memoria propia ni los comandos de review y deslop)
 
 Fuente: https://github.com/Dammyjay93/interface-design
 
