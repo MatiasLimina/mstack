@@ -46,8 +46,8 @@ Gemini. No arranques con dos.
 
 - Gemini va siempre por `antigravity` (cuota del plan), nunca por `opencode`.
 - Si el usuario nombra otros miembros, usá esos en el asiento que corresponda,
-  incluido el de Gemini (por ejemplo, "council con Neon y GPT Sol" sobre un
-  diff). Reemplazar a Gemini no cubre el tercer asiento.
+  incluido el de Gemini (por ejemplo, "council con Carbon y GPT Sol" sobre un
+  diff MEDIUM). Reemplazar a Gemini no cubre el tercer asiento.
 - Si un miembro no está disponible, reportalo. No lo sustituyas por otro
   (tampoco Carbon por Neon ni al revés).
 

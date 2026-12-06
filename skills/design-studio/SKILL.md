@@ -40,7 +40,8 @@ cualquier otra cosa.
   Reportá el motivo.
 - Si falta Opus: decile al usuario y preguntale si sigue con menos opciones.
   Si falta el diseñador de OpenCode que eligió, mostrale las alternativas de
-  la recomendación.
+  la recomendación; si no hubo recomendación (lo nombró él), preguntale cuál
+  usar.
 - Cada miembro que falta se reporta; el reemplazo lo elige el usuario,
   nunca vos.
 
