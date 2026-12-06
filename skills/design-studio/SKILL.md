@@ -92,15 +92,38 @@ variables CSS, librería de componentes, tema). Lo que encuentres es una
 restricción del brief. Juntá además las referencias y las direcciones que el
 usuario haya dado al invocar la skill.
 
+### Medir las referencias visuales
+
+Si el usuario dio referencias visuales (una URL o una imagen), medilas antes del
+brief, **hasta 2**: si dio más, preguntale cuáles dos usar. Por cada una:
+
+- Si ya hay un lienzo de esa fuente en `docs/design/taste/<fuente>/`, reutilizalo
+  sin volver a extraer, y anotá su ruta absoluta.
+- Si no, corré [extract-taste](../extract-taste/SKILL.md) sobre la fuente
+  indicándole como carpeta de salida `<carpeta de corrida>/taste/` (la
+  [carpeta de corrida](#4-diseño-en-paralelo) se crea acá si todavía no existe)
+  en lugar del `docs/design/taste/` por defecto, y anotá la ruta absoluta del
+  lienzo que deja. La fuente (`source.*`, que extract-taste no commitea) queda
+  ahí, en la carpeta de corrida.
+
+Una referencia que no se puede medir (la URL no abre, el archivo no es una
+imagen) se reporta y se sigue con las demás; no frena la sesión.
+
 ## 2. Brief (Neon)
 
 Lanzá a Neon con `delegate_task` (rol `design`, repo de solo lectura) para que
 escriba el **brief**. Pasale el pedido, el medio, el tipo de pantalla, el design system (rutas, no
-archivos pegados), las referencias y las direcciones del usuario. El brief
-cubre:
+archivos pegados), las referencias y las direcciones del usuario. Si existe
+`docs/design/DESIGN.md` (las reglas de gusto del repo), pasale también su ruta
+absoluta: el brief lo trata como una restricción más. Si hay lienzos de
+referencias, pasale las **rutas absolutas** de cada `index.html` (Neon lee
+primero sus valores de `:root` y su encabezado). El brief cubre:
 
 - Público, objetivo y tono.
-- Restricciones: design system, marca, accesibilidad, idioma del contenido.
+- Restricciones: design system, `docs/design/DESIGN.md` si existe, marca,
+  accesibilidad, idioma del contenido.
+- Si hay lienzos de referencias, qué toma cada dirección de ellos (valores,
+  reglas o piezas); el contenido, el nombre y las imágenes de la fuente nunca.
 - Pantallas: las que nombra el pedido, máximo 3. Si el pedido es amplio
   ("diseñame la app"), Neon elige las 2 o 3 más representativas y lo dice.
 - Solo en pantallas de operación, la **exploración del dominio** de la
@@ -115,7 +138,8 @@ cubre:
 
 ## 3. Parada del brief
 
-Mostrale al usuario un resumen del brief: medio y tipo de pantalla detectados (y la exploración del dominio, si es de operación), restricciones,
+Mostrale al usuario un resumen del brief: medio y tipo de pantalla detectados (y la exploración del dominio, si es de operación), restricciones
+(con las referencias medidas y si existe `docs/design/DESIGN.md`),
 pantallas y la dirección de cada diseñador, más la recomendación del
 diseñador de OpenCode si hace falta. Esperá su OK al brief y al diseñador. Si
 cambia o reemplaza una dirección, o elige otro modelo, actualizá y seguí sin
@@ -131,13 +155,20 @@ Lanzá los tres con `delegate_task` en paralelo, cada uno con el brief completo,
 su dirección, la ruta absoluta de su subcarpeta, la ruta absoluta de la
 [referencia de oficio](oficio.md) (`oficio.md`, junto a este `SKILL.md`; los
 diseñadores son de otros proveedores y no cargan plugins, así que la leen por
-esa ruta) y estas reglas:
+esa ruta), las rutas absolutas de los lienzos de referencias y de
+`docs/design/DESIGN.md` si existen, y estas reglas:
 
 - El repo es de solo lectura. Escribe únicamente en su subcarpeta.
 - Trabaja en dos pasadas, como dice la referencia de oficio: primero escribe su
   plan (paleta, tipografía y layout), lo revisa contra la lista de clichés y
   recién después construye. Lo que el brief pide explícitamente le gana a la
   lista de clichés.
+- Si hay lienzos, lee primero los valores de `:root` y el encabezado de cada
+  `index.html`, después las piezas que su pantalla necesite, y respeta sus
+  reglas y sus `Avoid`, como pide la sección "Construir con un gusto" de
+  [extract-taste](../extract-taste/SKILL.md). Nunca copia el nombre, las
+  palabras ni las imágenes de la fuente. `docs/design/DESIGN.md` y el brief le
+  ganan al lienzo si se contradicen.
 - En pantallas de operación, lee también la ruta absoluta de la
   [referencia de dashboards](dashboards.md) y suma la ficha de oficio a su
   `decisiones.md`. En pantallas de presentación no la lee.
@@ -214,9 +245,27 @@ Con el "listo", guardá la ganadora en el repo, en `docs/design/<slug>/`
   pestaña al terminar.
 - `README.md` con las decisiones: el `decisiones.md` del autor, más el medio,
   el brief resumido y por qué ganó (en palabras del usuario si las dio).
+- `taste/<fuente>/`, solo si la ganadora se basó en un lienzo de referencia (lo
+  que dice el `decisiones.md` de su autor): copiá ahí la carpeta del lienzo
+  (`index.html` y `canvas.js`) **sin la fuente**: ni `source.*` ni el
+  `.gitignore` de al lado. La pieza `Source` del `index.html` queda sin su
+  imagen; es lo esperado, porque la fuente es obra ajena y no se commitea. Si el
+  lienzo se reutilizó de `docs/design/taste/`, se copia igual: la ganadora lo
+  lleva consigo. Mencioná en el `README.md` de la ganadora de qué fuente viene.
 
-Las opciones descartadas quedan solo en la carpeta de corrida. Terminá con el
-próximo comando, tal cual:
+Las opciones descartadas quedan solo en la carpeta de corrida. La copia del
+lienzo cae dentro de `docs/design/<slug>/`, así que la sesión sigue escribiendo
+solo en dos lugares.
+
+Si hubo correcciones durante los retoques (paso 7), ofrecé convertirlas en
+reglas con `/learn-taste` y mostrale el comando tal cual, **sin correrlo**: la
+skill solo la invoca el usuario y escribe en `docs/design/DESIGN.md`.
+
+```
+/learn-taste
+```
+
+Terminá con el próximo comando, tal cual:
 
 ```
 /mattpocock-skills:to-spec
