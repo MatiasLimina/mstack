@@ -14,6 +14,7 @@ trabajar.
 | `council` | "council" | Convoca a Opus, Gemini y un tercer modelo a elección para revisar o dar feedback. Gemini es Carbon si revisa un cambio CRITICAL o de seguridad, y Neon para todo lo demás. Si no nombrás al tercero, te recomienda un modelo gratis de OpenCode (motivo y dos alternativas, según sus [fuentes](skills/council/fuentes.md)) y espera tu OK. | Adaptada de `council` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `design-studio` | `/design-studio` | Explora un diseño (web, móvil, escritorio o imagen): Gemini Neon lidera, tres diseñadores proponen en paralelo (Neon, Opus y un modelo gratis de OpenCode que te recomienda, como el `council`) y elegís entre capturas. La ganadora queda en `docs/design/`. Solo la invocás vos. | Propia |
 | `security-council` | `/security-council` | Audita la seguridad de un sistema o consulta qué medidas tomar: Gemini Neon orquesta, Opus y Gemini Carbon auditan en paralelo y el reporte priorizado queda en `docs/security/` (ignorado por git si el repo es público). Solo la invocás vos. | Propia |
+| `golden-paths` | `/golden-paths` | Audita los flujos críticos de un repo existente (Inicial o Actualización), registra sus archivos dueños y governance en `docs/golden-paths/registry.json` y deja un plan de blindaje en 5 bloques en `docs/golden-paths/audit.md` listo para `to-spec`. Solo la invocás vos. | Propia |
 | `full-send` | "full send" | Lleva el cambio solo hasta un PR mergeado: prueba, code-review, gemini-loop, PR y vigilancia. | Adaptada de `full-send` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `full-stop` | "full stop" | Igual que `full-send`, pero deja el PR listo sin mergear. | Adaptada de `full-stop` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `opsx-orchestrator` | "opsx" | Modo orquestador OpenSpec (propose/apply/archive), opt-in para proyectos que usan `openspec/`. | Propia (antes vivía en el `CLAUDE.md` global) |
@@ -36,7 +37,8 @@ LOW/MEDIUM, que van en un PR por spec
 ```
 /mattpocock-skills:grill-with-docs ─┬─ (trabado / dudas de diseño) ──→ council          [divergente]
                                     ├─ (cómo se ve algo) ──→ /design-studio → docs/design/
-                                    └─ (dudas de seguridad) ──→ /security-council → docs/security/
+                                    ├─ (dudas de seguridad) ──→ /security-council → docs/security/
+                                    └─ (blindar flujos críticos) ──→ /golden-paths → docs/golden-paths/
                   ▼
 /mattpocock-skills:to-spec        → issue de spec
                   ▼

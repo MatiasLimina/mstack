@@ -61,3 +61,25 @@ _Avoid_: informe, auditoría (como documento)
 **Orquestador**:
 Sesión Gemini Neon que conduce `security-council`: arma el mapa, lanza a los auditores, sintetiza los hallazgos y escribe el reporte. No tiene override (ADR-0001).
 _Avoid_: líder, coordinador, delegado
+
+## golden-paths
+
+**Golden path**:
+Flujo crítico de usuario o de negocio en un sistema existente cuya ruptura en producción tiene impacto alto (auth, onboarding, core loop, billing, webhooks críticos).
+_Avoid_: flujo feliz, happy path, ruta principal
+
+**Registro de golden paths**:
+Archivo vivo en JSON (`docs/golden-paths/registry.json`) que mapea cada golden path a su `governance`, punto de entrada, estado mutado, archivos dueños, nivel de verificación y pruebas existentes, consumido por humanos, agentes y CI.
+_Avoid_: inventario de rutas, lista de flujos
+
+**Drift lock**:
+Chequeo de CI que lee el registro de golden paths y bloquea cambios en los archivos dueños de un path si no se validan o actualizan las pruebas o la spec asociadas.
+_Avoid_: bloqueo de cambios, lock de archivos
+
+**One core truth**:
+Regla de consolidación previa al blindaje: cada concepto o flujo de un golden path tiene un único dueño y camino canónico; las copias y helpers paralelos se eliminan antes de blindar.
+_Avoid_: refactor general, deduplicación suelta
+
+**Guardrail anti-bypass**:
+Chequeo de linter o CI diseñado para impedir que un agente o desarrollador esquive las reglas (bloquea comentarios `disable`, tests `.skip`/`.only`, flags como `--no-verify` y edición no aprobada de archivos de configuración o guardrails).
+_Avoid_: regla de lint, pre-commit hook
