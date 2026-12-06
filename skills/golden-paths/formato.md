@@ -13,6 +13,7 @@ Referencia de `golden-paths`: define el relevamiento por path (paso 4), el schem
 - **Estado mutado**: <tablas, sesiones, colas, efectos externos>
 - **Archivos dueños**:
   - `<ruta/al/archivo>`
+- **Infra compartida**: `<ruta/al/archivo>` (cliente de DB, middleware de auth u otros módulos compartidos que atraviesa el path, o "Ninguna")
 - **Duplicados (one core truth)**: <`archivo:línea` + qué duplica, o "Ninguno">
 - **Tests y specs actuales**:
   - Unitarios/integración: `<ruta>` (o "Ninguno")
@@ -40,7 +41,7 @@ Fuente viva consumible por humanos, agentes (`AGENTS.md`) y scripts de CI (drift
       "name": "Billing checkout",
       "governance": "CRITICAL",
       "verification": "formal",
-      "entryPoint": "src/api/billing/checkout.ts:18",
+      "entryPoint": "src/api/billing/checkout.ts#POST /checkout",
       "mutates": [
         "db:subscriptions",
         "db:invoices",
@@ -66,7 +67,8 @@ Fuente viva consumible por humanos, agentes (`AGENTS.md`) y scripts de CI (drift
 
 Reglas de campos:
 - `schemaVersion`: entero (`1`).
-- `coreFiles`: archivos compartidos cuyo cambio dispara la corrida completa de golden paths en CI.
+- `coreFiles`: unión de archivos que aparecen en `ownerFiles` de 2 o más paths más la infra compartida reportada por los subagentes; su cambio dispara la corrida completa de golden paths en CI.
+- `entryPoint`: archivo más símbolo o ruta (`archivo#símbolo` o `archivo#MÉTODO /ruta`), sin número de línea para evitar drift falso al editar código arriba (los números de línea van en la evidencia de `audit.md`).
 - `governance`: `"CRITICAL"` o `"HIGH"`.
 - `verification`: `"standard"` o `"formal"`.
 - `tests.formalSpec`: ruta a la spec formal (p. ej. archivo `.tla`) si existe, o `null`.
