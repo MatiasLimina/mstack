@@ -1,3 +1,6 @@
+<!-- Origen: mattpocock/skills (skills/engineering/domain-modeling/GLOSSARY-FORMAT.md y ADR-FORMAT.md, versión 1.3.2). Ver NOTICE.md.
+     Cambios: reunidos en un solo archivo y traducidos al español. -->
+
 # Domain Formats — GLOSSARY.md y ADRs
 
 Son los formatos de la skill `domain-modeling` de Matt Pocock (`GLOSSARY-FORMAT.md` y

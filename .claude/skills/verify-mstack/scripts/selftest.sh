@@ -131,6 +131,25 @@ add_fake_foundation "$r" 'Contenido.'
 sed -i '/<!-- Origen:/,/-->/d' "$r/skills/kb-creator/SKILL.md"
 expect origin "$r" 1 'skills/kb-creator/SKILL.md: es derivada pero no tiene el encabezado'
 
+# 5b. Archivo derivado listado a nivel archivo: pasa, y la skill propia no necesita Origen.
+r=$(fresh_copy derived-file-ok)
+mkdir -p "$r/skills/golden-paths/references"
+printf '<!-- Origen: ejemplo/repo. Ver NOTICE.md. -->\n\n# ref\n' > "$r/skills/golden-paths/references/derivada.md"
+printf '\n## selftest\n\n- `skills/golden-paths/references/derivada.md` (de `ejemplo/repo`)\n' >> "$r/NOTICE.md"
+expect derived-file-ok "$r" 0 'PASS derivadas con Origen y NOTICE'
+
+# 5c. Archivo listado a nivel archivo sin Origen: falla y nombra el archivo.
+r=$(fresh_copy derived-file-no-origin)
+mkdir -p "$r/skills/golden-paths/references"
+printf '# ref sin origen\n' > "$r/skills/golden-paths/references/derivada.md"
+printf '\n## selftest\n\n- `skills/golden-paths/references/derivada.md` (de `ejemplo/repo`)\n' >> "$r/NOTICE.md"
+expect derived-file-no-origin "$r" 1 'skills/golden-paths/references/derivada\.md pero ese archivo no tiene encabezado Origen'
+
+# 5d. Viñeta que apunta a un archivo inexistente: falla y nombra el archivo.
+r=$(fresh_copy derived-file-missing)
+printf '\n## selftest\n\n- `skills/golden-paths/references/no-existe.md` (de `ejemplo/repo`)\n' >> "$r/NOTICE.md"
+expect derived-file-missing "$r" 1 'skills/golden-paths/references/no-existe\.md pero ese archivo no existe'
+
 # 6. Skill de skills/ sin fila en la tabla de skills del README.
 r=$(fresh_copy readme-row)
 mkdir -p "$r/skills/sin-fila"
