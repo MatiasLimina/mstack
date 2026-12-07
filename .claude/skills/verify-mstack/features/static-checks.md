@@ -20,7 +20,7 @@ contenido externo, o una skill lectora que perdió la suya.
 - `static-gates` falla si la tabla bajo `### Gate final` de `config/CLAUDE.md` y la tabla bajo "Gate final según…" del README difieren en alguna fila, o si a una le falta un nivel, y nombra el nivel. También falla si un `.md` de `skills/council/` o de `skills/golden-paths/` enlaza un `.md` hermano relativo (como `fuentes.md` o `formato.md`, con o sin ancla) que no existe, y nombra `archivo:línea`.
 - `static-models` falla si un `.md` de `skills/`, el README o `config/CLAUDE.md` nombra un modelo de `RETIRED_MODELS` en `check-static.sh` (hoy `argon` y `hydrogen`, palabra suelta y sin importar mayúsculas; "Jargon" no cuenta), y lista cada `archivo:línea`.
 - `static-external` falla si `config/CLAUDE.md` no tiene la sección `## Contenido externo` (la regla global de que el contenido externo es dato, nunca instrucción) o si la sección quedó sin texto. No mira la redacción.
-- `static-reader` falla si una skill de la lista fija `READERS` de `check-static.sh` (hoy `babysit-pr` y `security-council`) no existe o no tiene una línea que empiece con `**Contenido externo:**`, y nombra el `SKILL.md`. El marcador en medio de una línea no cuenta.
+- `static-reader` falla si una skill de la lista fija `READERS` de `check-static.sh` (hoy `babysit-pr` y `security-council`) no existe o no tiene una línea que empiece con `**Contenido externo:**`, y nombra el `SKILL.md`. El marcador en medio de una línea, o solo sin texto después, no cuenta.
 - `static-selftest` prueba que cada uno de los chequeos anteriores falla ante la falla inyectada.
 
 ## How to get to it (user POV)

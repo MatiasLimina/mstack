@@ -237,6 +237,11 @@ r=$(fresh_copy reader-marker-inline)
 sed -i 's/^\*\*Contenido externo:\*\*/Ojo — **Contenido externo:**/' "$r/skills/security-council/SKILL.md"
 expect reader-marker-inline "$r" 1 "^  skills/security-council/SKILL\.md: no tiene una línea que empiece con"
 
+# 11c. El marcador solo, sin la regla después, tampoco cuenta.
+r=$(fresh_copy reader-marker-bare)
+sed -i 's/^\*\*Contenido externo:\*\*.*/**Contenido externo:**/' "$r/skills/babysit-pr/SKILL.md"
+expect reader-marker-bare "$r" 1 "^  skills/babysit-pr/SKILL\.md: no tiene una línea que empiece con"
+
 echo
 if [ $failures = 0 ]; then echo "SELFTEST: todos los escenarios ok"; exit 0
 else echo "SELFTEST: $failures escenario(s) mal"; exit 1; fi

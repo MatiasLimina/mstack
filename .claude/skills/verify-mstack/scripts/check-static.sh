@@ -338,7 +338,8 @@ check_external_section() {
 # --- Chequeo 10: cada skill lectora declara su regla de contenido externo --
 # Spec #79. Una skill lectora lee contenido externo (ver GLOSSARY.md) y tiene
 # una línea que arranca con el marcador y nombra su fuente concreta. El
-# marcador al inicio de la línea es la regla misma: borrarla rompe el chequeo.
+# marcador al inicio de la línea, con texto después, es la regla misma:
+# borrarla rompe el chequeo.
 # Solo mira el marcador, no la redacción. full-send y full-stop quedan
 # cubiertas por babysit-pr; web-scraper y discovery-research se suman en #84.
 # Para sumar una skill lectora, agregala a READERS.
@@ -353,7 +354,7 @@ check_readers() {
       out="$out  $f: no existe, y $s está en la lista de skills lectoras"$'\n'
     elif ! tr -d '\r' < "$ROOT/$f" | M="$READER_MARKER" awk '
         BEGIN { m = ENVIRON["M"] }
-        index($0, m) == 1 { found = 1; exit }
+        index($0, m) == 1 && substr($0, length(m) + 1) ~ /[^ \t]/ { found = 1; exit }
         END { exit !found }'; then
       out="$out  $f: no tiene una línea que empiece con '$READER_MARKER' (la regla de contenido externo para su fuente)"$'\n'
     fi
