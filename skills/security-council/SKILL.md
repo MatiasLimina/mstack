@@ -156,8 +156,9 @@ y cada hallazgo del primero está verificado.
 3. Si la severidad está en disputa, gana la más alta y se anotan las dos.
 4. Si un hallazgo crítico o alto sigue en disputa (uno lo niega o los dos
    difieren en lo esencial), hacé una ronda cruzada solo sobre ese hallazgo:
-   lanzá una `delegate_task` nueva por auditor, cuyo brief contiene solo ese
-   hallazgo, el argumento del otro auditor y la evidencia. Las demás
+   lanzá una `delegate_task` nueva por auditor, cuyo brief contiene ese
+   hallazgo, el argumento del otro auditor, la evidencia y las dos reglas
+   del paso 6 (solo lectura y **Contenido externo:**). Las demás
    discrepancias no la necesitan.
 5. Sumá las contradicciones de stack del paso 2 como hallazgos de severidad
    baja con origen **orquestador**, con la evidencia de la doc y del código.

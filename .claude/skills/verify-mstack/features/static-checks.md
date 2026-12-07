@@ -36,7 +36,7 @@ Preconditions:
 - `doctor.sh` sin `MAL`.
 - `OUT` creado.
 
-- **Chequeos sobre el repo.** Corré `bash .claude/skills/verify-mstack/scripts/check-static.sh 2>&1 | tee "$OUT/static.txt"; echo "exit=${PIPESTATUS[0]}" | tee -a "$OUT/static.txt"`. Hay nueve líneas `PASS`/`FAIL` y `RESULTADO`. El exit es `0` solo si las nueve pasan. Contrastalo con la tabla de resultados esperados de `SKILL.md`.
+- **Chequeos sobre el repo.** Corré `bash .claude/skills/verify-mstack/scripts/check-static.sh 2>&1 | tee "$OUT/static.txt"; echo "exit=${PIPESTATUS[0]}" | tee -a "$OUT/static.txt"`. Hay diez líneas `PASS`/`FAIL` y `RESULTADO`. El exit es `0` solo si las diez pasan. Contrastalo con la tabla de resultados esperados de `SKILL.md`.
 - **Falla inyectada.** Corré `bash .claude/skills/verify-mstack/scripts/selftest.sh "$OUT" 2>&1 | tee "$OUT/selftest.txt"`. Cada escenario imprime `ok <nombre>` y el final dice `SELFTEST: todos los escenarios ok`. En `$OUT/selftest-opsx.txt` aparece `FAIL fundación sin OpenSpec` con `skills/kb-creator/SKILL.md:<línea>: ... /opsx:propose`, y en `$OUT/selftest-name.txt` aparece `name: 'consejo' pero la carpeta es 'council'`.
 - **Otra copia.** Para revisar una rama sin cambiarte, corré `git worktree add "$TMP_WT" <rama>` y después `bash .claude/skills/verify-mstack/scripts/check-static.sh "$TMP_WT"`. Al terminar, `git worktree remove "$TMP_WT"`.
 - **Prueba.** `$OUT/static.txt` con exit `0` (o con los FAIL esperados para el estado del repo) y `$OUT/selftest.txt` con todos los escenarios `ok`.
