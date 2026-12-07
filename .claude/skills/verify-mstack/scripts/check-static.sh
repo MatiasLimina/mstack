@@ -339,8 +339,9 @@ check_external_section() {
 # Spec #79. Una skill lectora lee contenido externo (ver GLOSSARY.md) y tiene
 # una línea que arranca con el marcador y nombra su fuente concreta. El
 # marcador al inicio de la línea es la regla misma: borrarla rompe el chequeo.
-# full-send y full-stop quedan cubiertas por babysit-pr. Para sumar una skill
-# lectora, agregala a READERS.
+# Solo mira el marcador, no la redacción. full-send y full-stop quedan
+# cubiertas por babysit-pr; web-scraper y discovery-research se suman en #84.
+# Para sumar una skill lectora, agregala a READERS.
 READERS="babysit-pr security-council"
 READER_MARKER='**Contenido externo:**'
 
