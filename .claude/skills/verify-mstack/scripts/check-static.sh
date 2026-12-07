@@ -335,6 +335,39 @@ check_external_section() {
   fi
 }
 
+# --- Chequeo 10: cada skill lectora declara su regla de contenido externo --
+# Spec #79. Una skill lectora lee contenido externo (ver GLOSSARY.md) y tiene
+# una línea que arranca con el marcador y nombra su fuente concreta. El
+# marcador al inicio de la línea, con texto después, es la regla misma:
+# borrarla rompe el chequeo.
+# Solo mira el marcador, no la redacción. full-send y full-stop quedan
+# cubiertas por babysit-pr; web-scraper y discovery-research se suman en #84.
+# Para sumar una skill lectora, agregala a READERS.
+READERS="babysit-pr security-council"
+READER_MARKER='**Contenido externo:**'
+
+check_readers() {
+  local out="" s f
+  for s in $READERS; do
+    f="skills/$s/SKILL.md"
+    if [ ! -f "$ROOT/$f" ]; then
+      out="$out  $f: no existe, y $s está en la lista de skills lectoras"$'\n'
+    elif ! tr -d '\r' < "$ROOT/$f" | M="$READER_MARKER" awk '
+        BEGIN { m = ENVIRON["M"] }
+        index($0, m) == 1 && substr($0, length(m) + 1) ~ /[^ \t]/ { found = 1; exit }
+        END { exit !found }'; then
+      out="$out  $f: no tiene una línea que empiece con '$READER_MARKER' (la regla de contenido externo para su fuente)"$'\n'
+    fi
+  done
+  if [ -n "$out" ]; then
+    echo "FAIL skills lectoras con su regla (static-reader):"
+    printf '%s' "$out"
+    fail
+  else
+    echo "PASS skills lectoras con su regla (static-reader)"
+  fi
+}
+
 echo "verify-mstack check-static sobre $ROOT"
 check_foundation_clean
 check_names
@@ -345,5 +378,6 @@ check_sibling_links council "fuentes del council"
 check_sibling_links golden-paths "enlaces de golden-paths"
 check_retired_models
 check_external_section
+check_readers
 [ $status = 0 ] && echo "RESULTADO: todo en verde" || echo "RESULTADO: hay chequeos en rojo"
 exit $status

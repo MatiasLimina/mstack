@@ -227,6 +227,21 @@ r=$(fresh_copy external-empty)
 tr -d '\r' < "$r/config/CLAUDE.md" | awk '/^## / { insec = ($0 == "## Contenido externo"); print; next } !insec || NF == 0' > "$r/claude.tmp" && mv "$r/claude.tmp" "$r/config/CLAUDE.md"
 expect external-empty "$r" 1 "^  config/CLAUDE\.md:[0-9]+: la sección '## Contenido externo' está vacía"
 
+# 11. Una skill lectora pierde la línea de su regla: static-reader falla y nombra el archivo.
+r=$(fresh_copy reader-marker)
+sed -i '/^\*\*Contenido externo:\*\*/d' "$r/skills/babysit-pr/SKILL.md"
+expect reader-marker "$r" 1 "^  skills/babysit-pr/SKILL\.md: no tiene una línea que empiece con '\*\*Contenido externo:\*\*'"
+
+# 11b. El marcador en medio de una línea no cuenta: la regla tiene que arrancar con él.
+r=$(fresh_copy reader-marker-inline)
+sed -i 's/^\*\*Contenido externo:\*\*/Ojo — **Contenido externo:**/' "$r/skills/security-council/SKILL.md"
+expect reader-marker-inline "$r" 1 "^  skills/security-council/SKILL\.md: no tiene una línea que empiece con"
+
+# 11c. El marcador solo, sin la regla después, tampoco cuenta.
+r=$(fresh_copy reader-marker-bare)
+sed -i 's/^\*\*Contenido externo:\*\*.*/**Contenido externo:**/' "$r/skills/babysit-pr/SKILL.md"
+expect reader-marker-bare "$r" 1 "^  skills/babysit-pr/SKILL\.md: no tiene una línea que empiece con"
+
 echo
 if [ $failures = 0 ]; then echo "SELFTEST: todos los escenarios ok"; exit 0
 else echo "SELFTEST: $failures escenario(s) mal"; exit 1; fi
