@@ -8,6 +8,10 @@ carpeta de forma limpia sin tocar skills de terceros) y actualiza
 <TargetRoot>\CLAUDE.md desde config\CLAUDE.md haciendo backup previo en
 CLAUDE.md.bak cuando hay cambios.
 
+AVISO: cada skill de mstack instalada en ~/.claude/skills/ se reemplaza entera
+en cada sincronización, así que lo que edites a mano ahí se pierde. Las
+ediciones van en el repo de mstack. Las skills de otras fuentes no se tocan.
+
 .PARAMETER TargetRoot
 Carpeta destino de Claude Code. Por defecto: "$env:USERPROFILE\.claude".
 
