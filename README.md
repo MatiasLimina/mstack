@@ -115,6 +115,10 @@ Para actualizar después de un `git pull`, volvé a correr `.\scripts\sync.ps1`.
 Acepta `-DryRun` (muestra qué cambiaría sin escribir nada) y `-SkipClaudeMd`
 (actualiza solo las skills).
 
+**Ojo:** cada skill de mstack instalada en `~/.claude/skills/` se reemplaza entera
+en cada sincronización, así que lo que edites a mano ahí se pierde. Las
+ediciones van en el repo de mstack. Las skills de otras fuentes no se tocan.
+
 Si usás Antigravity (Gemini Neon en T3 Code), el script también mantiene
 `~/.gemini/config/skills.json`: ahí las rutas al plugin de Matt llevan la
 versión, y Claude Code borra la versión vieja al actualizar el plugin. El

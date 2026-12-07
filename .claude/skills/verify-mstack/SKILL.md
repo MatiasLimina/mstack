@@ -18,6 +18,13 @@ copian a `~/.claude/skills/`. Lo que un usuario "toca" son dos cosas:
 Todos los scripts son bash: corrélos con la herramienta Bash (Git Bash en
 Windows), nunca en PowerShell. Rutas relativas a la raíz del repo.
 
+## En CI
+
+Los chequeos estáticos, el selftest y los tests de Pester de `sync.ps1` corren
+también en CI (`.github/workflows/ci.yml`, job `checks`) en cada PR a `main` y en
+cada push a `main`. La corrida de punta a punta de la fundación sigue siendo
+manual.
+
 ## Launch
 
 No hay servidor. Para los chequeos estáticos alcanza con el checkout. Elegí un
