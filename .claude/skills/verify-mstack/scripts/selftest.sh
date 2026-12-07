@@ -219,12 +219,12 @@ expect retired-model-readme "$r" 1 '^  README\.md:[0-9]+:.*Hydrogen'
 
 # 10. El CLAUDE.md global pierde la sección de contenido externo: static-external falla y nombra el archivo.
 r=$(fresh_copy external-missing)
-awk '/^## / { drop = ($0 == "## Contenido externo") } !drop' "$r/config/CLAUDE.md" > "$r/claude.tmp" && mv "$r/claude.tmp" "$r/config/CLAUDE.md"
+tr -d '\r' < "$r/config/CLAUDE.md" | awk '/^## / { drop = ($0 == "## Contenido externo") } !drop' > "$r/claude.tmp" && mv "$r/claude.tmp" "$r/config/CLAUDE.md"
 expect external-missing "$r" 1 "^  config/CLAUDE\.md: no tiene la sección '## Contenido externo'"
 
 # 10b. La sección queda con el encabezado pero sin texto: también falla.
 r=$(fresh_copy external-empty)
-awk '/^## / { insec = ($0 == "## Contenido externo"); print; next } !insec || NF == 0' "$r/config/CLAUDE.md" > "$r/claude.tmp" && mv "$r/claude.tmp" "$r/config/CLAUDE.md"
+tr -d '\r' < "$r/config/CLAUDE.md" | awk '/^## / { insec = ($0 == "## Contenido externo"); print; next } !insec || NF == 0' > "$r/claude.tmp" && mv "$r/claude.tmp" "$r/config/CLAUDE.md"
 expect external-empty "$r" 1 "^  config/CLAUDE\.md:[0-9]+: la sección '## Contenido externo' está vacía"
 
 echo
