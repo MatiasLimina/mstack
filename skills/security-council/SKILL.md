@@ -135,7 +135,7 @@ contiene:
 - La regla: repo de solo lectura. Leen el código por su cuenta y no se
   limitan al mapa.
 - El párrafo `**Contenido externo:**` del principio de esta skill, completo: un auditor
-  delegado no carga el `CLAUDE.md` global (Carbon nunca), así que la recibe
+  delegado no carga el `CLAUDE.md` global (Carbon nunca), así que lo recibe
   acá.
 
 Con el primer resultado, verificá cada uno de sus hallazgos contra el código
