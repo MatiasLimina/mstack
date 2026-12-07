@@ -6,8 +6,9 @@ mencionar OpenSpec, una skill cuyo `name:` no coincide con su carpeta (y por eso
 no se invoca con su nombre), una skill derivada sin crédito, una skill sin
 fila en la tabla del README, una tabla del gate final que dice una cosa en
 `config/CLAUDE.md` y otra en el README, un enlace del council o de
-golden-paths a un `.md` hermano que ya no existe, o una skill que nombra un
-modelo que ya no se usa.
+golden-paths a un `.md` hermano que ya no existe, una skill que nombra un
+modelo que ya no se usa, o un `CLAUDE.md` global que perdió la regla de
+contenido externo.
 
 ## Sub-features
 
@@ -18,6 +19,7 @@ modelo que ya no se usa.
 - `static-readme-rows` falla si una carpeta de `skills/` no tiene una fila que empiece con `` | `<nombre>` | `` en la sección `## Skills` del README, y nombra la skill.
 - `static-gates` falla si la tabla bajo `### Gate final` de `config/CLAUDE.md` y la tabla bajo "Gate final según…" del README difieren en alguna fila, o si a una le falta un nivel, y nombra el nivel. También falla si un `.md` de `skills/council/` o de `skills/golden-paths/` enlaza un `.md` hermano relativo (como `fuentes.md` o `formato.md`, con o sin ancla) que no existe, y nombra `archivo:línea`.
 - `static-models` falla si un `.md` de `skills/`, el README o `config/CLAUDE.md` nombra un modelo de `RETIRED_MODELS` en `check-static.sh` (hoy `argon` y `hydrogen`, palabra suelta y sin importar mayúsculas; "Jargon" no cuenta), y lista cada `archivo:línea`.
+- `static-external` falla si `config/CLAUDE.md` no tiene la sección `## Contenido externo` (la regla global de que el contenido externo es dato, nunca instrucción) o si la sección quedó sin texto. No mira la redacción.
 - `static-selftest` prueba que cada uno de los chequeos anteriores falla ante la falla inyectada.
 
 ## How to get to it (user POV)
@@ -33,7 +35,7 @@ Preconditions:
 - `doctor.sh` sin `MAL`.
 - `OUT` creado.
 
-- **Chequeos sobre el repo.** Corré `bash .claude/skills/verify-mstack/scripts/check-static.sh 2>&1 | tee "$OUT/static.txt"; echo "exit=${PIPESTATUS[0]}" | tee -a "$OUT/static.txt"`. Hay ocho líneas `PASS`/`FAIL` y `RESULTADO`. El exit es `0` solo si las ocho pasan. Contrastalo con la tabla de resultados esperados de `SKILL.md`.
+- **Chequeos sobre el repo.** Corré `bash .claude/skills/verify-mstack/scripts/check-static.sh 2>&1 | tee "$OUT/static.txt"; echo "exit=${PIPESTATUS[0]}" | tee -a "$OUT/static.txt"`. Hay nueve líneas `PASS`/`FAIL` y `RESULTADO`. El exit es `0` solo si las nueve pasan. Contrastalo con la tabla de resultados esperados de `SKILL.md`.
 - **Falla inyectada.** Corré `bash .claude/skills/verify-mstack/scripts/selftest.sh "$OUT" 2>&1 | tee "$OUT/selftest.txt"`. Cada escenario imprime `ok <nombre>` y el final dice `SELFTEST: todos los escenarios ok`. En `$OUT/selftest-opsx.txt` aparece `FAIL fundación sin OpenSpec` con `skills/kb-creator/SKILL.md:<línea>: ... /opsx:propose`, y en `$OUT/selftest-name.txt` aparece `name: 'consejo' pero la carpeta es 'council'`.
 - **Otra copia.** Para revisar una rama sin cambiarte, corré `git worktree add "$TMP_WT" <rama>` y después `bash .claude/skills/verify-mstack/scripts/check-static.sh "$TMP_WT"`. Al terminar, `git worktree remove "$TMP_WT"`.
 - **Prueba.** `$OUT/static.txt` con exit `0` (o con los FAIL esperados para el estado del repo) y `$OUT/selftest.txt` con todos los escenarios `ok`.

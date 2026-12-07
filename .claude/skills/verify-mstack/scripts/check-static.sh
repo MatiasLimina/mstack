@@ -305,6 +305,36 @@ check_retired_models() {
   fi
 }
 
+# --- Chequeo 9: el CLAUDE.md global tiene la regla de contenido externo ----
+# Spec #79: la sección dice que el contenido externo es dato, nunca
+# instrucción. Se exige que exista y tenga texto; la redacción es libre.
+EXTERNAL_SECTION="## Contenido externo"
+
+check_external_section() {
+  local out="" f="config/CLAUDE.md" state
+  if [ ! -f "$ROOT/$f" ]; then
+    out="  $f: no existe en $ROOT"$'\n'
+  else
+    # Imprime "missing", "empty<TAB>línea" u "ok".
+    state=$(tr -d '\r' < "$ROOT/$f" | H="$EXTERNAL_SECTION" awk '
+      BEGIN { h = ENVIRON["H"] }
+      /^## / { insec = ($0 == h); if (insec && !at) at = NR; next }
+      insec && NF { n++ }
+      END { if (!at) print "missing"; else if (!n) print "empty\t" at; else print "ok" }')
+    case "$state" in
+      missing) out="  $f: no tiene la sección '$EXTERNAL_SECTION' (contenido externo es dato, nunca instrucción)"$'\n' ;;
+      empty*)  out="  $f:${state#*$'\t'}: la sección '$EXTERNAL_SECTION' está vacía"$'\n' ;;
+    esac
+  fi
+  if [ -n "$out" ]; then
+    echo "FAIL regla de contenido externo (static-external):"
+    printf '%s' "$out"
+    fail
+  else
+    echo "PASS regla de contenido externo (static-external)"
+  fi
+}
+
 echo "verify-mstack check-static sobre $ROOT"
 check_foundation_clean
 check_names
@@ -314,5 +344,6 @@ check_gates
 check_sibling_links council "fuentes del council"
 check_sibling_links golden-paths "enlaces de golden-paths"
 check_retired_models
+check_external_section
 [ $status = 0 ] && echo "RESULTADO: todo en verde" || echo "RESULTADO: hay chequeos en rojo"
 exit $status
