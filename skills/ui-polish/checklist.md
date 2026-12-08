@@ -133,6 +133,8 @@ código; no hay navegador.
 - Controles con forma web: botones estilo HTML, toggles propios, affordances
   que dependen del hover.
 - Íconos de familias mezcladas en vez de SF Symbols o Material Symbols.
+- **Integridad**: atajos repetidos o patrones decorativos que chocan con el
+  producto, la plataforma o el sistema de diseño del proyecto.
 
 ### Adaptabilidad
 

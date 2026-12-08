@@ -52,6 +52,9 @@ Usá estos términos con el usuario: Revisión de UI, Observación y Pulido.
    git ls-files --others --exclude-standard                 # archivos nuevos sin trackear
    ```
 
+   Si `merge-base` falla (la default no es `main` ni `master` y no hay
+   `origin/HEAD`), preguntale al usuario cuál es la rama base.
+
    De esa lista, quedate con la UI: componentes y pantallas (`.tsx`, `.jsx`,
    `.vue`, `.svelte`, `.astro`, `.html`, `.swift`, `.kt`, `.dart`), estilos
    (`.css`, `.scss`, `.sass`, `.less`) y archivos de tokens o tema. Dejá
@@ -91,6 +94,9 @@ Archivos: <n> (<lista corta>).
 
 Lo que está bien: <1-3 cosas que conviene conservar>.
 ```
+
+Si el alcance incluye cambios sin commitear, avisalo arriba de la lista: el
+Pulido va a pedir que se commiteen antes de empezar.
 
 - Numeradas de corrido, ordenadas por prioridad y, dentro de cada una, por el
   orden de triage del checklist.
@@ -147,7 +153,8 @@ modificación.
 
    Si la rama no tiene número, `style: pulir UI`. Si no quedó nada aplicado,
    no commitees. Antes del commit confirmá que `docs/design/DESIGN.md` no
-   aparece en `git status`.
+   está entre los cambios del Pulido (`git diff --cached --name-only`); si
+   está, sacalo con `git restore --staged --worktree docs/design/DESIGN.md`.
 
 ## 5. Resumen
 
