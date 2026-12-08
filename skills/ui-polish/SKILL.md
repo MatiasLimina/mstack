@@ -48,7 +48,7 @@ Usá estos términos con el usuario: Revisión de UI, Observación y Pulido.
    ```bash
    base=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null)          # la default del remote
    [ -n "$base" ] || base=$(git rev-parse --verify -q main >/dev/null && echo main || echo master)  # sin remote
-   git diff --name-only "$(git merge-base "$base" HEAD)"   # commits de la rama + cambios sin commitear
+   git diff --name-only --diff-filter=d "$(git merge-base "$base" HEAD)"   # commits de la rama + cambios sin commitear
    git ls-files --others --exclude-standard                 # archivos nuevos sin trackear
    ```
 
