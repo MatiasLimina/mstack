@@ -39,6 +39,7 @@ LOW/MEDIUM, que se cierran con un PR por spec (ADR-0003 de mstack).
   │       verify-<proyecto> → gate final del nivel de la spec → PR listo → babysit-pr
   └─ sí → por cada ticket desbloqueado (su rama, su PR):
             /mattpocock-skills:implement #N (tdd + code-review adentro) ── (mismo error 2 veces) ──→ advisor
+                    │ └─ (ticket de UI, opcional) ──→ /ui-polish
                     ▼
             verify-<proyecto>
                     ▼

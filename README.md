@@ -53,6 +53,7 @@ LOW/MEDIUM, que van en un PR por spec
   │       verify-<proyecto> → gate final del nivel de la spec → PR listo → babysit-pr
   └─ sí → por ticket desbloqueado (rama <tipo>/<N>-<slug>):
             /mattpocock-skills:implement #N  (tdd + code-review) ── (mismo error 2 veces) ──→ advisor  [causa raíz]
+                    │ └─ (ticket de UI, opcional) ──→ /ui-polish
                     ▼
             verify-<proyecto>                                        [¿funciona de verdad?]
                     ▼
