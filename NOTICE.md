@@ -262,12 +262,23 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## impeccable — Paul Bakaus
+
+Skills derivadas:
+
+- `skills/ui-polish` y `skills/ui-polish/checklist.md` (de `skill/reference/audit.md`, `skill/reference/audit.native.md` y `skill/reference/polish.md`, commit `9196bd7`; destilada y traducida al español, sin el binario, el detector, los hooks ni los otros comandos)
+
+Fuente: https://github.com/pbakaus/impeccable
+
+Licencia: Apache-2.0 (texto completo en [Apache License 2.0](#apache-license-20)), Copyright 2025 Paul Bakaus. La declara en: archivo `LICENSE` del repo. Su `NOTICE.md` acredita las referencias de iOS y Android, las fuentes y las reglas de consentimiento de la extensión de navegador; nada de eso se usa en `ui-polish`, así que no se conserva.
+
 ## Apache License 2.0
 
-Licencia de las cinco skills de fundación de arriba y de la referencia de
+Licencia de las cinco skills de fundación de arriba, de la referencia de
 oficio de `design-studio` (`skills/design-studio/oficio.md`, derivada de
-`frontend-design`). Ninguno de esos repos publica un archivo `NOTICE` ni
-completa la línea de copyright del apéndice;
+`frontend-design`) y de `ui-polish` (derivada de `impeccable`). Salvo
+`impeccable` (ver su sección), ninguno de esos repos publica un archivo
+`NOTICE` ni completa la línea de copyright del apéndice;
 `kb-creator`, `roadmap-generator` y `agent-instruction` declaran
 `metadata.author: gentleman-programming` en su frontmatter, que se conserva.
 

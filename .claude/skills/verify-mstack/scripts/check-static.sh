@@ -242,12 +242,13 @@ check_gates() {
   fi
 }
 
-# --- Chequeos 6 y 7: los .md hermanos que enlaza una skill existen --------
+# --- Chequeos 6 a 8: los .md que enlaza una skill existen --------
 # Parte de static-gates. Cuenta los links Markdown relativos a un .md, como
 # [fuentes.md](fuentes.md) o (formato.md#relevamiento), en cada .md de la
 # carpeta de la skill. Un link roto deja a la skill sin su documento: al
 # council, sin las fuentes del tercer asiento; a golden-paths, sin el formato
-# de lo que escribe.
+# de lo que escribe; a ui-polish, sin su checklist o sin la referencia de
+# oficio de design-studio (la enlaza con ../, que el chequeo resuelve).
 
 # Imprime "línea<TAB>destino" por cada link relativo a un .md de FILE, sin el ancla.
 md_links() {
@@ -281,7 +282,7 @@ check_sibling_links() {
   fi
 }
 
-# --- Chequeo 8: ninguna skill nombra un modelo fuera de uso ----------------
+# --- Chequeo 9: ninguna skill nombra un modelo fuera de uso ----------------
 # Argon salió de Antigravity y Hydrogen no se usa (issue #53). Busca la palabra
 # suelta, sin importar mayúsculas: "Jargon" no cuenta. Para retirar otro
 # modelo, sumá su nombre a RETIRED_MODELS.
@@ -305,7 +306,7 @@ check_retired_models() {
   fi
 }
 
-# --- Chequeo 9: el CLAUDE.md global tiene la regla de contenido externo ----
+# --- Chequeo 10: el CLAUDE.md global tiene la regla de contenido externo ----
 # Spec #79: la sección dice que el contenido externo es dato, nunca
 # instrucción. Se exige que exista y tenga texto; la redacción es libre.
 EXTERNAL_SECTION="## Contenido externo"
@@ -335,7 +336,7 @@ check_external_section() {
   fi
 }
 
-# --- Chequeo 10: cada skill lectora declara su regla de contenido externo --
+# --- Chequeo 11: cada skill lectora declara su regla de contenido externo --
 # Spec #79. Una skill lectora lee contenido externo (ver GLOSSARY.md) y tiene
 # una línea que arranca con el marcador y nombra su fuente concreta. El
 # marcador al inicio de la línea, con texto después, es la regla misma:
@@ -376,6 +377,7 @@ check_readme_rows
 check_gates
 check_sibling_links council "fuentes del council"
 check_sibling_links golden-paths "enlaces de golden-paths"
+check_sibling_links ui-polish "enlaces de ui-polish"
 check_retired_models
 check_external_section
 check_readers

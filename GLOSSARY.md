@@ -88,6 +88,20 @@ _Avoid_: dashboard (como término general), app UI
 Pantalla donde el usuario decide algo: landing, sitio, marketing, precios.
 _Avoid_: landing (como término general), página de marketing
 
+## ui-polish
+
+**Revisión de UI**:
+Paso de `ui-polish` que lista Observaciones priorizadas sobre UI ya implementada, sin tocar el código.
+_Avoid_: auditoría (reservada a `security-council`), audit, crítica
+
+**Observación**:
+Problema de una UI implementada, con prioridad P0 a P3, evidencia (`archivo:línea`) y arreglo propuesto.
+_Avoid_: hallazgo (reservado a `security-council`), issue, finding
+
+**Pulido**:
+Paso de `ui-polish` que aplica solo las Observaciones que el usuario aprobó.
+_Avoid_: polish, refactor de UI
+
 ## golden-paths
 
 **Golden path**:
