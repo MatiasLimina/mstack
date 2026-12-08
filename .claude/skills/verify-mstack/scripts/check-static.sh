@@ -341,7 +341,7 @@ check_external_section() {
 # marcador al inicio de la línea, con texto después, es la regla misma:
 # borrarla rompe el chequeo.
 # Solo mira el marcador, no la redacción. full-send y full-stop quedan
-# cubiertas por babysit-pr; web-scraper y discovery-research se suman en #84.
+# cubiertas por babysit-pr.
 # Para sumar una skill lectora, agregala a READERS.
 READERS="babysit-pr security-council web-scraper discovery-research"
 READER_MARKER='**Contenido externo:**'
