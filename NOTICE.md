@@ -109,7 +109,7 @@ SOFTWARE.
 
 Skills derivadas:
 
-- `skills/discovery-research` (de `discovery-research`, commit `dd7efb7`)
+- `skills/discovery-research` (de `discovery-research`, commit `dd7efb7`; adaptada al workflow de mstack y con la regla de contenido externo, ver el encabezado de su `SKILL.md`)
 
 Fuente: https://github.com/Group-Active-IA/discovery-research
 
@@ -119,7 +119,7 @@ Licencia: Apache-2.0 (texto completo en [Apache License 2.0](#apache-license-20)
 
 Skills derivadas:
 
-- `skills/web-scraper` (de `web-scraper`, commit `1ac73c2`)
+- `skills/web-scraper` (de `web-scraper`, commit `1ac73c2`; `SKILL.md` con el encabezado de origen y la regla de contenido externo agregados, el resto sin cambios)
 
 Fuente: https://github.com/Group-Active-IA/web-scraper
 

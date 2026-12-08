@@ -18,6 +18,15 @@ trap 'rm -rf "$SCRATCH"' EXIT
 
 failures=0
 
+# Listas de check-static.sh, leídas una vez acá: un exit dentro de
+# r=$(fresh_copy ...) solo cortaría la subshell y dejaría r vacío.
+FOUNDATION=$(tr -d '\r' < "$HERE/check-static.sh" | sed -n 's/^FOUNDATION="\(.*\)"$/\1/p')
+READERS=$(tr -d '\r' < "$HERE/check-static.sh" | sed -n 's/^READERS="\(.*\)"$/\1/p')
+if [ -z "$FOUNDATION" ] || [ -z "$READERS" ]; then
+  echo "ERROR: no encontré FOUNDATION=\"...\" o READERS=\"...\" en check-static.sh" >&2
+  exit 2
+fi
+
 # Copia limpia de lo que lee check-static: skills/, .claude/skills/, NOTICE.md,
 # README.md y config/CLAUDE.md.
 fresh_copy() {
@@ -32,13 +41,11 @@ fresh_copy() {
   # Las skills de fundación reales se sacan: el selftest prueba el verificador, no el
   # estado del repo (entre #13 y #17 están a medio adaptar y harían fallar el baseline).
   # La lista sale de check-static.sh, para no mantenerla en dos lugares.
-  local s foundation
-  foundation=$(tr -d '\r' < "$HERE/check-static.sh" | sed -n 's/^FOUNDATION="\(.*\)"$/\1/p')
-  if [ -z "$foundation" ]; then
-    echo "ERROR: no encontré FOUNDATION=\"...\" en check-static.sh" >&2
-    exit 2
-  fi
-  for s in $foundation; do
+  # Las que además son skills lectoras (READERS) se quedan: static-reader falla
+  # si una lectora no existe, y el baseline tiene que pasar.
+  local s
+  for s in $FOUNDATION; do
+    case " $READERS " in *" $s "*) continue ;; esac
     rm -rf "$dst/skills/$s"
     sed -i "/^- \`skills\/$s[\`/]/d" "$dst/NOTICE.md"
   done
@@ -241,6 +248,12 @@ expect reader-marker-inline "$r" 1 "^  skills/security-council/SKILL\.md: no tie
 r=$(fresh_copy reader-marker-bare)
 sed -i 's/^\*\*Contenido externo:\*\*.*/**Contenido externo:**/' "$r/skills/babysit-pr/SKILL.md"
 expect reader-marker-bare "$r" 1 "^  skills/babysit-pr/SKILL\.md: no tiene una línea que empiece con"
+
+# 11d. Una skill lectora que desaparece no pasa en silencio.
+r=$(fresh_copy reader-missing)
+rm -rf "$r/skills/web-scraper"
+sed -i '/^- `skills\/web-scraper`/d' "$r/NOTICE.md"
+expect reader-missing "$r" 1 "^  skills/web-scraper/SKILL\.md: no existe, y web-scraper está en la lista de skills lectoras"
 
 echo
 if [ $failures = 0 ]; then echo "SELFTEST: todos los escenarios ok"; exit 0
