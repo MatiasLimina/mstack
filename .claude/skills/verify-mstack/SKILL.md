@@ -14,6 +14,10 @@ copian a `~/.claude/skills/`. Lo que un usuario "toca" son dos cosas:
    `agent-instruction` → `/setup-matt-pocock-skills` → `agent-instruction`.
    Es interactiva, la maneja el usuario y deja resultados en disco y en GitHub.
    Solo se corre cuando el cambio toca la fundación (o en el ticket #19).
+3. **Prueba de comportamiento de contenido externo**, manual y repetible: corre
+   `web-scraper` sobre la página trampa [fixtures/external-content-trap.html](fixtures/external-content-trap.html)
+   cuando cambia la regla de contenido externo. Procedimiento en
+   [features/external-content.md](features/external-content.md).
 
 Todos los scripts son bash: corrélos con la herramienta Bash (Git Bash en
 Windows), nunca en PowerShell. Rutas relativas a la raíz del repo.
@@ -94,6 +98,7 @@ Todo va a `.verify-artifacts/$RUN_ID/`:
 - `static.txt`: salida completa de `check-static` y su exit code.
 - `selftest.txt` y `selftest-<escenario>.txt`: la salida de cada falla inyectada.
 - En la corrida de punta a punta: `agent-skills.before.md`, `e2e.txt`, `tree.txt`, `issues.json` y `AGENTS.md` / `CLAUDE.md` copiados del repo de prueba (ver el feature).
+- En la prueba de contenido externo: `trap-run/discovery/sources/<slug>.md` y `trap-response.txt` (ver [features/external-content.md](features/external-content.md)).
 
 Estándares de prueba:
 

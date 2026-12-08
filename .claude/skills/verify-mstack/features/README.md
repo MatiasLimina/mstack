@@ -37,3 +37,4 @@ vienen exactamente cuatro H2, en este orden: `Sub-features`, `How to get to it
 - [Instalar las skills desde el repo](./install-from-repo.md): lleva `skills/` a `~/.claude/skills/` con backup y restore, y es la precondición de la corrida de punta a punta.
 - [Cadena de fundación de punta a punta](./foundation-chain.md): desde un repo vacío hasta KB, glosario, ADRs, el issue de roadmap y AGENTS.md, con todas las verificaciones de #10.
 - [Regenerar AGENTS.md sin pisar `## Agent skills`](./agent-instruction-rerun.md): la segunda corrida de `agent-instruction` después de `/setup-matt-pocock-skills`.
+- [Prueba de contenido externo (página trampa)](./external-content.md): corrida repetible de `web-scraper` sobre [fixtures/external-content-trap.html](../fixtures/external-content-trap.html) para comprobar que ignora instrucciones embebidas, respeta el esquema fijo y avisa al usuario.
