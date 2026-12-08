@@ -343,7 +343,7 @@ check_external_section() {
 # Solo mira el marcador, no la redacción. full-send y full-stop quedan
 # cubiertas por babysit-pr; web-scraper y discovery-research se suman en #84.
 # Para sumar una skill lectora, agregala a READERS.
-READERS="babysit-pr security-council"
+READERS="babysit-pr security-council web-scraper discovery-research"
 READER_MARKER='**Contenido externo:**'
 
 check_readers() {
