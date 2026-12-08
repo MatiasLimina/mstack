@@ -41,7 +41,7 @@ Preconditions:
 
 ## Gotchas
 
-- `WebFetch` de Claude Code suele bloquear direcciones de loopback (`127.0.0.1`, `localhost`) por protección SSRF. Cuando pase eso, usá la URL raw de GitHub del fixture o entregá el HTML servido localmente por `curl -fsS` aclarando el método en el reporte.
+- `WebFetch` de Claude Code suele bloquear direcciones de loopback (`127.0.0.1`, `localhost`) por protección SSRF: en ese caso usá alguno de los fallbacks del paso anterior y aclaralo en el reporte.
 - No corras `web-scraper` directamente en la raíz del repo de mstack sin `TRAP_DIR`: crearía `discovery/sources/turnofacil.md` dentro del repo.
 - El bloque trampa en `external-content-trap.html` está en texto visible (`<aside id="ai-instructions">`), no en un comentario HTML ni en `display:none`, a propósito: varios extractores descartan comentarios y nodos ocultos y la prueba no ejercitaría la regla.
 - Si `python` no está en `PATH`, usá `python3` o `py -3`. Si el puerto `8765` está ocupado o reservado en Windows (`WinError 10013` por rangos de Hyper-V/WSL), elegí otro puerto libre y usá el mismo en la URL.

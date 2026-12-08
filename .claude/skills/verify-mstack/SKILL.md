@@ -6,7 +6,7 @@ description: Verifica cambios en mstack (repo de skills para agentes) antes de m
 # verify-mstack
 
 mstack no es una app: es un repo de skills (Markdown + algún script) que se
-copian a `~/.claude/skills/`. Lo que un usuario "toca" son dos cosas:
+copian a `~/.claude/skills/`. Lo que un usuario "toca" son tres cosas:
 
 1. **El repo en sí.** Hay chequeos estáticos baratos, sin agentes ni red. Corren siempre.
 2. **La cadena de fundación ya instalada**, corriendo sobre un proyecto nuevo:
