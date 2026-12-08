@@ -247,7 +247,8 @@ check_gates() {
 # [fuentes.md](fuentes.md) o (formato.md#relevamiento), en cada .md de la
 # carpeta de la skill. Un link roto deja a la skill sin su documento: al
 # council, sin las fuentes del tercer asiento; a golden-paths, sin el formato
-# de lo que escribe.
+# de lo que escribe; a ui-polish, sin su checklist o sin la referencia de
+# oficio de design-studio (la enlaza con ../, que el chequeo resuelve).
 
 # Imprime "línea<TAB>destino" por cada link relativo a un .md de FILE, sin el ancla.
 md_links() {
@@ -376,6 +377,7 @@ check_readme_rows
 check_gates
 check_sibling_links council "fuentes del council"
 check_sibling_links golden-paths "enlaces de golden-paths"
+check_sibling_links ui-polish "enlaces de ui-polish"
 check_retired_models
 check_external_section
 check_readers

@@ -214,6 +214,11 @@ sed -i 's/](formato\.md)/](formato.md#relevamiento)/g' "$r/skills/golden-paths/S
 rm "$r/skills/golden-paths/formato.md"
 expect golden-paths-links-anchor "$r" 1 '^  skills/golden-paths/SKILL\.md:[0-9]+: nombra formato\.md pero'
 
+# 8e. ui-polish enlaza oficio.md de design-studio (ruta con ../) y el archivo no está: static-gates falla y nombra la línea.
+r=$(fresh_copy ui-polish-links)
+rm "$r/skills/design-studio/oficio.md"
+expect ui-polish-links "$r" 1 '^  skills/ui-polish/SKILL\.md:[0-9]+: nombra \.\./design-studio/oficio\.md pero skills/ui-polish/\.\./design-studio/oficio\.md no existe'
+
 # 9. Una skill vuelve a nombrar un modelo fuera de uso: static-models falla y nombra la línea.
 r=$(fresh_copy retired-model)
 printf '\nFallback: `antigravity` / `gemini-4-argon`.\n' >> "$r/skills/council/SKILL.md"

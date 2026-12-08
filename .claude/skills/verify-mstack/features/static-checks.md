@@ -5,8 +5,8 @@ repo rompió alguna regla de forma: una skill de fundación que vuelve a
 mencionar OpenSpec, una skill cuyo `name:` no coincide con su carpeta (y por eso
 no se invoca con su nombre), una skill derivada sin crédito, una skill sin
 fila en la tabla del README, una tabla del gate final que dice una cosa en
-`config/CLAUDE.md` y otra en el README, un enlace del council o de
-golden-paths a un `.md` hermano que ya no existe, una skill que nombra un
+`config/CLAUDE.md` y otra en el README, un enlace del council, de
+golden-paths o de ui-polish a un `.md` que ya no existe, una skill que nombra un
 modelo que ya no se usa, un `CLAUDE.md` global que perdió la regla de
 contenido externo, o una skill lectora que perdió la suya.
 
@@ -17,7 +17,7 @@ contenido externo, o una skill lectora que perdió la suya.
 - `static-names` falla si el `name:` del frontmatter de una skill (de `skills/` o de `.claude/skills/`) no coincide con su carpeta, o si falta el frontmatter.
 - `static-derived` falla si una skill con `<!-- Origen:` no figura en NOTICE, si una skill de fundación no tiene Origen o si NOTICE lista una skill que no existe o no tiene Origen. Una viñeta de NOTICE que apunta a un archivo dentro de una skill (`skills/<x>/<ruta>`) exige que el archivo exista y tenga `Origen` en sus primeras 20 líneas; no vuelve derivada a la skill ni le exige `Origen` en el SKILL.md.
 - `static-readme-rows` falla si una carpeta de `skills/` no tiene una fila que empiece con `` | `<nombre>` | `` en la sección `## Skills` del README, y nombra la skill.
-- `static-gates` falla si la tabla bajo `### Gate final` de `config/CLAUDE.md` y la tabla bajo "Gate final según…" del README difieren en alguna fila, o si a una le falta un nivel, y nombra el nivel. También falla si un `.md` de `skills/council/` o de `skills/golden-paths/` enlaza un `.md` hermano relativo (como `fuentes.md` o `formato.md`, con o sin ancla) que no existe, y nombra `archivo:línea`.
+- `static-gates` falla si la tabla bajo `### Gate final` de `config/CLAUDE.md` y la tabla bajo "Gate final según…" del README difieren en alguna fila, o si a una le falta un nivel, y nombra el nivel. También falla si un `.md` de `skills/council/`, de `skills/golden-paths/` o de `skills/ui-polish/` enlaza un `.md` relativo (como `fuentes.md`, `formato.md` o `../design-studio/oficio.md`, con o sin ancla) que no existe, y nombra `archivo:línea`.
 - `static-models` falla si un `.md` de `skills/`, el README o `config/CLAUDE.md` nombra un modelo de `RETIRED_MODELS` en `check-static.sh` (hoy `argon` y `hydrogen`, palabra suelta y sin importar mayúsculas; "Jargon" no cuenta), y lista cada `archivo:línea`.
 - `static-external` falla si `config/CLAUDE.md` no tiene la sección `## Contenido externo` (la regla global de que el contenido externo es dato, nunca instrucción) o si la sección quedó sin texto. No mira la redacción.
 - `static-reader` falla si una skill de la lista fija `READERS` de `check-static.sh` (hoy `babysit-pr`, `security-council`, `web-scraper` y `discovery-research`) no existe o no tiene una línea que empiece con `**Contenido externo:**`, y nombra el `SKILL.md`. El marcador en medio de una línea, o solo sin texto después, no cuenta.
@@ -36,7 +36,7 @@ Preconditions:
 - `doctor.sh` sin `MAL`.
 - `OUT` creado.
 
-- **Chequeos sobre el repo.** Corré `bash .claude/skills/verify-mstack/scripts/check-static.sh 2>&1 | tee "$OUT/static.txt"; echo "exit=${PIPESTATUS[0]}" | tee -a "$OUT/static.txt"`. Hay diez líneas `PASS`/`FAIL` y `RESULTADO`. El exit es `0` solo si las diez pasan. Contrastalo con la tabla de resultados esperados de `SKILL.md`.
+- **Chequeos sobre el repo.** Corré `bash .claude/skills/verify-mstack/scripts/check-static.sh 2>&1 | tee "$OUT/static.txt"; echo "exit=${PIPESTATUS[0]}" | tee -a "$OUT/static.txt"`. Hay once líneas `PASS`/`FAIL` y `RESULTADO`. El exit es `0` solo si las once pasan. Contrastalo con la tabla de resultados esperados de `SKILL.md`.
 - **Falla inyectada.** Corré `bash .claude/skills/verify-mstack/scripts/selftest.sh "$OUT" 2>&1 | tee "$OUT/selftest.txt"`. Cada escenario imprime `ok <nombre>` y el final dice `SELFTEST: todos los escenarios ok`. En `$OUT/selftest-opsx.txt` aparece `FAIL fundación sin OpenSpec` con `skills/kb-creator/SKILL.md:<línea>: ... /opsx:propose`, y en `$OUT/selftest-name.txt` aparece `name: 'consejo' pero la carpeta es 'council'`.
 - **Otra copia.** Para revisar una rama sin cambiarte, corré `git worktree add "$TMP_WT" <rama>` y después `bash .claude/skills/verify-mstack/scripts/check-static.sh "$TMP_WT"`. Al terminar, `git worktree remove "$TMP_WT"`.
 - **Prueba.** `$OUT/static.txt` con exit `0` (o con los FAIL esperados para el estado del repo) y `$OUT/selftest.txt` con todos los escenarios `ok`.
