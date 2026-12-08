@@ -18,6 +18,15 @@ trap 'rm -rf "$SCRATCH"' EXIT
 
 failures=0
 
+# Listas de check-static.sh, leídas una vez acá: un exit dentro de
+# r=$(fresh_copy ...) solo cortaría la subshell y dejaría r vacío.
+FOUNDATION=$(tr -d '\r' < "$HERE/check-static.sh" | sed -n 's/^FOUNDATION="\(.*\)"$/\1/p')
+READERS=$(tr -d '\r' < "$HERE/check-static.sh" | sed -n 's/^READERS="\(.*\)"$/\1/p')
+if [ -z "$FOUNDATION" ] || [ -z "$READERS" ]; then
+  echo "ERROR: no encontré FOUNDATION=\"...\" o READERS=\"...\" en check-static.sh" >&2
+  exit 2
+fi
+
 # Copia limpia de lo que lee check-static: skills/, .claude/skills/, NOTICE.md,
 # README.md y config/CLAUDE.md.
 fresh_copy() {
@@ -34,15 +43,9 @@ fresh_copy() {
   # La lista sale de check-static.sh, para no mantenerla en dos lugares.
   # Las que además son skills lectoras (READERS) se quedan: static-reader falla
   # si una lectora no existe, y el baseline tiene que pasar.
-  local s foundation readers
-  foundation=$(tr -d '\r' < "$HERE/check-static.sh" | sed -n 's/^FOUNDATION="\(.*\)"$/\1/p')
-  readers=$(tr -d '\r' < "$HERE/check-static.sh" | sed -n 's/^READERS="\(.*\)"$/\1/p')
-  if [ -z "$foundation" ] || [ -z "$readers" ]; then
-    echo "ERROR: no encontré FOUNDATION=\"...\" o READERS=\"...\" en check-static.sh" >&2
-    exit 2
-  fi
-  for s in $foundation; do
-    case " $readers " in *" $s "*) continue ;; esac
+  local s
+  for s in $FOUNDATION; do
+    case " $READERS " in *" $s "*) continue ;; esac
     rm -rf "$dst/skills/$s"
     sed -i "/^- \`skills\/$s[\`/]/d" "$dst/NOTICE.md"
   done

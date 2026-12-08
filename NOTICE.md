@@ -109,7 +109,7 @@ SOFTWARE.
 
 Skills derivadas:
 
-- `skills/discovery-research` (de `discovery-research`, commit `dd7efb7`; `SKILL.md` adaptado al workflow de mstack y con la regla de contenido externo, ver su encabezado)
+- `skills/discovery-research` (de `discovery-research`, commit `dd7efb7`; adaptada al workflow de mstack y con la regla de contenido externo, ver el encabezado de su `SKILL.md`)
 
 Fuente: https://github.com/Group-Active-IA/discovery-research
 
