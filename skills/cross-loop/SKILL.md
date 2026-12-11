@@ -34,6 +34,25 @@ Reglas:
   otro modelo.
 - Gemini va siempre por `antigravity` (cuota del plan), nunca por `opencode`.
 
+### Override
+
+La línea "Revisor de `cross-loop`" de "Preferencias mstack" en el `CLAUDE.md`
+global puede pisar la tabla de arriba. Si dice "ninguno" o no está, rige el
+default. Si tiene una tabla `Hilo (proveedor) | Revisor normal | Revisor CRITICAL`:
+
+- Aplicá solo la fila del proveedor del hilo, con el mismo nombre de familia
+  que va en la línea de detección (Claude, Gemini, GPT…). Sin fila, rige el
+  default.
+- Revisor CRITICAL si el cambio es arriesgado (ver Presupuesto), Revisor
+  normal si no. Cada celda es `<proveedor T3>/<modelo>`; un `—` deja el
+  default en esa columna, y la línea de detección dice `(default)`.
+- Conservá el effort del nivel: `medium` en MEDIUM, `high` en HIGH y en
+  arriesgado, en la opción que ofrezca ese proveedor T3 (`thought_level` en
+  `antigravity`, effort en `claudeAgent`).
+- La familia del modelo decide el proveedor del revisor (`claude-*` → Claude,
+  `gemini-*` → Gemini), sea cual sea la ruta T3. Si coincide con el del hilo,
+  respetalo igual y marcalo en la línea de detección (paso 1).
+
 ## Presupuesto
 
 - Default: 3 rondas en total. La ronda 1 es completa. Las siguientes revisan
@@ -79,11 +98,14 @@ El cambio es de la base al working tree en esos paths, con los archivos sin
 trackear. Usá un mismo comando de diff en todas las rondas. Escribí la
 intención y lo que queda fuera de alcance en 1-2 oraciones. Decidí si el
 cambio es arriesgado (ver Presupuesto) y, con eso y el proveedor del hilo,
-elegí el revisor de la tabla. Escribí la línea de detección:
+elegí el revisor de la tabla, o del override si hay una celda para este caso.
+Escribí la línea de detección:
 
-`Hilo: <modelo> (<proveedor>) → revisor: <modelo> (default)`
+`Hilo: <modelo> (<proveedor>) → revisor: <modelo> (<default | override>)`
 
-Por ejemplo: `Hilo: claude-opus-5-5 (Claude) → revisor: gemini-4-neon (default)`.
+Con un revisor del mismo proveedor que el hilo, agregá ` ⚠ mismo proveedor`
+al final. Por ejemplo: `Hilo: claude-opus-5-5 (Claude) → revisor: gemini-4-neon (default)`
+o `Hilo: gemini-4-neon (Gemini) → revisor: gemini-4-carbon (override) ⚠ mismo proveedor`.
 Esa misma línea va en el brief y en el reporte, y sus modelos en la línea del
 PR (paso 5).
 
@@ -114,7 +136,7 @@ Brief de la ronda 1 (los hijos de T3 no tienen historial):
 Review only. Do not edit, commit, push, comment on PRs, or start subagents.
 Repo: <abs path> Base: <sha> Intent: <intent> Out of scope: <scope> Checks: <results>
 Risk: <normal | risky: reason>
-Reviewer: Hilo: <modelo> (<proveedor>) → revisor: <modelo> (default)
+Reviewer: <línea de detección>
 See: git diff <base> [-- <paths>]; git status --short (read untracked).
 Read surrounding code. Find bugs, broken callers, mismatch with intent.
 Skip style unless it hides a bug. Hold to the smallest change. Flag code,
