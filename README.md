@@ -8,7 +8,7 @@ trabajar.
 
 | Skill | Decí | Qué hace | Origen |
 |---|---|---|---|
-| `cross-loop` | "cross loop" | Revisa un cambio con un revisor Gemini en loop hasta que los dos agentes estén de acuerdo: Neon en MEDIUM y HIGH (con más razonamiento y rondas en HIGH), Carbon solo en CRITICAL o cuando lo pedís. | Adaptada de `sol-loop` ([tstack](https://github.com/t3dotgg/tstack)) |
+| `cross-loop` | "cross loop" | Revisa un cambio en loop, hasta que los dos agentes estén de acuerdo, con un revisor de otro proveedor que el del hilo: si el hilo es Claude revisa Gemini (Neon en MEDIUM y HIGH, Carbon en CRITICAL o cuando lo pedís); si es de otro proveedor revisa Opus. Más razonamiento y rondas en HIGH y CRITICAL. Sin fallback: si el revisor no está disponible, reporta el bloqueo. | Adaptada de `sol-loop` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `file-pr` | "abrí el PR" | Abre un PR con título y descripción concisos, sin secretos. | Adaptada de `file-pr` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `babysit-pr` | "vigilá el PR" | Vigila CI y reviews del PR hasta que esté listo para mergear. Incluye `pr-wait`. | Adaptada de `babysit-pr` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `council` | "council" | Convoca a Opus, Gemini y un tercer modelo a elección para revisar o dar feedback. Gemini es Carbon si revisa un cambio CRITICAL o de seguridad, y Neon para todo lo demás. Si no nombrás al tercero, te recomienda un modelo gratis de OpenCode (motivo y dos alternativas, según sus [fuentes](skills/council/fuentes.md)) y espera tu OK. | Adaptada de `council` ([tstack](https://github.com/t3dotgg/tstack)) |
