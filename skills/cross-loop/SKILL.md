@@ -1,13 +1,13 @@
 ---
-name: gemini-loop
-description: Revisa un cambio con un revisor Gemini en loop hasta que los dos agentes estén de acuerdo (Neon en cambios normales, Carbon en los CRITICAL). Usala cuando el usuario diga "gemini loop", o cuando full-send / full-stop pidan el paso de feedback.
+name: cross-loop
+description: Revisa un cambio con un revisor Gemini en loop hasta que los dos agentes estén de acuerdo (Neon en cambios normales, Carbon en los CRITICAL). Usala cuando el usuario diga "cross loop", o cuando full-send / full-stop pidan el paso de feedback.
 ---
 
 <!-- Origen: tstack/skills/sol-loop (MIT, Theo Browne). Ver NOTICE.md.
      Cambios: revisor Gemini vía antigravity con cadena de fallback, en vez de GPT Sol;
      dos cadenas según riesgo (Carbon revisa los cambios CRITICAL). -->
 
-# gemini-loop
+# cross-loop
 
 Workflow para hacer un cambio más correcto antes (o a veces después) de abrir
 el PR: un revisor Gemini lo revisa en loop.
@@ -34,8 +34,8 @@ El `thought_level` de la cadena normal sale del nivel: `medium` en MEDIUM,
 `high` en HIGH.
 
 Overrides: si el `CLAUDE.md` / `AGENTS.md` del usuario define
-`gemini-loop — cadena: <modelos>`, esa reemplaza la cadena normal; si define
-`gemini-loop — cadena arriesgada: <modelos>`, esa reemplaza la arriesgada. Un
+`cross-loop — cadena: <modelos>`, esa reemplaza la cadena normal; si define
+`cross-loop — cadena arriesgada: <modelos>`, esa reemplaza la arriesgada. Un
 override conserva el `thought_level` que le toca a la cadena que reemplaza
 (en la normal, el que corresponde al nivel).
 
@@ -163,7 +163,7 @@ No pushees durante el loop. Pusheá después del acuerdo solo si el usuario pidi
 pushear, entregar o actualizar el PR. Si pusheás a un PR, agregá arriba de la
 línea de modelo:
 
-`Reviewed with gemini-loop: <N> rounds with <model>. Verdict: approved`.
+`Reviewed with cross-loop: <N> rounds with <model>. Verdict: approved`.
 
 Si hubo fallback, nombrá los modelos usados y en qué ronda cambió cada uno.
 

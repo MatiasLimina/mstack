@@ -260,6 +260,21 @@ rm -rf "$r/skills/web-scraper"
 sed -i '/^- `skills\/web-scraper`/d' "$r/NOTICE.md"
 expect reader-missing "$r" 1 "^  skills/web-scraper/SKILL\.md: no existe, y web-scraper está en la lista de skills lectoras"
 
+# 12. Una skill vuelve a nombrar una skill retirada: static-skills falla y nombra la línea.
+r=$(fresh_copy retired-skill)
+printf '\nDespués corré la skill `gemini-loop`.\n' >> "$r/skills/babysit-pr/SKILL.md"
+expect retired-skill "$r" 1 '^  skills/babysit-pr/SKILL\.md:[0-9]+:.*`gemini-loop`'
+
+# 12b. Dentro del bloque Origen sí puede nombrarla: acredita de dónde viene la skill.
+r=$(fresh_copy retired-skill-origin)
+sed -i 's/el feedback es code-review + cross-loop/el feedback es code-review + Gemini-Loop/' "$r/skills/full-send/SKILL.md"
+if grep -q 'code-review + Gemini-Loop' "$r/skills/full-send/SKILL.md"; then
+  expect retired-skill-origin "$r" 0 'PASS skills retiradas \(static-skills\)'
+else
+  echo "MAL  retired-skill-origin: no encontré el bloque Origen de full-send para inyectar la falla"
+  failures=$((failures + 1))
+fi
+
 echo
 if [ $failures = 0 ]; then echo "SELFTEST: todos los escenarios ok"; exit 0
 else echo "SELFTEST: $failures escenario(s) mal"; exit 1; fi
