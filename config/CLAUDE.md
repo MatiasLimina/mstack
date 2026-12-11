@@ -161,7 +161,7 @@ El agente `advisor` (Opus, read-only) se consulta solo en estos casos:
 - **REPEATED_FAILURE**: el mismo error de test o compilación falla 2 veces
   seguidas en GREEN/REFACTOR (el fallo esperado de RED no cuenta). Consultalo
   antes del tercer intento con el error, los archivos y lo que probaste.
-- **Sin Gemini**: como reemplazo del gate final, si el usuario lo acepta (ver
+- **Sin ruta al revisor**: como reemplazo del gate final, si el usuario lo acepta (ver
   arriba).
 
 Arranca en frío: pasale paths, el cambio y el motivo de la consulta. Veredicto
