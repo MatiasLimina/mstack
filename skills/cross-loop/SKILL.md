@@ -45,8 +45,8 @@ Reglas:
   de 5 rondas, mientras siga abierto un blocker o should con evidencia.
 - Arriesgado: el cambio es CRITICAL, o el usuario lo pide (por ejemplo
   "revisalo como CRITICAL"). Ahí usás el revisor de la columna Arriesgado y el
-  tope pasa a 5 rondas, con la misma condición. Decidí si es arriesgado en el paso 1 y
-  anotalo en el brief. No lo cambies a mitad del loop.
+  tope pasa a 5 rondas, con la misma condición. Decidí si es arriesgado en el
+  paso 1 y anotalo en el brief. No lo cambies a mitad del loop.
 - Cortá antes si una ronda devuelve solo nits. Los nits rechazados y los
   arreglos de solo comentarios, docs o formato no abren una ronda nueva.
 
@@ -84,10 +84,11 @@ elegí el revisor de la tabla. Escribí la línea de detección:
 `Hilo: <modelo> (<proveedor>) → revisor: <modelo> (default)`
 
 Por ejemplo: `Hilo: claude-opus-5-5 (Claude) → revisor: gemini-4-neon (default)`.
-Esa misma línea va en el brief, en el reporte y en la línea del PR.
+Esa misma línea va en el brief y en el reporte, y sus modelos en la línea del
+PR (paso 5).
 
-Corré los checks que cubren el cambio. No mandes código que este cambio rompe. Anotá en el
-brief los checks que faltan o que ya fallaban antes.
+Corré los checks que cubren el cambio. No mandes código que este cambio
+rompe. Anotá en el brief los checks que faltan o que ya fallaban antes.
 
 ## 2. Lanzar el revisor
 
