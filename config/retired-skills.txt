@@ -1,0 +1,5 @@
+# Skills que mstack dejó de publicar, una por línea (las líneas con # se ignoran).
+# scripts/sync.ps1 borra su copia instalada en ~/.claude/skills/ y su entrada en
+# los skills.json de Antigravity / T3. check-static.sh (verify-mstack) falla si un
+# archivo vivo del repo las nombra. Este archivo queda exento de ese chequeo.
+gemini-loop

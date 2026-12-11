@@ -38,6 +38,7 @@ fresh_copy() {
   cp "$REPO/README.md" "$dst/README.md"
   mkdir -p "$dst/config"
   cp "$REPO/config/CLAUDE.md" "$dst/config/CLAUDE.md"
+  cp "$REPO/config/retired-skills.txt" "$dst/config/retired-skills.txt"
   # Las skills de fundación reales se sacan: el selftest prueba el verificador, no el
   # estado del repo (entre #13 y #17 están a medio adaptar y harían fallar el baseline).
   # La lista sale de check-static.sh, para no mantenerla en dos lugares.
@@ -285,6 +286,23 @@ r=$(fresh_copy retired-skill-artifacts)
 mkdir -p "$r/.verify-artifacts/viejo"
 printf 'Reviewed with gemini-loop: 2 rounds.\n' > "$r/.verify-artifacts/viejo/static.txt"
 expect retired-skill-artifacts "$r" 0 'PASS skills retiradas \(static-skills\)'
+
+# 12e. La lista sale de config/retired-skills.txt (la misma que lee sync.ps1):
+# un nombre sumado ahí ya cuenta, y el archivo mismo queda exento.
+r=$(fresh_copy retired-skill-list)
+printf 'skill-vieja\n' >> "$r/config/retired-skills.txt"
+printf '\nAntes se usaba `skill-vieja`.\n' >> "$r/skills/babysit-pr/SKILL.md"
+expect retired-skill-list "$r" 1 '^  skills/babysit-pr/SKILL\.md:[0-9]+:.*`skill-vieja`'
+
+# 12f. Sin config/retired-skills.txt, el chequeo falla en vez de pasar sin lista.
+r=$(fresh_copy retired-skill-nolist)
+rm "$r/config/retired-skills.txt"
+expect retired-skill-nolist "$r" 1 'FAIL skills retiradas \(static-skills\): falta config/retired-skills\.txt'
+
+# 12g. Un nombre que no es de skill (con / o ..) haría que sync.ps1 borre fuera de skills/.
+r=$(fresh_copy retired-skill-badname)
+printf '../..\n' >> "$r/config/retired-skills.txt"
+expect retired-skill-badname "$r" 1 "^  config/retired-skills\.txt:[0-9]+: nombre inválido '\.\./\.\.'"
 
 echo
 if [ $failures = 0 ]; then echo "SELFTEST: todos los escenarios ok"; exit 0
