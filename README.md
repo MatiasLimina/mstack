@@ -121,11 +121,17 @@ Acepta `-DryRun` (muestra qué cambiaría sin escribir nada) y `-SkipClaudeMd`
 en cada sincronización, así que lo que edites a mano ahí se pierde. Las
 ediciones van en el repo de mstack. Las skills de otras fuentes no se tocan.
 
+Cuando mstack retira o renombra una skill, el nombre viejo va a
+`config/retired-skills.txt`, y el script borra su copia instalada en
+`~/.claude/skills/` y la informa con `REMOVED`. Solo borra las de esa lista: una
+skill que instalaste por tu cuenta no se toca, aunque no esté en el repo.
+
 Si usás Antigravity (Gemini Neon en T3 Code), el script también mantiene
 `~/.gemini/config/skills.json`: ahí las rutas al plugin de Matt llevan la
 versión, y Claude Code borra la versión vieja al actualizar el plugin. El
 script las reapunta a la versión instalada (backup en `skills.json.bak`) y
-avisa con `WARN` de cualquier ruta que no exista. Volvé a correrlo después de
+avisa con `WARN` de cualquier ruta que no exista. También saca la entrada que
+apunte a una skill retirada dentro de `~/.claude/skills/`. Volvé a correrlo después de
 cada actualización del plugin. `-SkipAntigravity` lo saltea.
 
 T3 Code no lee ese archivo: arma para Antigravity una config aislada por

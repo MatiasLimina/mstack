@@ -12,6 +12,10 @@ AVISO: cada skill de mstack instalada en ~/.claude/skills/ se reemplaza entera
 en cada sincronización, así que lo que edites a mano ahí se pierde. Las
 ediciones van en el repo de mstack. Las skills de otras fuentes no se tocan.
 
+Las skills que mstack dejó de publicar (config\retired-skills.txt) se borran de
+<TargetRoot>\skills y del skills.json de Antigravity (REMOVED en la salida).
+Solo las de esa lista: una skill instalada que no está en el repo no se toca.
+
 .PARAMETER TargetRoot
 Carpeta destino de Claude Code. Por defecto: "$env:USERPROFILE\.claude".
 
@@ -67,6 +71,7 @@ $SourceClaudeMd = Join-Path (Join-Path $RepoRoot "config") "CLAUDE.md"
 $TargetSkillsDir = Join-Path $TargetRoot "skills"
 $TargetClaudeMd = Join-Path $TargetRoot "CLAUDE.md"
 $TargetClaudeBackup = Join-Path $TargetRoot "CLAUDE.md.bak"
+$RetiredSkillsFile = Join-Path (Join-Path $RepoRoot "config") "retired-skills.txt"
 
 if (-not (Test-Path -LiteralPath $SourceSkillsDir -PathType Container)) {
     throw "No se encontró la carpeta de skills en: $SourceSkillsDir"
@@ -149,6 +154,18 @@ function Copy-SkillDirectory {
     }
 }
 
+function Get-RetiredSkills {
+    # Nombres de config\retired-skills.txt, uno por línea; las líneas con # se ignoran.
+    param([Parameter(Mandatory)][string]$Path)
+
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        return @()
+    }
+    return @(Get-Content -LiteralPath $Path -Encoding UTF8 |
+        ForEach-Object { $_.Trim() } |
+        Where-Object { $_ -and -not $_.StartsWith('#') })
+}
+
 function Get-LatestPluginVersionDir {
     param([Parameter(Mandatory)][string]$PluginCacheDir)
 
@@ -166,12 +183,17 @@ function Get-LatestPluginVersionDir {
 
 function Sync-AntigravitySkillsJson {
     # Reapunta las entradas del plugin de Matt en el skills.json de Antigravity a la
-    # versión instalada más nueva. Nunca agrega ni borra entradas, y ante un archivo
-    # inesperado avisa y sigue: el resto del sync ya corrió y no debe abortar.
+    # versión instalada más nueva y saca las que apuntan a una skill retirada. Nunca
+    # agrega entradas ni borra otras, y ante un archivo inesperado avisa y sigue: el
+    # resto del sync ya corrió y no debe abortar.
     param(
         [Parameter(Mandatory)][string]$SkillsJsonPath,
         [Parameter(Mandatory)][string]$PluginCacheDir,
         [Parameter(Mandatory)][hashtable]$Counts,
+        # Nombre de skill retirada -> ruta absoluta donde la instalaba el sync. Solo
+        # sale la entrada que apunta exactamente ahí: la misma skill en otra carpeta
+        # no la instaló mstack.
+        [hashtable]$RetiredSkillPaths = @{},
         # Lo que necesita la copia hacia T3 Code: Result.Invalid si el archivo no
         # es un JSON con 'entries', y en DryRun Result.PendingJson con el contenido
         # que el reapunte habría escrito.
@@ -209,10 +231,36 @@ function Sync-AntigravitySkillsJson {
         }
         $pathEntries += $entry
     }
+
+    # Rutas comparadas con / y sin barra final, sin importar mayúsculas (Windows).
+    $pathKey = { param([string]$Path) ($Path -replace '\\', '/').TrimEnd('/').ToLowerInvariant() }
+    $retiredByPath = @{}
+    foreach ($name in $RetiredSkillPaths.Keys) {
+        $retiredByPath[(& $pathKey $RetiredSkillPaths[$name])] = $name
+    }
+    $keptEntries = @()
+    $removedEntries = @()
+    foreach ($entry in $pathEntries) {
+        $key = & $pathKey $entry.path
+        if ($retiredByPath.ContainsKey($key)) {
+            $removedEntries += $entry
+            $Counts.Removed++
+            Write-Output ("REMOVED   antigravity/skills.json: skill/{0}" -f $retiredByPath[$key])
+        }
+        else {
+            $keptEntries += $entry
+        }
+    }
+    if ($removedEntries.Count -gt 0) {
+        # Se filtra la lista original para conservar también las entradas sin 'path'.
+        # -notcontains compara estos objetos por referencia, no por contenido.
+        $config.entries = @(@($entriesProperty.Value) | Where-Object { $removedEntries -notcontains $_ })
+    }
+    $pathEntries = $keptEntries
     $pathsOnDisk = @($pathEntries | ForEach-Object { [string]$_.path })
 
     $latestDir = Get-LatestPluginVersionDir -PluginCacheDir $PluginCacheDir
-    $changed = $false
+    $repointed = $false
 
     if ($null -eq $latestDir) {
         $Counts.Skipped++
@@ -230,7 +278,7 @@ function Sync-AntigravitySkillsJson {
             $newPath = "$latestDirFwd/skills/$($pluginMatch.Groups[1].Value)"
             if ($entry.path -ne $newPath) {
                 $entry.path = $newPath
-                $changed = $true
+                $repointed = $true
             }
         }
 
@@ -238,23 +286,29 @@ function Sync-AntigravitySkillsJson {
             $Counts.Warnings++
             Write-Output "WARN      antigravity: skills.json no tiene entradas del plugin mattpocock-skills; agregalas a mano si Neon las necesita"
         }
+    }
 
-        if ($changed) {
-            $json = $config | ConvertTo-Json -Depth 10
-            if ($DryRun) {
-                $Result.PendingJson = $json
-            }
-            else {
-                Copy-Item -LiteralPath $SkillsJsonPath -Destination "$SkillsJsonPath.bak" -Force
-                [System.IO.File]::WriteAllText($SkillsJsonPath, $json, (New-Object System.Text.UTF8Encoding $false))
-            }
-            $Counts.Updated++
+    # Sin plugin no hay reapunte, pero una entrada retirada igual se saca.
+    if ($repointed -or $removedEntries.Count -gt 0) {
+        $json = $config | ConvertTo-Json -Depth 10
+        if ($DryRun) {
+            $Result.PendingJson = $json
+        }
+        else {
+            Copy-Item -LiteralPath $SkillsJsonPath -Destination "$SkillsJsonPath.bak" -Force
+            [System.IO.File]::WriteAllText($SkillsJsonPath, $json, (New-Object System.Text.UTF8Encoding $false))
+        }
+        $Counts.Updated++
+        if ($repointed) {
             Write-Output ("UPDATED   antigravity/skills.json -> mattpocock-skills {0} (backup: skills.json.bak)" -f $latestDir.Name)
         }
         else {
-            $Counts.Unchanged++
-            Write-Output "UNCHANGED antigravity/skills.json"
+            Write-Output "UPDATED   antigravity/skills.json (backup: skills.json.bak)"
         }
+    }
+    elseif ($null -ne $latestDir) {
+        $Counts.Unchanged++
+        Write-Output "UNCHANGED antigravity/skills.json"
     }
 
     # En DryRun no se escribió nada: el aviso describe las rutas tal como están hoy.
@@ -442,6 +496,7 @@ function Sync-GeminiMd {
 
 $counts = @{
     Added     = 0
+    Removed   = 0
     Updated   = 0
     Unchanged = 0
     Skipped   = 0
@@ -480,6 +535,34 @@ foreach ($skill in $skillDirs) {
         $counts.Updated++
         Write-Output ("UPDATED   skill/{0}" -f $skill.Name)
     }
+}
+
+# Las skills que mstack dejó de publicar se borran de ~/.claude/skills. Solo las
+# de la lista: una skill instalada que no está en el repo puede ser de otra fuente.
+$retiredSkills = @()
+foreach ($name in (Get-RetiredSkills -Path $RetiredSkillsFile)) {
+    # Un nombre con / o .. borraría fuera de skills\; uno que se sigue publicando
+    # borraría lo que se acaba de instalar. check-static.sh no deja llegar a esto.
+    if ($name -cnotmatch '^[a-z0-9][a-z0-9-]*$') {
+        $counts.Warnings++
+        Write-Output ("WARN      retired-skills.txt: nombre inválido '{0}'; se ignora" -f $name)
+        continue
+    }
+    if (Test-Path -LiteralPath (Join-Path $SourceSkillsDir $name)) {
+        $counts.Warnings++
+        Write-Output ("WARN      retired-skills.txt: '{0}' sigue en skills/; no se retira" -f $name)
+        continue
+    }
+    $retiredSkills += $name
+}
+foreach ($name in $retiredSkills) {
+    $installedDir = Join-Path $TargetSkillsDir $name
+    if (-not (Test-Path -LiteralPath $installedDir)) { continue }
+    if (-not $DryRun) {
+        Remove-Item -LiteralPath $installedDir -Recurse -Force
+    }
+    $counts.Removed++
+    Write-Output ("REMOVED   skill/{0}" -f $name)
 }
 
 if ($SkipClaudeMd) {
@@ -537,10 +620,17 @@ elseif (-not (Test-Path -LiteralPath $AntigravitySkillsJson -PathType Leaf)) {
 }
 else {
     $antigravityResult = @{}
+    # Ruta absoluta: skills.json guarda rutas absolutas y -TargetRoot puede ser relativo.
+    $targetSkillsFull = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($TargetSkillsDir)
+    $retiredSkillPaths = @{}
+    foreach ($name in $retiredSkills) {
+        $retiredSkillPaths[$name] = Join-Path $targetSkillsFull $name
+    }
     Sync-AntigravitySkillsJson `
         -SkillsJsonPath $AntigravitySkillsJson `
         -PluginCacheDir (Join-Path $TargetRoot "plugins\cache\mattpocock\mattpocock-skills") `
         -Counts $counts `
+        -RetiredSkillPaths $retiredSkillPaths `
         -Result $antigravityResult `
         -DryRun:$DryRun
 
@@ -561,8 +651,8 @@ else {
 }
 
 Write-Output ""
-Write-Output ("Resumen: {0} agregados, {1} actualizados, {2} sin cambios, {3} omitidos, {4} avisos -> {5}" -f `
-    $counts.Added, $counts.Updated, $counts.Unchanged, $counts.Skipped, $counts.Warnings, $TargetRoot)
+Write-Output ("Resumen: {0} agregados, {1} actualizados, {2} retirados, {3} sin cambios, {4} omitidos, {5} avisos -> {6}" -f `
+    $counts.Added, $counts.Updated, $counts.Removed, $counts.Unchanged, $counts.Skipped, $counts.Warnings, $TargetRoot)
 
 if ($DryRun) {
     Write-Output "[DRY RUN] No se modificó ningún archivo."

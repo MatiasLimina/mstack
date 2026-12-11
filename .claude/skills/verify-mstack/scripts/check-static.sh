@@ -373,34 +373,54 @@ check_readers() {
 # Un renombre deja el nombre viejo colgando en referencias (spec #96:
 # gemini-loop pasó a cross-loop). Busca el nombre suelto, sin importar
 # mayúsculas, en todo el repo salvo RETIRED_SKILLS_EXEMPT, y exime el bloque
-# <!-- Origen: ... -->, que puede nombrar la obra de la que deriva. Para retirar
-# otro nombre, sumalo a RETIRED_SKILLS.
-RETIRED_SKILLS="gemini-loop"
+# <!-- Origen: ... -->, que puede nombrar la obra de la que deriva. La lista es
+# RETIRED_SKILLS_FILE, la misma que lee scripts/sync.ps1 para borrar la copia
+# instalada: para retirar otro nombre, sumalo ahí. Un nombre que no sea de skill
+# (con / o ..) también falla, porque el sync borraría fuera de skills/.
+RETIRED_SKILLS_FILE="config/retired-skills.txt"
 # Rutas relativas a ROOT que no se revisan: .git, la evidencia histórica de
-# .verify-artifacts/ y esta skill, que nombra las retiradas para buscarlas. Un
-# archivo que tenga que nombrar una a propósito se suma acá.
-RETIRED_SKILLS_EXEMPT=".git .verify-artifacts .claude/skills/verify-mstack"
+# .verify-artifacts/, esta skill, que nombra las retiradas para buscarlas, y la
+# lista misma. Un archivo que tenga que nombrar una a propósito se suma acá.
+RETIRED_SKILLS_EXEMPT=".git .verify-artifacts .claude/skills/verify-mstack $RETIRED_SKILLS_FILE"
 
 check_retired_skills() {
-  local out="" re p prune=() files=()
-  re="(^|[^a-z0-9_-])($(printf '%s' "$RETIRED_SKILLS" | tr ' ' '|'))([^a-z0-9_-]|$)"
+  local out="" found="" re p prune=() files=() retired="" n=0 line
+  if [ ! -f "$ROOT/$RETIRED_SKILLS_FILE" ]; then
+    echo "FAIL skills retiradas (static-skills): falta $RETIRED_SKILLS_FILE (la lista que leen este chequeo y sync.ps1)"
+    fail
+    return
+  fi
+  # Un nombre por línea; las vacías y las que empiezan con # no cuentan.
+  while IFS= read -r line || [ -n "$line" ]; do
+    n=$((n + 1))
+    line=$(printf '%s' "$line" | tr -d '\015' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+    case "$line" in '' | '#'*) continue ;; esac
+    if [[ "$line" =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
+      retired="$retired $line"
+    else
+      out="$out  $RETIRED_SKILLS_FILE:$n: nombre inválido '$line' (solo minúsculas, dígitos y guiones)"$'\n'
+    fi
+  done < "$ROOT/$RETIRED_SKILLS_FILE"
+  retired="${retired# }"
+  re="(^|[^a-z0-9_-])($(printf '%s' "$retired" | tr ' ' '|'))([^a-z0-9_-]|$)"
   for p in $RETIRED_SKILLS_EXEMPT; do prune+=(-path "$ROOT/$p" -prune -o); done
-  mapfile -d '' files < <(find "$ROOT" "${prune[@]}" -type f -print0 | sort -z)
+  # Con la lista vacía no hay nada que buscar (y el regex () matchearía todo).
+  [ -n "$retired" ] && mapfile -d '' files < <(find "$ROOT" "${prune[@]}" -type f -print0 | sort -z)
   # Un solo awk sobre todos los archivos, sin prefiltro de grep: el grep de
   # Git Bash aborta con -i y -F juntos y dejaría pasar todo en silencio.
   if [ ${#files[@]} -gt 0 ]; then
-    out=$(RE="$re" PFX="$ROOT/" awk '
+    found=$(RE="$re" PFX="$ROOT/" awk '
       BEGIN { re = ENVIRON["RE"]; pfx = ENVIRON["PFX"] }
       FNR == 1 { skip = 0; f = FILENAME; if (index(f, pfx) == 1) f = substr(f, length(pfx) + 1) }
       { sub(/\r$/, "") }
       /<!-- Origen:/ { skip = 1 }
       !skip && tolower($0) ~ re { print "  " f ":" FNR ":" $0 }
       skip && /-->/ { skip = 0 }' "${files[@]}") \
-      || out="  (awk falló al revisar los archivos; el chequeo no es confiable)"
-    [ -n "$out" ] && out="$out"$'\n'
+      || found="  (awk falló al revisar los archivos; el chequeo no es confiable)"
+    [ -n "$found" ] && out="$out$found"$'\n'
   fi
   if [ -n "$out" ]; then
-    echo "FAIL skills retiradas (static-skills): estas líneas nombran $RETIRED_SKILLS:"
+    echo "FAIL skills retiradas (static-skills): estas líneas nombran una skill retirada ($retired) o la lista tiene un nombre inválido:"
     printf '%s' "$out"
     fail
   else

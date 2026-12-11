@@ -472,3 +472,149 @@ Describe "sync.ps1: bloque de mstack en el GEMINI.md de Gemini" {
         ($out -match '^Resumen:') | Should Not BeNullOrEmpty
     }
 }
+
+# Primer nombre de config/retired-skills.txt: los tests usan la lista real, así
+# este archivo no nombra la skill retirada (check-static.sh lo marcaría).
+function Get-RetiredSkillName {
+    $path = Join-Path (Split-Path -Parent $PSScriptRoot) "config\retired-skills.txt"
+    return @(Get-Content -LiteralPath $path | ForEach-Object { $_.Trim() } |
+        Where-Object { $_ -and -not $_.StartsWith('#') })[0]
+}
+
+# Instala en el sandbox una skill con ese nombre, como la dejó un sync viejo.
+function New-InstalledSkill {
+    param($Sandbox, [string]$Name)
+    $dir = Join-Path $Sandbox.Claude "skills\$Name"
+    New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    [System.IO.File]::WriteAllText((Join-Path $dir "SKILL.md"), "---`nname: $Name`n---`n")
+    return $dir
+}
+
+Describe "sync.ps1: retira las skills que mstack dejó de publicar" {
+
+    It "borra la copia instalada de una skill retirada, lo informa y deja instalada cross-loop" {
+        $sb = New-Sandbox
+        $retired = Get-RetiredSkillName
+        $dir = New-InstalledSkill $sb $retired
+
+        $out = Invoke-Sync $sb
+
+        (Test-Path -LiteralPath $dir) | Should Be $false
+        (Test-Path -LiteralPath (Join-Path $sb.Claude "skills\cross-loop\SKILL.md")) | Should Be $true
+        ($out -match "^REMOVED\s+skill/$retired$") | Should Not BeNullOrEmpty
+    }
+
+    It "si la skill retirada es un junction, saca solo el link y no borra el destino" {
+        $sb = New-Sandbox
+        $retired = Get-RetiredSkillName
+        $target = Join-Path $sb.Root "copia-de-desarrollo"
+        New-Item -ItemType Directory -Path $target -Force | Out-Null
+        [System.IO.File]::WriteAllText((Join-Path $target "SKILL.md"), "no borrar")
+        New-Item -ItemType Directory -Path (Join-Path $sb.Claude "skills") -Force | Out-Null
+        $link = Join-Path $sb.Claude "skills\$retired"
+        New-Item -ItemType Junction -Path $link -Value $target | Out-Null
+
+        $out = Invoke-Sync $sb
+
+        (Test-Path -LiteralPath $link) | Should Be $false
+        [System.IO.File]::ReadAllText((Join-Path $target "SKILL.md")) | Should Be "no borrar"
+        ($out -match "^REMOVED\s+skill/$retired$") | Should Not BeNullOrEmpty
+    }
+
+    It "si la skill retirada es un junction cuyo destino ya no existe, igual lo saca" {
+        $sb = New-Sandbox
+        $retired = Get-RetiredSkillName
+        $target = Join-Path $sb.Root "copia-borrada"
+        New-Item -ItemType Directory -Path $target -Force | Out-Null
+        New-Item -ItemType Directory -Path (Join-Path $sb.Claude "skills") -Force | Out-Null
+        $link = Join-Path $sb.Claude "skills\$retired"
+        New-Item -ItemType Junction -Path $link -Value $target | Out-Null
+        Remove-Item -LiteralPath $target -Recurse -Force
+
+        $out = Invoke-Sync $sb
+
+        $left = @(Get-ChildItem -LiteralPath (Join-Path $sb.Claude "skills") -Force | Where-Object { $_.Name -eq $retired })
+        $left.Count | Should Be 0
+        ($out -match "^REMOVED\s+skill/$retired$") | Should Not BeNullOrEmpty
+    }
+
+    It "si la skill retirada no está instalada, no informa nada ni avisa" {
+        $sb = New-Sandbox
+
+        $out = Invoke-Sync $sb
+
+        ($out -match '^REMOVED') | Should BeNullOrEmpty
+        ($out -match "^WARN.*$(Get-RetiredSkillName)") | Should BeNullOrEmpty
+        ($out -match '^Resumen: .* 0 retirados') | Should Not BeNullOrEmpty
+    }
+
+    It "la segunda corrida no informa retiros" {
+        $sb = New-Sandbox
+        New-InstalledSkill $sb (Get-RetiredSkillName) | Out-Null
+        Invoke-Sync $sb | Out-Null
+
+        $out = Invoke-Sync $sb
+
+        ($out -match '^REMOVED') | Should BeNullOrEmpty
+    }
+
+    It "no toca una skill instalada que no está en la lista, aunque no exista en el repo" {
+        $sb = New-Sandbox
+        $foreign = New-InstalledSkill $sb "skill-de-otra-fuente"
+        $before = Get-Bytes (Join-Path $foreign "SKILL.md")
+
+        $out = Invoke-Sync $sb
+
+        (Get-Bytes (Join-Path $foreign "SKILL.md")) | Should Be $before
+        ($out -match 'skill-de-otra-fuente') | Should BeNullOrEmpty
+    }
+
+    It "con -DryRun anuncia el retiro sin borrar nada" {
+        $sb = New-Sandbox
+        $retired = Get-RetiredSkillName
+        $dir = New-InstalledSkill $sb $retired
+
+        $out = Invoke-Sync $sb -DryRun
+
+        (Test-Path -LiteralPath (Join-Path $dir "SKILL.md")) | Should Be $true
+        ($out -match "^REMOVED\s+skill/$retired$") | Should Not BeNullOrEmpty
+    }
+
+    It "saca de skills.json la entrada de la skill retirada, con backup, y T3 recibe la copia sin ella" {
+        $sb = New-Sandbox
+        $dest = New-Provider $sb
+        $retired = Get-RetiredSkillName
+        $pluginFwd = $sb.Plugin -replace '\\', '/'
+        $retiredFwd = (Join-Path $sb.Claude "skills\$retired") -replace '\\', '/'
+        # Misma skill en otra carpeta: no la instaló mstack, se queda.
+        $otherFwd = (Join-Path $sb.Root ".agents\skills\$retired") -replace '\\', '/'
+        New-Item -ItemType Directory -Path $otherFwd -Force | Out-Null
+        $json = "{`"entries`":[{`"path`":`"$pluginFwd`"},{`"path`":`"$retiredFwd/`"},{`"path`":`"$otherFwd`"}]}"
+        [System.IO.File]::WriteAllText($sb.SkillsJson, $json)
+
+        $out = Invoke-Sync $sb
+
+        $paths = @(([System.IO.File]::ReadAllText($sb.SkillsJson) | ConvertFrom-Json).entries | ForEach-Object { $_.path })
+        ($paths -join '|') | Should Be "$pluginFwd|$otherFwd"
+        [System.IO.File]::ReadAllText("$($sb.SkillsJson).bak") | Should Be $json
+        (Get-Bytes $dest) | Should Be (Get-Bytes $sb.SkillsJson)
+        ($out -match "^REMOVED\s+antigravity/skills\.json: skill/$retired$") | Should Not BeNullOrEmpty
+        ($out -match '^WARN.*la ruta no existe') | Should BeNullOrEmpty
+    }
+
+    It "si queda una sola entrada, entries sigue siendo una lista y la segunda corrida no lo toca" {
+        $sb = New-Sandbox
+        $pluginFwd = $sb.Plugin -replace '\\', '/'
+        $retiredFwd = (Join-Path $sb.Claude ("skills\" + (Get-RetiredSkillName))) -replace '\\', '/'
+        [System.IO.File]::WriteAllText($sb.SkillsJson, "{`"entries`":[{`"path`":`"$pluginFwd`"},{`"path`":`"$retiredFwd`"}]}")
+        Invoke-Sync $sb | Out-Null
+        $afterFirst = Get-Bytes $sb.SkillsJson
+
+        $out = Invoke-Sync $sb
+
+        [System.IO.File]::ReadAllText($sb.SkillsJson) | Should Match '"entries":\s*\['
+        (Get-Bytes $sb.SkillsJson) | Should Be $afterFirst
+        ($out -match '^REMOVED') | Should BeNullOrEmpty
+        ($out -match '^UNCHANGED\s+antigravity/skills\.json') | Should Not BeNullOrEmpty
+    }
+}
