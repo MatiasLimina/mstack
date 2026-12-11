@@ -5,7 +5,7 @@ description: Lleva un cambio de punta a punta hasta un PR mergeado, sin supervis
 
 <!-- Origen: tstack/skills/full-send (MIT, Theo Browne). Ver NOTICE.md.
      Cambios: traducida; la prueba usa la skill verify-* del proyecto si existe;
-     el feedback es code-review + gemini-loop en vez de sol-loop. -->
+     el feedback es code-review + cross-loop en vez de sol-loop. -->
 
 # full-send
 
@@ -51,7 +51,7 @@ no saltea un pedido de aprobación del harness o del sistema si aparece.
    estás en la rama default, creá una rama primero.
 2. **Probalo.** Conseguí prueba de cada cambio que hiciste. Ver "Prueba".
 3. **Conseguí feedback.** Corré la skill `mattpocock-skills:code-review` (no el `/code-review` built-in) sobre el
-   diff y resolvé sus hallazgos. Después usá la skill `gemini-loop` como gate
+   diff y resolvé sus hallazgos. Después usá la skill `cross-loop` como gate
    entre proveedores. Este par es el piso de full-send en cualquier nivel de
    governance, LOW incluido, aunque la tabla del gate final pida menos: nadie
    mira mientras corrés. Si el nivel más alto que toca el diff pide más (en

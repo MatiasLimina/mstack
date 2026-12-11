@@ -8,7 +8,7 @@ trabajar.
 
 | Skill | Decí | Qué hace | Origen |
 |---|---|---|---|
-| `gemini-loop` | "gemini loop" | Revisa un cambio con un revisor Gemini en loop hasta que los dos agentes estén de acuerdo: Neon en MEDIUM y HIGH (con más razonamiento y rondas en HIGH), Carbon solo en CRITICAL o cuando lo pedís. | Adaptada de `sol-loop` ([tstack](https://github.com/t3dotgg/tstack)) |
+| `cross-loop` | "cross loop" | Revisa un cambio con un revisor Gemini en loop hasta que los dos agentes estén de acuerdo: Neon en MEDIUM y HIGH (con más razonamiento y rondas en HIGH), Carbon solo en CRITICAL o cuando lo pedís. | Adaptada de `sol-loop` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `file-pr` | "abrí el PR" | Abre un PR con título y descripción concisos, sin secretos. | Adaptada de `file-pr` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `babysit-pr` | "vigilá el PR" | Vigila CI y reviews del PR hasta que esté listo para mergear. Incluye `pr-wait`. | Adaptada de `babysit-pr` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `council` | "council" | Convoca a Opus, Gemini y un tercer modelo a elección para revisar o dar feedback. Gemini es Carbon si revisa un cambio CRITICAL o de seguridad, y Neon para todo lo demás. Si no nombrás al tercero, te recomienda un modelo gratis de OpenCode (motivo y dos alternativas, según sus [fuentes](skills/council/fuentes.md)) y espera tu OK. | Adaptada de `council` ([tstack](https://github.com/t3dotgg/tstack)) |
@@ -18,7 +18,7 @@ trabajar.
 | `golden-paths` | `/golden-paths` | Audita los flujos críticos de un repo existente (Inicial o Actualización), registra sus archivos dueños y governance en `docs/golden-paths/registry.json` y deja un plan de blindaje en 5 bloques en `docs/golden-paths/audit.md` listo para `to-spec`. Solo la invocás vos. | Propia |
 | `learn-taste` | `/learn-taste` | Convierte las correcciones de diseño de la sesión en reglas con su motivo y las escribe en `docs/design/DESIGN.md`. Propone cada regla y escribe solo las que aprobás; un motivo que no diste se marca como inferido y se confirma antes. Solo la invocás vos. | Adaptada de `learn-taste` ([emilkowalski/skills](https://github.com/emilkowalski/skills)) |
 | `extract-taste` | "extraé el gusto de `<fuente>`" | Convierte una referencia visual (URL, imagen, video o app) en un lienzo con su gusto: paleta, tipografías, escala, firma y piezas en código, con valores medidos y de 3 a 6 reglas con números. Queda en `docs/design/taste/<fuente>/`; la fuente nunca se commitea. | Adaptada de `extract-taste` ([ibelick/skills](https://github.com/ibelick/skills)) |
-| `full-send` | "full send" | Lleva el cambio solo hasta un PR mergeado: prueba, code-review, gemini-loop, PR y vigilancia. | Adaptada de `full-send` ([tstack](https://github.com/t3dotgg/tstack)) |
+| `full-send` | "full send" | Lleva el cambio solo hasta un PR mergeado: prueba, code-review, cross-loop, PR y vigilancia. | Adaptada de `full-send` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `full-stop` | "full stop" | Igual que `full-send`, pero deja el PR listo sin mergear. | Adaptada de `full-stop` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `opsx-orchestrator` | "opsx" | Modo orquestador OpenSpec (propose/apply/archive), opt-in para proyectos que usan `openspec/`. | Propia (antes vivía en el `CLAUDE.md` global) |
 | `leaving-pr-comments` | (automática) | Formatea los comentarios que un agente deja en GitHub en tu nombre. La usan `file-pr` y `babysit-pr`. | Adaptada de `leaving-pr-comments` ([tstack](https://github.com/t3dotgg/tstack)) |
@@ -70,9 +70,9 @@ Gate final según el nivel de governance del cambio (detalle en `config/CLAUDE.m
 | Nivel | Revisión |
 |---|---|
 | LOW | Tests en verde |
-| MEDIUM | `mattpocock-skills:code-review` + `gemini-loop` |
-| HIGH | `mattpocock-skills:code-review` + `gemini-loop` |
-| CRITICAL | `mattpocock-skills:code-review` + `gemini-loop` + `council` |
+| MEDIUM | `mattpocock-skills:code-review` + `cross-loop` |
+| HIGH | `mattpocock-skills:code-review` + `cross-loop` |
+| CRITICAL | `mattpocock-skills:code-review` + `cross-loop` + `council` |
 
 ### Fundación
 
@@ -219,7 +219,7 @@ skills sin perder la configuración. Cada skill documenta sus defaults.
 Este stack se apoya en el trabajo de otros. Gracias a:
 
 - **Theo Browne** — [tstack](https://github.com/t3dotgg/tstack) (MIT).
-  `gemini-loop`, `file-pr`, `babysit-pr`, `council`, `full-send`,
+  `cross-loop`, `file-pr`, `babysit-pr`, `council`, `full-send`,
   `full-stop` y `leaving-pr-comments` son adaptaciones de sus skills
   (`sol-loop` y las homónimas).
   Ver [`NOTICE.md`](NOTICE.md).

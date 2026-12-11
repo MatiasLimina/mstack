@@ -369,6 +369,45 @@ check_readers() {
   fi
 }
 
+# --- Chequeo 12: ningún archivo nombra una skill retirada --------------------
+# Un renombre deja el nombre viejo colgando en referencias (spec #96:
+# gemini-loop pasó a cross-loop). Busca el nombre suelto, sin importar
+# mayúsculas, en todo el repo salvo RETIRED_SKILLS_EXEMPT, y exime el bloque
+# <!-- Origen: ... -->, que puede nombrar la obra de la que deriva. Para retirar
+# otro nombre, sumalo a RETIRED_SKILLS.
+RETIRED_SKILLS="gemini-loop"
+# Rutas relativas a ROOT que no se revisan: .git, la evidencia histórica de
+# .verify-artifacts/ y esta skill, que nombra las retiradas para buscarlas. Un
+# archivo que tenga que nombrar una a propósito se suma acá.
+RETIRED_SKILLS_EXEMPT=".git .verify-artifacts .claude/skills/verify-mstack"
+
+check_retired_skills() {
+  local out="" re p prune=() files=()
+  re="(^|[^a-z0-9_-])($(printf '%s' "$RETIRED_SKILLS" | tr ' ' '|'))([^a-z0-9_-]|$)"
+  for p in $RETIRED_SKILLS_EXEMPT; do prune+=(-path "$ROOT/$p" -prune -o); done
+  mapfile -d '' files < <(find "$ROOT" "${prune[@]}" -type f -print0 | sort -z)
+  # Un solo awk sobre todos los archivos, sin prefiltro de grep: el grep de
+  # Git Bash aborta con -i y -F juntos y dejaría pasar todo en silencio.
+  if [ ${#files[@]} -gt 0 ]; then
+    out=$(RE="$re" PFX="$ROOT/" awk '
+      BEGIN { re = ENVIRON["RE"]; pfx = ENVIRON["PFX"] }
+      FNR == 1 { skip = 0; f = FILENAME; if (index(f, pfx) == 1) f = substr(f, length(pfx) + 1) }
+      { sub(/\r$/, "") }
+      /<!-- Origen:/ { skip = 1 }
+      !skip && tolower($0) ~ re { print "  " f ":" FNR ":" $0 }
+      skip && /-->/ { skip = 0 }' "${files[@]}") \
+      || out="  (awk falló al revisar los archivos; el chequeo no es confiable)"
+    [ -n "$out" ] && out="$out"$'\n'
+  fi
+  if [ -n "$out" ]; then
+    echo "FAIL skills retiradas (static-skills): estas líneas nombran $RETIRED_SKILLS:"
+    printf '%s' "$out"
+    fail
+  else
+    echo "PASS skills retiradas (static-skills)"
+  fi
+}
+
 echo "verify-mstack check-static sobre $ROOT"
 check_foundation_clean
 check_names
@@ -381,5 +420,6 @@ check_sibling_links ui-polish "enlaces de ui-polish"
 check_retired_models
 check_external_section
 check_readers
+check_retired_skills
 [ $status = 0 ] && echo "RESULTADO: todo en verde" || echo "RESULTADO: hay chequeos en rojo"
 exit $status

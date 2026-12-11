@@ -137,11 +137,11 @@ nivel más alto que toque:
 | Nivel | Revisión |
 |---|---|
 | LOW | Tests en verde |
-| MEDIUM | `mattpocock-skills:code-review` + `gemini-loop` |
-| HIGH | `mattpocock-skills:code-review` + `gemini-loop` |
-| CRITICAL | `mattpocock-skills:code-review` + `gemini-loop` + `council` |
+| MEDIUM | `mattpocock-skills:code-review` + `cross-loop` |
+| HIGH | `mattpocock-skills:code-review` + `cross-loop` |
+| CRITICAL | `mattpocock-skills:code-review` + `cross-loop` + `council` |
 
-Si no hay ruta a Gemini (fuera de T3 Code), `gemini-loop` y `council` no
+Si no hay ruta al revisor (fuera de T3 Code), `cross-loop` y `council` no
 corren: reportá el bloqueo y sugerí el agente `advisor` sobre `git diff`.
 Corré el `advisor` solo si el usuario acepta. Nunca corras `advisor` y
 `council` sobre el mismo diff.
@@ -161,7 +161,7 @@ El agente `advisor` (Opus, read-only) se consulta solo en estos casos:
 - **REPEATED_FAILURE**: el mismo error de test o compilación falla 2 veces
   seguidas en GREEN/REFACTOR (el fallo esperado de RED no cuenta). Consultalo
   antes del tercer intento con el error, los archivos y lo que probaste.
-- **Sin Gemini**: como reemplazo del gate final, si el usuario lo acepta (ver
+- **Sin ruta al revisor**: como reemplazo del gate final, si el usuario lo acepta (ver
   arriba).
 
 Arranca en frío: pasale paths, el cambio y el motivo de la consulta. Veredicto
@@ -182,7 +182,7 @@ Las skills leen estos valores; si falta alguno, usan su default.
 
 Si no tenés acceso al modelo asignado, usá `sonnet` y seguí.
 
-Overrides de skills: ninguno. `gemini-loop`, `council`, `babysit-pr`,
+Overrides de skills: ninguno. `cross-loop`, `council`, `babysit-pr`,
 `design-studio` y `security-council` usan sus defaults. Para cambiar uno,
 agregalo acá como `skill: valor` (p. ej. `council — tercer miembro:
 <proveedor/modelo>`, `design-studio — líder: <proveedor/modelo>` o

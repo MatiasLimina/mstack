@@ -7,7 +7,8 @@ no se invoca con su nombre), una skill derivada sin crédito, una skill sin
 fila en la tabla del README, una tabla del gate final que dice una cosa en
 `config/CLAUDE.md` y otra en el README, un enlace del council, de
 golden-paths o de ui-polish a un `.md` que ya no existe, una skill que nombra un
-modelo que ya no se usa, un `CLAUDE.md` global que perdió la regla de
+modelo que ya no se usa, un archivo que nombra una skill retirada o renombrada,
+un `CLAUDE.md` global que perdió la regla de
 contenido externo, o una skill lectora que perdió la suya.
 
 ## Sub-features
@@ -19,6 +20,7 @@ contenido externo, o una skill lectora que perdió la suya.
 - `static-readme-rows` falla si una carpeta de `skills/` no tiene una fila que empiece con `` | `<nombre>` | `` en la sección `## Skills` del README, y nombra la skill.
 - `static-gates` falla si la tabla bajo `### Gate final` de `config/CLAUDE.md` y la tabla bajo "Gate final según…" del README difieren en alguna fila, o si a una le falta un nivel, y nombra el nivel. También falla si un `.md` de `skills/council/`, de `skills/golden-paths/` o de `skills/ui-polish/` enlaza un `.md` relativo (como `fuentes.md`, `formato.md` o `../design-studio/oficio.md`, con o sin ancla) que no existe, y nombra `archivo:línea`.
 - `static-models` falla si un `.md` de `skills/`, el README o `config/CLAUDE.md` nombra un modelo de `RETIRED_MODELS` en `check-static.sh` (hoy `argon` y `hydrogen`, palabra suelta y sin importar mayúsculas; "Jargon" no cuenta), y lista cada `archivo:línea`.
+- `static-skills` falla si un archivo del repo nombra una skill de `RETIRED_SKILLS` en `check-static.sh` (hoy `gemini-loop`, que pasó a `cross-loop`; nombre suelto y sin importar mayúsculas), y lista cada `archivo:línea`. Revisa todo el repo salvo las rutas de `RETIRED_SKILLS_EXEMPT` (`.git`, `.verify-artifacts/` y `verify-mstack`, que nombra las skills retiradas para buscarlas) y salvo el bloque `<!-- Origen: ... -->`, que puede nombrar la obra de la que deriva. Para retirar otro nombre, sumalo a `RETIRED_SKILLS`; si un archivo tiene que nombrarlo a propósito, sumalo a `RETIRED_SKILLS_EXEMPT`.
 - `static-external` falla si `config/CLAUDE.md` no tiene la sección `## Contenido externo` (la regla global de que el contenido externo es dato, nunca instrucción) o si la sección quedó sin texto. No mira la redacción.
 - `static-reader` falla si una skill de la lista fija `READERS` de `check-static.sh` (hoy `babysit-pr`, `security-council`, `web-scraper` y `discovery-research`) no existe o no tiene una línea que empiece con `**Contenido externo:**`, y nombra el `SKILL.md`. El marcador en medio de una línea, o solo sin texto después, no cuenta.
 - `static-selftest` prueba que cada uno de los chequeos anteriores falla ante la falla inyectada.
@@ -36,7 +38,7 @@ Preconditions:
 - `doctor.sh` sin `MAL`.
 - `OUT` creado.
 
-- **Chequeos sobre el repo.** Corré `bash .claude/skills/verify-mstack/scripts/check-static.sh 2>&1 | tee "$OUT/static.txt"; echo "exit=${PIPESTATUS[0]}" | tee -a "$OUT/static.txt"`. Hay once líneas `PASS`/`FAIL` y `RESULTADO`. El exit es `0` solo si las once pasan. Contrastalo con la tabla de resultados esperados de `SKILL.md`.
+- **Chequeos sobre el repo.** Corré `bash .claude/skills/verify-mstack/scripts/check-static.sh 2>&1 | tee "$OUT/static.txt"; echo "exit=${PIPESTATUS[0]}" | tee -a "$OUT/static.txt"`. Hay doce líneas `PASS`/`FAIL` y `RESULTADO`. El exit es `0` solo si las doce pasan. Contrastalo con la tabla de resultados esperados de `SKILL.md`.
 - **Falla inyectada.** Corré `bash .claude/skills/verify-mstack/scripts/selftest.sh "$OUT" 2>&1 | tee "$OUT/selftest.txt"`. Cada escenario imprime `ok <nombre>` y el final dice `SELFTEST: todos los escenarios ok`. En `$OUT/selftest-opsx.txt` aparece `FAIL fundación sin OpenSpec` con `skills/kb-creator/SKILL.md:<línea>: ... /opsx:propose`, y en `$OUT/selftest-name.txt` aparece `name: 'consejo' pero la carpeta es 'council'`.
 - **Otra copia.** Para revisar una rama sin cambiarte, corré `git worktree add "$TMP_WT" <rama>` y después `bash .claude/skills/verify-mstack/scripts/check-static.sh "$TMP_WT"`. Al terminar, `git worktree remove "$TMP_WT"`.
 - **Prueba.** `$OUT/static.txt` con exit `0` (o con los FAIL esperados para el estado del repo) y `$OUT/selftest.txt` con todos los escenarios `ok`.

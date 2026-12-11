@@ -28,7 +28,7 @@ check, pasan los checks requeridos, alguien comenta o revisa, o la rama tiene
 conflictos.
 
 - **Solo vigila el PR el thread que es dueño.** Si sos una tarea delegada (un
-  revisor, una ronda de `gemini-loop`, cualquier hijo de `delegate_task`),
+  revisor, una ronda de `cross-loop`, cualquier hijo de `delegate_task`),
   nunca llames a `watch_pull_request`. El PR es del padre. No vigiles PRs en
   los que no estás trabajando.
 - **Un aviso es una noticia, no una decisión de merge.** Chequeá vos el gate de
