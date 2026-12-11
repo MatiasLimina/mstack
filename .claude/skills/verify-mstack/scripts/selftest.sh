@@ -275,6 +275,17 @@ else
   failures=$((failures + 1))
 fi
 
+# 12c. Fuera de skills/ también cuenta, sin importar mayúsculas: static-skills revisa todo el repo.
+r=$(fresh_copy retired-skill-config)
+printf '\nEl gate final corre `Gemini-Loop`.\n' >> "$r/config/CLAUDE.md"
+expect retired-skill-config "$r" 1 '^  config/CLAUDE\.md:[0-9]+:.*`Gemini-Loop`'
+
+# 12d. La evidencia histórica de .verify-artifacts/ queda exenta.
+r=$(fresh_copy retired-skill-artifacts)
+mkdir -p "$r/.verify-artifacts/viejo"
+printf 'Reviewed with gemini-loop: 2 rounds.\n' > "$r/.verify-artifacts/viejo/static.txt"
+expect retired-skill-artifacts "$r" 0 'PASS skills retiradas \(static-skills\)'
+
 echo
 if [ $failures = 0 ]; then echo "SELFTEST: todos los escenarios ok"; exit 0
 else echo "SELFTEST: $failures escenario(s) mal"; exit 1; fi
