@@ -521,6 +521,23 @@ Describe "sync.ps1: retira las skills que mstack dejó de publicar" {
         ($out -match "^REMOVED\s+skill/$retired$") | Should Not BeNullOrEmpty
     }
 
+    It "si la skill retirada es un junction cuyo destino ya no existe, igual lo saca" {
+        $sb = New-Sandbox
+        $retired = Get-RetiredSkillName
+        $target = Join-Path $sb.Root "copia-borrada"
+        New-Item -ItemType Directory -Path $target -Force | Out-Null
+        New-Item -ItemType Directory -Path (Join-Path $sb.Claude "skills") -Force | Out-Null
+        $link = Join-Path $sb.Claude "skills\$retired"
+        New-Item -ItemType Junction -Path $link -Value $target | Out-Null
+        Remove-Item -LiteralPath $target -Recurse -Force
+
+        $out = Invoke-Sync $sb
+
+        $left = @(Get-ChildItem -LiteralPath (Join-Path $sb.Claude "skills") -Force | Where-Object { $_.Name -eq $retired })
+        $left.Count | Should Be 0
+        ($out -match "^REMOVED\s+skill/$retired$") | Should Not BeNullOrEmpty
+    }
+
     It "si la skill retirada no está instalada, no informa nada ni avisa" {
         $sb = New-Sandbox
 

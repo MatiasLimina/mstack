@@ -233,15 +233,15 @@ function Sync-AntigravitySkillsJson {
     }
 
     # Rutas comparadas con / y sin barra final, sin importar mayúsculas (Windows).
+    $pathKey = { param([string]$Path) ($Path -replace '\\', '/').TrimEnd('/').ToLowerInvariant() }
     $retiredByPath = @{}
     foreach ($name in $RetiredSkillPaths.Keys) {
-        $key = ([string]$RetiredSkillPaths[$name] -replace '\\', '/').TrimEnd('/').ToLowerInvariant()
-        $retiredByPath[$key] = $name
+        $retiredByPath[(& $pathKey $RetiredSkillPaths[$name])] = $name
     }
     $keptEntries = @()
     $removedEntries = @()
     foreach ($entry in $pathEntries) {
-        $key = ([string]$entry.path -replace '\\', '/').TrimEnd('/').ToLowerInvariant()
+        $key = & $pathKey $entry.path
         if ($retiredByPath.ContainsKey($key)) {
             $removedEntries += $entry
             $Counts.Removed++
@@ -253,10 +253,8 @@ function Sync-AntigravitySkillsJson {
     }
     if ($removedEntries.Count -gt 0) {
         # Se filtra la lista original para conservar también las entradas sin 'path'.
-        $config.entries = @(@($entriesProperty.Value) | Where-Object {
-                $candidate = $_
-                -not @($removedEntries | Where-Object { [object]::ReferenceEquals($_, $candidate) }).Count
-            })
+        # -notcontains compara estos objetos por referencia, no por contenido.
+        $config.entries = @(@($entriesProperty.Value) | Where-Object { $removedEntries -notcontains $_ })
     }
     $pathEntries = $keptEntries
     $pathsOnDisk = @($pathEntries | ForEach-Object { [string]$_.path })
