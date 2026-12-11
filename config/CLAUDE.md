@@ -182,12 +182,23 @@ Las skills leen estos valores; si falta alguno, usan su default.
 
 Si no tenés acceso al modelo asignado, usá `sonnet` y seguí.
 
-Overrides de skills: ninguno. `cross-loop`, `council`, `babysit-pr`,
-`design-studio` y `security-council` usan sus defaults. Para cambiar uno,
-agregalo acá como `skill: valor` (p. ej. `council — tercer miembro:
-<proveedor/modelo>`, `design-studio — líder: <proveedor/modelo>` o
-`security-council — auditor carbon: <proveedor/modelo>`); solo lo que difiera
-del default.
+Overrides de skills: ninguno. `council`, `babysit-pr`, `design-studio` y
+`security-council` usan sus defaults. Para cambiar uno, agregalo acá como
+`skill: valor` (p. ej. `council — tercer miembro: <proveedor/modelo>`,
+`design-studio — líder: <proveedor/modelo>` o `security-council — auditor
+carbon: <proveedor/modelo>`); solo lo que difiera del default.
+
+Revisor de `cross-loop`: ninguno (rige el default de la skill). Para cambiarlo,
+reemplazá "ninguno" por una tabla con una fila por proveedor del hilo, no por
+modelo. Los proveedores sin fila siguen con el default. Cada celda es
+`<proveedor T3>/<modelo>`, o `—` para dejar el default en esa columna. El
+override conserva el effort / `thought_level` del nivel del cambio. Ejemplo:
+
+```
+| Hilo (proveedor) | Revisor normal | Revisor CRITICAL |
+|---|---|---|
+| Gemini | claudeAgent/claude-fable-5-2 | — |
+```
 
 ## Memoria (engram)
 
