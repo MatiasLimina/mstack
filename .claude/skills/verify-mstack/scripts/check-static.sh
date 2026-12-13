@@ -131,7 +131,7 @@ notice_files() {
 }
 
 # Viñetas con un solo nivel (skills/<x>): la ruta de antes de las categorías.
-notice_flat() {
+notice_without_category() {
   notice_paths | grep '^skills/[^/]*$'
 }
 
@@ -159,7 +159,7 @@ check_derived() {
     fi
   done
   # c) Una viñeta de un solo nivel no acredita nada: las skills están en su categoría.
-  for rel in $(notice_flat); do
+  for rel in $(notice_without_category); do
     out="$out  NOTICE.md: lista $rel, que no es una ruta skills/<categoría>/<skill>"$'\n'
   done
   # d) Toda viñeta a nivel archivo apunta a un archivo que existe y tiene Origen.
