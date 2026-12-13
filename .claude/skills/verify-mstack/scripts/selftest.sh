@@ -263,7 +263,7 @@ expect reader-marker-bare "$r" 1 "^  skills/workflow/babysit-pr/SKILL\.md: no ti
 # 11d. Una skill lectora que desaparece no pasa en silencio.
 r=$(fresh_copy reader-missing)
 rm -rf "$r/skills/foundation/web-scraper"
-sed -i '/^- `skills\/web-scraper`/d' "$r/NOTICE.md"
+sed -i '/^- `skills\/foundation\/web-scraper`/d' "$r/NOTICE.md"
 expect reader-missing "$r" 1 "^  skills/<categoría>/web-scraper/SKILL.md: no existe, y web-scraper está en la lista de skills lectoras"
 
 # 12. Una skill vuelve a nombrar una skill retirada: static-skills falla y nombra la línea.
