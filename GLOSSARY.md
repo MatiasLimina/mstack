@@ -28,6 +28,10 @@ _Avoid_: input no confiable, contenido de terceros
 Skill cuyo trabajo incluye leer contenido externo, y que por eso declara la regla de contenido externo para su fuente concreta.
 _Avoid_: skill expuesta, skill de scraping
 
+**Categoría**:
+Agrupación temática de skills afines dentro del repositorio (como workflow, diseño, seguridad o fundación) usada para navegar y organizar el stack, independiente de cómo se instalan las skills.
+_Avoid_: área (reservada a `security-council`), dominio (usado en governance), grupo
+
 ## security-council
 
 **Auditoría**:

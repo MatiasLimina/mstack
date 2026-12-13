@@ -1,6 +1,6 @@
 # Instalar las skills desde el repo
 
-El dev copia `skills/` de mstack a `~/.claude/skills/`, como dice el README, y
+El dev copia cada skill de `skills/<categoría>/<skill>/` de mstack a `~/.claude/skills/<skill>/`, plana, como hace `scripts/sync.ps1`, y
 desde ese momento las sesiones nuevas de Claude Code usan esa versión. Para la
 corrida de punta a punta es obligatorio: si no, se prueban las skills viejas de
 active-stack que ya estaban instaladas.
@@ -13,7 +13,7 @@ active-stack que ya estaban instaladas.
 
 ## How to get to it (user POV)
 
-- La sección Instalación del README (`Copy-Item -Recurse -Force "mstack\skills\*" ...` en PowerShell).
+- La sección Instalación del README (`.\scripts\sync.ps1`, que instala plano desde `skills/<categoría>/<skill>/`).
 - El agente, como primer paso de la corrida de punta a punta, con el OK del usuario.
 
 ## Driving it with bash
@@ -23,10 +23,10 @@ Preconditions:
 - El usuario autorizó tocar `~/.claude/skills/` en esta corrida. Es una inyección en dotfiles (governance HIGH): sin ese OK, no sigas.
 - `RUN_ID` y `OUT` creados.
 
-- **Backup.** Corré `BAK="$HOME/.claude/skills.bak-$RUN_ID"; mkdir -p "$BAK"; for d in skills/*/; do n=$(basename "$d"); [ -e "$HOME/.claude/skills/$n" ] && cp -r "$HOME/.claude/skills/$n" "$BAK/"; done; ls "$BAK" | tee "$OUT/install-backup.txt"`. Lista las skills que estaban instaladas y se van a pisar.
-- **Copiar.** Corré `for d in skills/*/; do n=$(basename "$d"); rm -rf "$HOME/.claude/skills/$n"; cp -r "$d" "$HOME/.claude/skills/$n"; done`. Antes del `cp` se borra la carpeta, para que no quede ningún archivo viejo que el repo ya no tiene.
-- **Confirmar.** Corré `for d in skills/*/; do n=$(basename "$d"); diff -rq "$d" "$HOME/.claude/skills/$n" >/dev/null && echo "igual $n" || echo "DISTINTA $n"; done | tee "$OUT/install-diff.txt"`. Todas las líneas dicen `igual`.
-- **Restaurar (cleanup).** Corré `for d in skills/*/; do n=$(basename "$d"); rm -rf "$HOME/.claude/skills/$n"; [ -e "$BAK/$n" ] && cp -r "$BAK/$n" "$HOME/.claude/skills/$n"; done`. Después borrá `$BAK` solo si `diff -rq` contra el backup da vacío para cada skill restaurada.
+- **Backup.** Corré `BAK="$HOME/.claude/skills.bak-$RUN_ID"; mkdir -p "$BAK"; for d in skills/*/*/; do [ -f "$d/SKILL.md" ] || continue; n=$(basename "$d"); [ -e "$HOME/.claude/skills/$n" ] && cp -r "$HOME/.claude/skills/$n" "$BAK/"; done; ls "$BAK" | tee "$OUT/install-backup.txt"`. Lista las skills que estaban instaladas y se van a pisar.
+- **Copiar.** Corré `for d in skills/*/*/; do [ -f "$d/SKILL.md" ] || continue; n=$(basename "$d"); rm -rf "$HOME/.claude/skills/$n"; cp -r "$d" "$HOME/.claude/skills/$n"; done`. Antes del `cp` se borra la carpeta, para que no quede ningún archivo viejo que el repo ya no tiene.
+- **Confirmar.** Corré `for d in skills/*/*/; do [ -f "$d/SKILL.md" ] || continue; n=$(basename "$d"); diff -rq "$d" "$HOME/.claude/skills/$n" >/dev/null && echo "igual $n" || echo "DISTINTA $n"; done | tee "$OUT/install-diff.txt"`. Todas las líneas dicen `igual`.
+- **Restaurar (cleanup).** Corré `for d in skills/*/*/; do [ -f "$d/SKILL.md" ] || continue; n=$(basename "$d"); rm -rf "$HOME/.claude/skills/$n"; [ -e "$BAK/$n" ] && cp -r "$BAK/$n" "$HOME/.claude/skills/$n"; done`. Después borrá `$BAK` solo si `diff -rq` contra el backup da vacío para cada skill restaurada.
 - **Prueba.** `$OUT/install-backup.txt` y `$OUT/install-diff.txt`.
 
 ## Gotchas
