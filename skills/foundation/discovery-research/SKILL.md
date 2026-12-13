@@ -136,6 +136,6 @@ Próximo paso: /kb-creator — lee discovery/discovery.md y no repregunta lo ya 
 ## Dependencia
 
 Esta skill NO es autocontenida: cuando hay URLs, invoca a `web-scraper` como
-sub-skill (viene en mstack, en `skills/web-scraper`). Si
+sub-skill (viene en mstack, en `skills/foundation/web-scraper`). Si
 `web-scraper` no está disponible, seguí igual con la Q&A pura y avisale al
 usuario que el scraping automático no corrió.

@@ -28,10 +28,21 @@ OLD_GOVERNANCE_RE='(^|[^A-Za-z])(BAJO|MEDIO|ALTO|CRITICO|CRÍTICO)([^A-Za-z]|$)'
 status=0
 fail() { status=1; }
 
+# Las skills del stack viven en skills/<categoría>/<skill>/ (ADR-0004); las
+# locales del repo, en .claude/skills/<skill>/.
+
 # Directorios de skill que existen en ROOT (skills/ del stack + skills locales del repo).
 skill_dirs() {
-  for d in "$ROOT"/skills/*/ "$ROOT"/.claude/skills/*/; do
+  for d in "$ROOT"/skills/*/*/ "$ROOT"/.claude/skills/*/; do
     [ -f "$d/SKILL.md" ] && echo "${d%/}"
+  done
+}
+
+# Carpeta de la skill NAME del stack, en la categoría que esté, o nada si no existe.
+skill_path() {
+  local d
+  for d in "$ROOT"/skills/*/"$1"/; do
+    [ -f "$d/SKILL.md" ] && { echo "${d%/}"; return; }
   done
 }
 
@@ -50,16 +61,17 @@ forbidden_hits() {
 
 # --- Chequeo 1: fundación sin OpenSpec ni estado de orquestador -------------
 check_foundation_clean() {
-  local out="" missing="" s f hits
+  local out="" missing="" s d f hits
   for s in $FOUNDATION; do
-    if [ ! -d "$ROOT/skills/$s" ]; then
+    d=$(skill_path "$s")
+    if [ -z "$d" ]; then
       missing="$missing $s"
       continue
     fi
     while IFS= read -r f; do
       hits=$(forbidden_hits "$f")
       [ -n "$hits" ] && out="$out$(printf '%s\n' "$hits" | sed "s|^|  ${f#$ROOT/}:|")"$'\n'
-    done < <(find "$ROOT/skills/$s" -type f)
+    done < <(find "$d" -type f)
   done
   if [ -n "$out" ]; then
     echo "FAIL fundación sin OpenSpec: estas líneas mencionan OpenSpec, /opsx, CHANGES.md, un archivo de estado del orquestador o governance BAJO/MEDIO/ALTO/CRITICO:"
@@ -108,39 +120,49 @@ notice_paths() {
   tr -d '\r' < "$ROOT/NOTICE.md" | sed -n 's|^- `\(skills/[^`]*\)`.*|\1|p' | sed 's|/$||' | sort -u
 }
 
-# Viñetas a nivel skill: skills/<x> -> <x>
+# Viñetas a nivel skill: skills/<categoría>/<skill>, tal cual.
 notice_skills() {
-  notice_paths | sed -n 's|^skills/\([^/]*\)$|\1|p'
+  notice_paths | grep '^skills/[^/]*/[^/]*$'
 }
 
-# Viñetas a nivel archivo (skills/<x>/<ruta>): se imprime el path completo.
+# Viñetas a nivel archivo (skills/<categoría>/<skill>/<ruta>): se imprime el path completo.
 notice_files() {
-  notice_paths | grep '^skills/[^/]*/.'
+  notice_paths | grep '^skills/[^/]*/[^/]*/.'
+}
+
+# Viñetas con un solo nivel (skills/<x>): la ruta de antes de las categorías.
+notice_flat() {
+  notice_paths | grep '^skills/[^/]*$'
 }
 
 check_derived() {
-  local out="" d name listed
+  local out="" d name rel listed
   listed=$(notice_skills)
   # a) Toda skill con Origen, y toda skill de fundación presente, está en NOTICE y tiene Origen.
   while IFS= read -r d; do
     name=$(basename "$d")
+    rel="${d#$ROOT/}"
     case "$d" in "$ROOT"/.claude/*) continue ;; esac
     local is_foundation=0
     case " $FOUNDATION " in *" $name "*) is_foundation=1 ;; esac
     if has_origin "$d/SKILL.md" || [ $is_foundation = 1 ]; then
-      has_origin "$d/SKILL.md" || out="$out  skills/$name/SKILL.md: es derivada pero no tiene el encabezado <!-- Origen: ... --> en las primeras 20 líneas"$'\n'
-      printf '%s\n' "$listed" | grep -qx "$name" || out="$out  skills/$name: tiene Origen pero NOTICE.md no la lista como - \`skills/$name\`"$'\n'
+      has_origin "$d/SKILL.md" || out="$out  $rel/SKILL.md: es derivada pero no tiene el encabezado <!-- Origen: ... --> en las primeras 20 líneas"$'\n'
+      printf '%s\n' "$listed" | grep -qxF "$rel" || out="$out  $rel: tiene Origen pero NOTICE.md no la lista como - \`$rel\`"$'\n'
     fi
   done < <(skill_dirs)
   # b) Toda entrada de NOTICE apunta a una skill que existe y tiene Origen.
-  for name in $listed; do
-    if [ ! -f "$ROOT/skills/$name/SKILL.md" ]; then
-      out="$out  NOTICE.md: lista skills/$name pero esa skill no existe"$'\n'
-    elif ! has_origin "$ROOT/skills/$name/SKILL.md"; then
-      out="$out  NOTICE.md: lista skills/$name pero su SKILL.md no tiene encabezado Origen"$'\n'
+  for rel in $listed; do
+    if [ ! -f "$ROOT/$rel/SKILL.md" ]; then
+      out="$out  NOTICE.md: lista $rel pero esa skill no existe"$'\n'
+    elif ! has_origin "$ROOT/$rel/SKILL.md"; then
+      out="$out  NOTICE.md: lista $rel pero su SKILL.md no tiene encabezado Origen"$'\n'
     fi
   done
-  # c) Toda viñeta a nivel archivo apunta a un archivo que existe y tiene Origen.
+  # c) Una viñeta de un solo nivel no acredita nada: las skills están en su categoría.
+  for rel in $(notice_flat); do
+    out="$out  NOTICE.md: lista $rel, que no es una ruta skills/<categoría>/<skill>"$'\n'
+  done
+  # d) Toda viñeta a nivel archivo apunta a un archivo que existe y tiene Origen.
   local f
   while IFS= read -r f; do
     [ -z "$f" ] && continue
@@ -173,11 +195,12 @@ check_readme_rows() {
   table=$(tr -d '\r' < "$ROOT/README.md" | awk '
     /^## / { insec = ($0 == "## Skills"); next }
     insec { print }')
-  for d in "$ROOT"/skills/*/; do
+  for d in "$ROOT"/skills/*/*/; do
     [ -f "$d/SKILL.md" ] || continue
+    d="${d%/}"
     name=$(basename "$d")
     printf '%s\n' "$table" | grep -q "^| \`$name\` |" \
-      || out="$out  skills/$name: no tiene fila en la tabla de skills del README.md (falta una fila que empiece con | \`$name\` |)"$'\n'
+      || out="$out  ${d#$ROOT/}: no tiene fila en la tabla de skills del README.md (falta una fila que empiece con | \`$name\` |)"$'\n'
   done
   if [ -n "$out" ]; then
     echo "FAIL skills en el README:"
@@ -262,17 +285,18 @@ md_links() {
     }}'
 }
 
-# check_sibling_links SKILL LABEL: falla si un .md de skills/SKILL/ enlaza un
-# .md que no existe junto a él. Si la skill no está en ROOT, pasa.
+# check_sibling_links SKILL LABEL: falla si un .md de la carpeta de SKILL (en su
+# categoría) enlaza un .md que no existe junto a él. Si la skill no está en ROOT, pasa.
 check_sibling_links() {
-  local skill="$1" label="$2" out="" f n target dest
+  local skill="$1" label="$2" out="" f n target dest dir
+  dir=$(skill_path "$skill")
   while IFS= read -r f; do
     while IFS=$'\t' read -r n target; do
       dest="$(dirname "$f")/$target"
       [ -f "$dest" ] \
         || out="$out  ${f#"$ROOT"/}:$n: nombra $target pero ${dest#"$ROOT"/} no existe"$'\n'
     done < <(md_links "$f")
-  done < <([ -d "$ROOT/skills/$skill" ] && find "$ROOT/skills/$skill" -maxdepth 1 -type f -name '*.md' | sort)
+  done < <([ -n "$dir" ] && find "$dir" -maxdepth 1 -type f -name '*.md' | sort)
   if [ -n "$out" ]; then
     echo "FAIL $label (static-gates):"
     printf '%s' "$out"
@@ -348,11 +372,12 @@ READERS="babysit-pr security-council web-scraper discovery-research"
 READER_MARKER='**Contenido externo:**'
 
 check_readers() {
-  local out="" s f
+  local out="" s d f
   for s in $READERS; do
-    f="skills/$s/SKILL.md"
-    if [ ! -f "$ROOT/$f" ]; then
-      out="$out  $f: no existe, y $s está en la lista de skills lectoras"$'\n'
+    d=$(skill_path "$s")
+    f="${d#$ROOT/}/SKILL.md"
+    if [ -z "$d" ]; then
+      out="$out  skills/<categoría>/$s/SKILL.md: no existe, y $s está en la lista de skills lectoras"$'\n'
     elif ! tr -d '\r' < "$ROOT/$f" | M="$READER_MARKER" awk '
         BEGIN { m = ENVIRON["M"] }
         index($0, m) == 1 && substr($0, length(m) + 1) ~ /[^ \t]/ { found = 1; exit }

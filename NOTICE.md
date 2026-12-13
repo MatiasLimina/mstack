@@ -7,13 +7,13 @@ obra de origen, qué archivos derivan de ella y su licencia.
 
 Skills derivadas:
 
-- `skills/cross-loop` (de `skills/sol-loop`)
-- `skills/file-pr` (de `skills/file-pr`)
-- `skills/babysit-pr` y `skills/babysit-pr/scripts/pr-wait` (de `skills/babysit-pr`)
-- `skills/council` (de `skills/council`)
-- `skills/full-send` (de `skills/full-send`)
-- `skills/full-stop` (de `skills/full-stop`)
-- `skills/leaving-pr-comments` (de `skills/leaving-pr-comments`)
+- `skills/workflow/cross-loop` (de `skills/sol-loop`)
+- `skills/workflow/file-pr` (de `skills/file-pr`)
+- `skills/workflow/babysit-pr` y `skills/workflow/babysit-pr/scripts/pr-wait` (de `skills/babysit-pr`)
+- `skills/workflow/council` (de `skills/council`)
+- `skills/workflow/full-send` (de `skills/full-send`)
+- `skills/workflow/full-stop` (de `skills/full-stop`)
+- `skills/workflow/leaving-pr-comments` (de `skills/leaving-pr-comments`)
 
 Fuente: https://github.com/t3dotgg/tstack
 
@@ -45,7 +45,7 @@ SOFTWARE.
 
 Skills derivadas:
 
-- `skills/unslop` (de `pstack/skills/unslop`)
+- `skills/workflow/unslop` (de `pstack/skills/unslop`)
 
 Fuente: https://github.com/cursor/plugins/tree/main/pstack
 
@@ -77,7 +77,7 @@ SOFTWARE.
 
 Archivos derivados:
 
-- `skills/kb-creator/assets/domain-formats.md` (de `skills/engineering/domain-modeling/GLOSSARY-FORMAT.md` y `ADR-FORMAT.md`, versión `1.3.2`)
+- `skills/foundation/kb-creator/assets/domain-formats.md` (de `skills/engineering/domain-modeling/GLOSSARY-FORMAT.md` y `ADR-FORMAT.md`, versión `1.3.2`)
 
 Fuente: https://github.com/mattpocock/skills
 
@@ -109,27 +109,27 @@ SOFTWARE.
 
 Skills derivadas:
 
-- `skills/discovery-research` (de `discovery-research`, commit `dd7efb7`; adaptada al workflow de mstack y con la regla de contenido externo, ver el encabezado de su `SKILL.md`)
+- `skills/foundation/discovery-research` (de `discovery-research`, commit `dd7efb7`; adaptada al workflow de mstack y con la regla de contenido externo, ver el encabezado de su `SKILL.md`)
 
 Fuente: https://github.com/Group-Active-IA/discovery-research
 
-Licencia: Apache-2.0 (texto completo en [Apache License 2.0](#apache-license-20)). La declara en: archivo `LICENSE` (copiado también en `skills/discovery-research/LICENSE`) y `license:` del frontmatter.
+Licencia: Apache-2.0 (texto completo en [Apache License 2.0](#apache-license-20)). La declara en: archivo `LICENSE` (copiado también en `skills/foundation/discovery-research/LICENSE`) y `license:` del frontmatter.
 
 ## web-scraper — Group-Active-IA
 
 Skills derivadas:
 
-- `skills/web-scraper` (de `web-scraper`, commit `1ac73c2`; `SKILL.md` con el encabezado de origen y la regla de contenido externo agregados, el resto sin cambios)
+- `skills/foundation/web-scraper` (de `web-scraper`, commit `1ac73c2`; `SKILL.md` con el encabezado de origen y la regla de contenido externo agregados, el resto sin cambios)
 
 Fuente: https://github.com/Group-Active-IA/web-scraper
 
-Licencia: Apache-2.0 (texto completo en [Apache License 2.0](#apache-license-20)). La declara en: archivo `LICENSE` (copiado también en `skills/web-scraper/LICENSE`) y `license:` del frontmatter.
+Licencia: Apache-2.0 (texto completo en [Apache License 2.0](#apache-license-20)). La declara en: archivo `LICENSE` (copiado también en `skills/foundation/web-scraper/LICENSE`) y `license:` del frontmatter.
 
 ## kb-creator — Group-Active-IA
 
 Skills derivadas:
 
-- `skills/kb-creator` (de `kb-creator`, commit `e204c47`; sin `tests/`)
+- `skills/foundation/kb-creator` (de `kb-creator`, commit `e204c47`; sin `tests/`)
 
 Fuente: https://github.com/Group-Active-IA/kb-creator
 
@@ -139,7 +139,7 @@ Licencia: Apache-2.0 (texto completo en [Apache License 2.0](#apache-license-20)
 
 Skills derivadas:
 
-- `skills/roadmap-generator` (de `roadmap-generator`, commit `d603877`; sin `tests/`)
+- `skills/foundation/roadmap-generator` (de `roadmap-generator`, commit `d603877`; sin `tests/`)
 
 Fuente: https://github.com/Group-Active-IA/roadmap-generator
 
@@ -149,7 +149,7 @@ Licencia: Apache-2.0 (texto completo en [Apache License 2.0](#apache-license-20)
 
 Skills derivadas:
 
-- `skills/agent-instruction` (de `agent-instruction`, commit `71b9aa8`; sin `tests/`)
+- `skills/foundation/agent-instruction` (de `agent-instruction`, commit `71b9aa8`; sin `tests/`)
 
 Fuente: https://github.com/JuanCruzRobledo/agent-instruction
 
@@ -159,7 +159,7 @@ Licencia: Apache-2.0 (texto completo en [Apache License 2.0](#apache-license-20)
 
 Skills derivadas:
 
-- `skills/extract-taste` (de `skills/extract-taste`, commit `354dab8`; `measure.mjs` y `canvas/` sin cambios, `SKILL.md` traducido y adaptado)
+- `skills/design/extract-taste` (de `skills/extract-taste`, commit `354dab8`; `measure.mjs` y `canvas/` sin cambios, `SKILL.md` traducido y adaptado)
 
 Fuente: https://github.com/ibelick/skills
 
@@ -191,7 +191,7 @@ SOFTWARE.
 
 Skills derivadas:
 
-- `skills/learn-taste` (de `skills/learn-taste`, commit `0f2e23b`)
+- `skills/design/learn-taste` (de `skills/learn-taste`, commit `0f2e23b`)
 
 Fuente: https://github.com/emilkowalski/skills
 
@@ -223,7 +223,7 @@ SOFTWARE.
 
 Archivos derivados:
 
-- `skills/design-studio/oficio.md` (de `skills/frontend-design/SKILL.md`, commit `41bbe19`; destilada y traducida al español)
+- `skills/design/design-studio/oficio.md` (de `skills/frontend-design/SKILL.md`, commit `41bbe19`; destilada y traducida al español)
 
 Fuente: https://github.com/anthropics/skills
 
@@ -233,8 +233,8 @@ Licencia: Apache-2.0 (texto completo en [Apache License 2.0](#apache-license-20)
 
 Archivos derivados:
 
-- `skills/design-studio/oficio.md` (de `.claude/skills/interface-design/SKILL.md`, commit `2f9be32`; solo las cuatro pruebas de calidad: swap, squint, signature y token)
-- `skills/design-studio/dashboards.md` (de `.claude/skills/interface-design/SKILL.md`, commit `2f9be32`; destilada y traducida al español, sin la memoria propia ni los comandos de review y deslop)
+- `skills/design/design-studio/oficio.md` (de `.claude/skills/interface-design/SKILL.md`, commit `2f9be32`; solo las cuatro pruebas de calidad: swap, squint, signature y token)
+- `skills/design/design-studio/dashboards.md` (de `.claude/skills/interface-design/SKILL.md`, commit `2f9be32`; destilada y traducida al español, sin la memoria propia ni los comandos de review y deslop)
 
 Fuente: https://github.com/Dammyjay93/interface-design
 
@@ -266,7 +266,7 @@ SOFTWARE.
 
 Skills derivadas:
 
-- `skills/ui-polish` y `skills/ui-polish/checklist.md` (de `skill/reference/audit.md`, `skill/reference/audit.native.md` y `skill/reference/polish.md`, commit `9196bd7`; destilada y traducida al español, sin el binario, el detector, los hooks ni los otros comandos)
+- `skills/design/ui-polish` y `skills/design/ui-polish/checklist.md` (de `skill/reference/audit.md`, `skill/reference/audit.native.md` y `skill/reference/polish.md`, commit `9196bd7`; destilada y traducida al español, sin el binario, el detector, los hooks ni los otros comandos)
 
 Fuente: https://github.com/pbakaus/impeccable
 
@@ -275,7 +275,7 @@ Licencia: Apache-2.0 (texto completo en [Apache License 2.0](#apache-license-20)
 ## Apache License 2.0
 
 Licencia de las cinco skills de fundación de arriba, de la referencia de
-oficio de `design-studio` (`skills/design-studio/oficio.md`, derivada de
+oficio de `design-studio` (`skills/design/design-studio/oficio.md`, derivada de
 `frontend-design`) y de `ui-polish` (derivada de `impeccable`). Salvo
 `impeccable` (ver su sección), ninguno de esos repos publica un archivo
 `NOTICE` ni completa la línea de copyright del apéndice;

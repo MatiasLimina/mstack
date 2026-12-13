@@ -61,9 +61,10 @@ El usuario lo nombra al invocar la skill ("design-studio con Qwen") o en el
 override `design-studio — diseñador opencode: <proveedor>/<modelo>`; en ese
 caso usá ese, sin recomendar. Si no, recomendale uno:
 
-- Seguí los pasos 2 a 4 de "Recomendar el tercer miembro" del
-  [council](../council/SKILL.md#recomendar-el-tercer-miembro): solo modelos
-  gratis de OpenCode, fuentes y reglas de [fuentes.md](../council/fuentes.md).
+- Seguí los pasos 2 a 4 de "Recomendar el tercer miembro" de la skill
+  `council` (`~/.claude/skills/council/SKILL.md`; está en otra categoría del
+  repo, por eso va sin enlace): solo modelos gratis de OpenCode, fuentes y
+  reglas de su `fuentes.md` (`~/.claude/skills/council/fuentes.md`).
   La tarea es la fila "UI / web" del mapa, también para imágenes.
 - Armala mientras Neon escribe el brief (paso 2) y presentala en la parada
   del brief (paso 3): el modelo elegido con motivo y dos alternativas. Esa

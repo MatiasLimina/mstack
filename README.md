@@ -11,7 +11,7 @@ trabajar.
 | `cross-loop` | "cross loop" | Revisa un cambio en loop, hasta que los dos agentes estén de acuerdo, con un revisor de otro proveedor que el del hilo: si el hilo es Claude revisa Gemini (Neon en MEDIUM y HIGH, Carbon en CRITICAL o cuando lo pedís); si es de otro proveedor revisa Opus. Más razonamiento y rondas en HIGH y CRITICAL. Sin fallback: si el revisor no está disponible, reporta el bloqueo. | Adaptada de `sol-loop` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `file-pr` | "abrí el PR" | Abre un PR con título y descripción concisos, sin secretos. | Adaptada de `file-pr` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `babysit-pr` | "vigilá el PR" | Vigila CI y reviews del PR hasta que esté listo para mergear. Incluye `pr-wait`. | Adaptada de `babysit-pr` ([tstack](https://github.com/t3dotgg/tstack)) |
-| `council` | "council" | Convoca a Opus, Gemini y un tercer modelo a elección para revisar o dar feedback. Gemini es Carbon si revisa un cambio CRITICAL o de seguridad, y Neon para todo lo demás. Si no nombrás al tercero, te recomienda un modelo gratis de OpenCode (motivo y dos alternativas, según sus [fuentes](skills/council/fuentes.md)) y espera tu OK. | Adaptada de `council` ([tstack](https://github.com/t3dotgg/tstack)) |
+| `council` | "council" | Convoca a Opus, Gemini y un tercer modelo a elección para revisar o dar feedback. Gemini es Carbon si revisa un cambio CRITICAL o de seguridad, y Neon para todo lo demás. Si no nombrás al tercero, te recomienda un modelo gratis de OpenCode (motivo y dos alternativas, según sus [fuentes](skills/workflow/council/fuentes.md)) y espera tu OK. | Adaptada de `council` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `design-studio` | `/design-studio` | Explora un diseño (web, móvil, escritorio o imagen): Gemini Neon lidera, tres diseñadores proponen en paralelo (Neon, Opus y un modelo gratis de OpenCode que te recomienda, como el `council`) y elegís entre capturas. La ganadora queda en `docs/design/`. Si das referencias visuales (hasta 2), las mide con `extract-taste` antes de diseñar, y al cerrar te ofrece `/learn-taste` para volver reglas tus retoques. Los diseñadores siguen una referencia de oficio que frena los clichés visuales de la IA y, en pantallas de operación (dashboards, paneles, herramientas), una referencia de dashboards. Solo la invocás vos. | Propia, con referencias de `frontend-design` ([anthropics/skills](https://github.com/anthropics/skills)) e `interface-design` ([Dammyjay93](https://github.com/Dammyjay93/interface-design)) |
 | `ui-polish` | `/ui-polish` | Pule UI ya implementada, después de `implement` en tickets de UI: muestra una Revisión de UI con Observaciones P0-P3 (`archivo:línea` y arreglo propuesto) sobre los archivos de UI que cambió la rama o las rutas que nombres, sin tocar el código; espera que elijas y aplica el Pulido de las aprobadas, con tests y un único commit `style: pulir UI (#N)`. Web, móvil y escritorio. Respeta `docs/design/DESIGN.md` y usa la referencia de oficio de `design-studio`. A diferencia de `design-critique`, `accessibility-review` y `design-system`, que critican diseños y mockups, lee y arregla el código. Solo la invocás vos. | Adaptada de `audit` y `polish` ([pbakaus/impeccable](https://github.com/pbakaus/impeccable)) |
 | `security-council` | `/security-council` | Audita la seguridad de un sistema o consulta qué medidas tomar: Gemini Neon orquesta, Opus y Gemini Carbon auditan en paralelo y el reporte priorizado queda en `docs/security/` (ignorado por git si el repo es público). Solo la invocás vos. | Propia |
@@ -255,13 +255,13 @@ Este stack se apoya en el trabajo de otros. Gracias a:
   `learn-taste` es una adaptación de su skill homónima.
   Ver [`NOTICE.md`](NOTICE.md).
 - **Anthropic** — [skills](https://github.com/anthropics/skills) (Apache-2.0).
-  La referencia de oficio de `design-studio` (`skills/design-studio/oficio.md`)
+  La referencia de oficio de `design-studio` (`skills/design/design-studio/oficio.md`)
   está destilada de su skill `frontend-design`.
   Ver [`NOTICE.md`](NOTICE.md).
 - **Damola Akinleye (Dammyjay93)** — [interface-design](https://github.com/Dammyjay93/interface-design) (MIT).
   Las cuatro pruebas de calidad (swap, squint, signature y token) de la
   referencia de oficio de `design-studio` vienen de su skill, y la referencia
-  de dashboards (`skills/design-studio/dashboards.md`) está destilada de ella.
+  de dashboards (`skills/design/design-studio/dashboards.md`) está destilada de ella.
   Ver [`NOTICE.md`](NOTICE.md).
 
 Si alguna skill de este repo pasa a derivar de otro trabajo, su licencia y

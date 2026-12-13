@@ -48,8 +48,10 @@ function New-Provider {
     return (Join-Path $config "skills.json")
 }
 
+# -Script apunta a la copia de sync.ps1 de un repo falso (New-FakeRepo); sin él
+# corre el del repo real, con sus skills reales.
 function Invoke-Sync {
-    param($Sandbox, [switch]$DryRun, [switch]$SkipAntigravity)
+    param($Sandbox, [switch]$DryRun, [switch]$SkipAntigravity, [string]$Script = $SyncScript)
     $params = @{
         TargetRoot                 = $Sandbox.Claude
         AntigravitySkillsJson      = $Sandbox.SkillsJson
@@ -59,7 +61,7 @@ function Invoke-Sync {
     }
     if ($DryRun) { $params.DryRun = $true }
     if ($SkipAntigravity) { $params.SkipAntigravity = $true }
-    return @(& $SyncScript @params)
+    return @(& $Script @params)
 }
 
 function Get-Bytes { param([string]$Path) [System.IO.File]::ReadAllBytes($Path) -join ',' }
@@ -616,5 +618,196 @@ Describe "sync.ps1: retira las skills que mstack dejó de publicar" {
         (Get-Bytes $sb.SkillsJson) | Should Be $afterFirst
         ($out -match '^REMOVED') | Should BeNullOrEmpty
         ($out -match '^UNCHANGED\s+antigravity/skills\.json') | Should Not BeNullOrEmpty
+    }
+}
+
+# Repo falso en TestDrive con la copia de sync.ps1 en scripts\: el script toma
+# como origen el skills\ que está al lado. Así cada test arma el árbol que
+# necesita sin tocar el repo real. Cada skill va como "categoría/nombre".
+function New-FakeRepo {
+    param([string[]]$Skills = @(), [string[]]$Retired = @())
+    $repo = Join-Path $TestDrive ("repo-" + [guid]::NewGuid().ToString("N"))
+    New-Item -ItemType Directory -Path (Join-Path $repo "scripts") -Force | Out-Null
+    New-Item -ItemType Directory -Path (Join-Path $repo "skills") -Force | Out-Null
+    New-Item -ItemType Directory -Path (Join-Path $repo "config") -Force | Out-Null
+    Copy-Item -LiteralPath $SyncScript -Destination (Join-Path $repo "scripts\sync.ps1")
+    [System.IO.File]::WriteAllText((Join-Path $repo "config\retired-skills.txt"), ($Retired -join "`n"))
+    [System.IO.File]::WriteAllText((Join-Path $repo "config\CLAUDE.md"), "# CLAUDE.md de prueba`n")
+    $fake = @{ Root = $repo; Script = (Join-Path $repo "scripts\sync.ps1") }
+    foreach ($skill in $Skills) { New-FakeSkill $fake $skill | Out-Null }
+    return $fake
+}
+
+# Crea skills\<RelPath>\SKILL.md en el repo falso y devuelve la carpeta.
+function New-FakeSkill {
+    param($Repo, [string]$RelPath)
+    $dir = Join-Path $Repo.Root ("skills\" + ($RelPath -replace '/', '\'))
+    New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    $name = Split-Path -Leaf $dir
+    [System.IO.File]::WriteAllText((Join-Path $dir "SKILL.md"), "---`nname: $name`n---`n")
+    return $dir
+}
+
+# Corre el sync del repo falso y devuelve el mensaje con que abortó ($null si no abortó).
+function Get-SyncError {
+    param($Sandbox, $Repo)
+    try {
+        Invoke-Sync $Sandbox -Script $Repo.Script | Out-Null
+        return $null
+    }
+    catch {
+        return $_.Exception.Message
+    }
+}
+
+Describe "sync.ps1: skills por categoría en el repo, instaladas planas" {
+
+    It "instala plana cada skill de cada categoría, sin crear carpetas de categoría" {
+        $sb = New-Sandbox
+        $repo = New-FakeRepo -Skills "workflow/alfa", "design/beta"
+
+        $out = Invoke-Sync $sb -Script $repo.Script
+
+        $installed = Join-Path $sb.Claude "skills"
+        (Get-Bytes (Join-Path $installed "alfa\SKILL.md")) | Should Be (Get-Bytes (Join-Path $repo.Root "skills\workflow\alfa\SKILL.md"))
+        (Get-Bytes (Join-Path $installed "beta\SKILL.md")) | Should Be (Get-Bytes (Join-Path $repo.Root "skills\design\beta\SKILL.md"))
+        (Test-Path -LiteralPath (Join-Path $installed "workflow")) | Should Be $false
+        (Test-Path -LiteralPath (Join-Path $installed "design")) | Should Be $false
+        ($out -match '^ADDED\s+skill/alfa$') | Should Not BeNullOrEmpty
+        ($out -match '^ADDED\s+skill/beta$') | Should Not BeNullOrEmpty
+    }
+
+    It "copia byte a byte los archivos de la skill, subcarpetas incluidas" {
+        $sb = New-Sandbox
+        $repo = New-FakeRepo -Skills "design/beta"
+        $refs = Join-Path $repo.Root "skills\design\beta\refs"
+        New-Item -ItemType Directory -Path $refs -Force | Out-Null
+        # CRLF, BOM y un enlace ../ entre hermanas: nada se reescribe al instalar.
+        $bytes = [byte[]](0xEF, 0xBB, 0xBF) + [System.Text.Encoding]::UTF8.GetBytes("Ver [oficio](../../otra/oficio.md) — ñ`r`n")
+        [System.IO.File]::WriteAllBytes((Join-Path $refs "nota.md"), $bytes)
+
+        Invoke-Sync $sb -Script $repo.Script | Out-Null
+
+        (Get-Bytes (Join-Path $sb.Claude "skills\beta\refs\nota.md")) | Should Be ($bytes -join ',')
+    }
+
+    It "la segunda corrida reporta UNCHANGED y un cambio en el repo reporta UPDATED" {
+        $sb = New-Sandbox
+        $repo = New-FakeRepo -Skills "workflow/alfa", "design/beta"
+        Invoke-Sync $sb -Script $repo.Script | Out-Null
+
+        $again = Invoke-Sync $sb -Script $repo.Script
+        $edited = Join-Path $repo.Root "skills\design\beta\SKILL.md"
+        [System.IO.File]::WriteAllText($edited, "---`nname: beta`n---`nnuevo`n")
+        $after = Invoke-Sync $sb -Script $repo.Script
+
+        ($again -match '^UNCHANGED\s+skill/alfa$') | Should Not BeNullOrEmpty
+        ($again -match '^UNCHANGED\s+skill/beta$') | Should Not BeNullOrEmpty
+        ($after -match '^UPDATED\s+skill/beta$') | Should Not BeNullOrEmpty
+        ($after -match '^UNCHANGED\s+skill/alfa$') | Should Not BeNullOrEmpty
+        (Get-Bytes (Join-Path $sb.Claude "skills\beta\SKILL.md")) | Should Be (Get-Bytes $edited)
+    }
+
+    It "ignora los archivos sueltos de una categoría y de skills\ sin avisar" {
+        $sb = New-Sandbox
+        $repo = New-FakeRepo -Skills "design/beta"
+        [System.IO.File]::WriteAllText((Join-Path $repo.Root "skills\design\README.md"), "# Diseño`n")
+        [System.IO.File]::WriteAllText((Join-Path $repo.Root "skills\LEEME.md"), "# Skills`n")
+
+        $out = Invoke-Sync $sb -Script $repo.Script
+
+        $installed = @(Get-ChildItem -LiteralPath (Join-Path $sb.Claude "skills") -Force | ForEach-Object { $_.Name })
+        ($installed -join '|') | Should Be "beta"
+        ($out -match 'README|LEEME') | Should BeNullOrEmpty
+        ($out -match '^WARN\s+skills/') | Should BeNullOrEmpty
+    }
+
+    It "avisa de una carpeta de categoría sin SKILL.md, no la instala y sigue" {
+        $sb = New-Sandbox
+        $repo = New-FakeRepo -Skills "design/beta"
+        $draft = Join-Path $repo.Root "skills\design\borradores"
+        New-Item -ItemType Directory -Path $draft -Force | Out-Null
+        [System.IO.File]::WriteAllText((Join-Path $draft "idea.md"), "idea`n")
+
+        $out = Invoke-Sync $sb -Script $repo.Script
+
+        (Test-Path -LiteralPath (Join-Path $sb.Claude "skills\borradores")) | Should Be $false
+        (Test-Path -LiteralPath (Join-Path $sb.Claude "skills\beta\SKILL.md")) | Should Be $true
+        ($out -match '^WARN\s+skills/design/borradores: no tiene SKILL\.md; no se instala$') | Should Not BeNullOrEmpty
+        ($out -match '^Resumen: .* [1-9]\d* avisos') | Should Not BeNullOrEmpty
+    }
+
+    It "retira una skill de la lista que no está en ninguna categoría" {
+        $sb = New-Sandbox
+        $repo = New-FakeRepo -Skills "design/beta" -Retired "vieja"
+        $dir = New-InstalledSkill $sb "vieja"
+
+        $out = Invoke-Sync $sb -Script $repo.Script
+
+        (Test-Path -LiteralPath $dir) | Should Be $false
+        ($out -match '^REMOVED\s+skill/vieja$') | Should Not BeNullOrEmpty
+    }
+
+    It "no retira una skill de la lista que sigue publicada en alguna categoría" {
+        $sb = New-Sandbox
+        $repo = New-FakeRepo -Skills "workflow/alfa", "security/vieja" -Retired "vieja"
+
+        $out = Invoke-Sync $sb -Script $repo.Script
+
+        (Test-Path -LiteralPath (Join-Path $sb.Claude "skills\vieja\SKILL.md")) | Should Be $true
+        ($out -match "^WARN\s+retired-skills\.txt: 'vieja' sigue en skills/security/vieja; no se retira$") | Should Not BeNullOrEmpty
+        ($out -match '^REMOVED') | Should BeNullOrEmpty
+    }
+}
+
+Describe "sync.ps1: aborta sin tocar el destino si el árbol de skills no es válido" {
+
+    # Cada caso deja el destino como estaba: ni skills\ nueva, ni GEMINI.md, ni
+    # skills.json reescrito, y la skill ya instalada intacta.
+    $cases = @(
+        @{ Name = "nombre repetido entre categorías"; Skills = @("workflow/alfa", "design/alfa"); Expect = "skills/design/alfa.*skills/workflow/alfa" }
+        @{ Name = "SKILL.md en la raíz de skills"; Skills = @("workflow/alfa", "."); Expect = "skills/SKILL\.md" }
+        @{ Name = "SKILL.md en el nivel 1 (la categoría)"; Skills = @("workflow/alfa", "design"); Expect = "skills/design/SKILL\.md" }
+        @{ Name = "SKILL.md en el nivel 3"; Skills = @("workflow/alfa", "design/grupo/gamma"); Expect = "skills/design/grupo/gamma/SKILL\.md" }
+        @{ Name = "SKILL.md dentro de una skill válida"; Skills = @("workflow/alfa", "workflow/alfa/sub"); Expect = "skills/workflow/alfa/sub/SKILL\.md" }
+    )
+
+    foreach ($case in $cases) {
+        It "aborta ante $($case.Name)" {
+            $sb = New-Sandbox
+            $repo = New-FakeRepo -Skills $case.Skills
+            $jsonBefore = Get-Bytes $sb.SkillsJson
+
+            $err = Get-SyncError $sb $repo
+
+            $err | Should Match $case.Expect
+            $err | Should Match 'no se tocó'
+            (Test-Path -LiteralPath (Join-Path $sb.Claude "skills")) | Should Be $false
+            (Test-Path -LiteralPath $sb.GeminiMd) | Should Be $false
+            (Get-Bytes $sb.SkillsJson) | Should Be $jsonBefore
+        }
+    }
+
+    It "deja intacta una skill ya instalada y lista todos los problemas juntos" {
+        $sb = New-Sandbox
+        $repo = New-FakeRepo -Skills "workflow/alfa", "design/alfa", "security"
+        $installed = New-InstalledSkill $sb "alfa"
+        $before = Get-Bytes (Join-Path $installed "SKILL.md")
+
+        $err = Get-SyncError $sb $repo
+
+        $err | Should Match "alfa"
+        $err | Should Match "skills/security/SKILL\.md"
+        (Get-Bytes (Join-Path $installed "SKILL.md")) | Should Be $before
+    }
+
+    It "con -DryRun también aborta" {
+        $sb = New-Sandbox
+        $repo = New-FakeRepo -Skills "workflow/alfa", "design/alfa"
+        $err = $null
+
+        try { Invoke-Sync $sb -Script $repo.Script -DryRun | Out-Null } catch { $err = $_.Exception.Message }
+
+        $err | Should Match "alfa"
     }
 }

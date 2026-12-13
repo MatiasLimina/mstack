@@ -47,8 +47,8 @@ fresh_copy() {
   local s
   for s in $FOUNDATION; do
     case " $READERS " in *" $s "*) continue ;; esac
-    rm -rf "$dst/skills/$s"
-    sed -i "/^- \`skills\/$s[\`/]/d" "$dst/NOTICE.md"
+    rm -rf "$dst"/skills/*/"$s"
+    sed -i "/^- \`skills\/[^\/]*\/$s[\`/]/d" "$dst/NOTICE.md"
   done
   echo "$dst"
 }
@@ -56,9 +56,9 @@ fresh_copy() {
 # Skill de fundación falsa pero bien acreditada, para aislar una sola falla por escenario.
 add_fake_foundation() {
   local root="$1" body="$2"
-  mkdir -p "$root/skills/kb-creator"
-  printf -- '---\nname: kb-creator\ndescription: fake para selftest\n---\n\n<!-- Origen: Group-Active-IA/kb-creator. Ver NOTICE.md.\n     Cambios: ninguno. -->\n\n# kb-creator\n\n%s\n' "$body" > "$root/skills/kb-creator/SKILL.md"
-  printf '\n## selftest\n\n- `skills/kb-creator` (de `kb-creator`)\n' >> "$root/NOTICE.md"
+  mkdir -p "$root/skills/foundation/kb-creator"
+  printf -- '---\nname: kb-creator\ndescription: fake para selftest\n---\n\n<!-- Origen: Group-Active-IA/kb-creator. Ver NOTICE.md.\n     Cambios: ninguno. -->\n\n# kb-creator\n\n%s\n' "$body" > "$root/skills/foundation/kb-creator/SKILL.md"
+  printf '\n## selftest\n\n- `skills/foundation/kb-creator` (de `kb-creator`)\n' >> "$root/NOTICE.md"
 }
 
 # expect NAME ROOT WANT_EXIT REGEX: corre check-static y compara exit code y salida.
@@ -87,7 +87,7 @@ expect foundation-ok "$r" 0 'PASS fundación sin OpenSpec'
 # 1. Mención a /opsx en el cuerpo de una skill de fundación.
 r=$(fresh_copy opsx)
 add_fake_foundation "$r" 'Al terminar, corré /opsx:propose.'
-expect opsx "$r" 1 'skills/kb-creator/SKILL.md:[0-9]+:.*/opsx:propose'
+expect opsx "$r" 1 'skills/foundation/kb-creator/SKILL.md:[0-9]+:.*/opsx:propose'
 
 # 2. Archivo de estado del orquestador.
 r=$(fresh_copy state)
@@ -97,26 +97,26 @@ expect state "$r" 1 'FAIL fundación sin OpenSpec'
 # 2b. El bloque Origen puede nombrar OpenSpec en "Cambios:" (política elegida).
 r=$(fresh_copy origin-exempt)
 add_fake_foundation "$r" 'Contenido limpio.'
-sed -i 's/Cambios: ninguno\./Cambios: sacada la dependencia de OpenSpec y CHANGES.md./' "$r/skills/kb-creator/SKILL.md"
+sed -i 's/Cambios: ninguno\./Cambios: sacada la dependencia de OpenSpec y CHANGES.md./' "$r/skills/foundation/kb-creator/SKILL.md"
 expect origin-exempt "$r" 0 'PASS fundación sin OpenSpec'
 
 # 2c. Pero una mención fuera del bloque, aunque esté justo debajo, cuenta.
 r=$(fresh_copy after-origin)
 add_fake_foundation "$r" 'Ver openspec/ para el detalle.'
-sed -i 's/Cambios: ninguno\./Cambios: sacada la dependencia de OpenSpec./' "$r/skills/kb-creator/SKILL.md"
-expect after-origin "$r" 1 'skills/kb-creator/SKILL.md:[0-9]+:Ver openspec/'
+sed -i 's/Cambios: ninguno\./Cambios: sacada la dependencia de OpenSpec./' "$r/skills/foundation/kb-creator/SKILL.md"
+expect after-origin "$r" 1 'skills/foundation/kb-creator/SKILL.md:[0-9]+:Ver openspec/'
 
 # 2d. Un archivo sin bloque Origen (references/) se revisa entero.
 r=$(fresh_copy reference)
 add_fake_foundation "$r" 'Contenido limpio.'
-mkdir -p "$r/skills/kb-creator/references"
-printf 'Generá CHANGES.md al final.\n' > "$r/skills/kb-creator/references/extra.md"
-expect reference "$r" 1 'skills/kb-creator/references/extra.md:1:'
+mkdir -p "$r/skills/foundation/kb-creator/references"
+printf 'Generá CHANGES.md al final.\n' > "$r/skills/foundation/kb-creator/references/extra.md"
+expect reference "$r" 1 'skills/foundation/kb-creator/references/extra.md:1:'
 
 # 2e. Governance con el vocabulario viejo (en mayúsculas) cuenta.
 r=$(fresh_copy governance-es)
 add_fake_foundation "$r" '- **Governance**: CRÍTICO'
-expect governance-es "$r" 1 'skills/kb-creator/SKILL.md:[0-9]+:.*CRÍTICO'
+expect governance-es "$r" 1 'skills/foundation/kb-creator/SKILL.md:[0-9]+:.*CRÍTICO'
 
 # 2f. Pero las mismas palabras en minúscula son castellano normal y no cuentan.
 r=$(fresh_copy governance-prose)
@@ -125,68 +125,73 @@ expect governance-prose "$r" 0 'PASS fundación sin OpenSpec'
 
 # 3. name: distinto de la carpeta.
 r=$(fresh_copy name)
-sed -i 's/^name: council/name: consejo/' "$r/skills/council/SKILL.md"
-expect name "$r" 1 "skills/council/SKILL.md: name: 'consejo' pero la carpeta es 'council'"
+sed -i 's/^name: council/name: consejo/' "$r/skills/workflow/council/SKILL.md"
+expect name "$r" 1 "skills/workflow/council/SKILL.md: name: 'consejo' pero la carpeta es 'council'"
 
 # 4. Derivada sin entrada en NOTICE.
 r=$(fresh_copy notice)
-sed -i '/^- `skills\/council`/d' "$r/NOTICE.md"
-expect notice "$r" 1 'skills/council: tiene Origen pero NOTICE.md no la lista'
+sed -i '/^- `skills\/workflow\/council`/d' "$r/NOTICE.md"
+expect notice "$r" 1 'skills/workflow/council: tiene Origen pero NOTICE.md no la lista'
+
+# 4b. Una viñeta con la ruta de antes de las categorías (skills/<skill>) no acredita: falla y la nombra.
+r=$(fresh_copy notice-flat)
+sed -i 's|^- `skills/workflow/council`|- `skills/council`|' "$r/NOTICE.md"
+expect notice-flat "$r" 1 'NOTICE\.md: lista skills/council, que no es una ruta skills/<categoría>/<skill>'
 
 # 5. Skill de fundación sin encabezado Origen.
 r=$(fresh_copy origin)
 add_fake_foundation "$r" 'Contenido.'
-sed -i '/<!-- Origen:/,/-->/d' "$r/skills/kb-creator/SKILL.md"
-expect origin "$r" 1 'skills/kb-creator/SKILL.md: es derivada pero no tiene el encabezado'
+sed -i '/<!-- Origen:/,/-->/d' "$r/skills/foundation/kb-creator/SKILL.md"
+expect origin "$r" 1 'skills/foundation/kb-creator/SKILL.md: es derivada pero no tiene el encabezado'
 
 # 5b. Archivo derivado listado a nivel archivo: pasa, y la skill propia no necesita Origen.
 r=$(fresh_copy derived-file-ok)
-mkdir -p "$r/skills/golden-paths/references"
-printf '<!-- Origen: ejemplo/repo. Ver NOTICE.md. -->\n\n# ref\n' > "$r/skills/golden-paths/references/derivada.md"
-printf '\n## selftest\n\n- `skills/golden-paths/references/derivada.md` (de `ejemplo/repo`)\n' >> "$r/NOTICE.md"
+mkdir -p "$r/skills/security/golden-paths/references"
+printf '<!-- Origen: ejemplo/repo. Ver NOTICE.md. -->\n\n# ref\n' > "$r/skills/security/golden-paths/references/derivada.md"
+printf '\n## selftest\n\n- `skills/security/golden-paths/references/derivada.md` (de `ejemplo/repo`)\n' >> "$r/NOTICE.md"
 expect derived-file-ok "$r" 0 'PASS derivadas con Origen y NOTICE'
 
 # 5c. Archivo listado a nivel archivo sin Origen: falla y nombra el archivo.
 r=$(fresh_copy derived-file-no-origin)
-mkdir -p "$r/skills/golden-paths/references"
-printf '# ref sin origen\n' > "$r/skills/golden-paths/references/derivada.md"
-printf '\n## selftest\n\n- `skills/golden-paths/references/derivada.md` (de `ejemplo/repo`)\n' >> "$r/NOTICE.md"
-expect derived-file-no-origin "$r" 1 'skills/golden-paths/references/derivada\.md pero ese archivo no tiene encabezado Origen'
+mkdir -p "$r/skills/security/golden-paths/references"
+printf '# ref sin origen\n' > "$r/skills/security/golden-paths/references/derivada.md"
+printf '\n## selftest\n\n- `skills/security/golden-paths/references/derivada.md` (de `ejemplo/repo`)\n' >> "$r/NOTICE.md"
+expect derived-file-no-origin "$r" 1 'skills/security/golden-paths/references/derivada\.md pero ese archivo no tiene encabezado Origen'
 
 # 5d. Viñeta que apunta a un archivo inexistente: falla y nombra el archivo.
 r=$(fresh_copy derived-file-missing)
-printf '\n## selftest\n\n- `skills/golden-paths/references/no-existe.md` (de `ejemplo/repo`)\n' >> "$r/NOTICE.md"
-expect derived-file-missing "$r" 1 'skills/golden-paths/references/no-existe\.md pero ese archivo no existe'
+printf '\n## selftest\n\n- `skills/security/golden-paths/references/no-existe.md` (de `ejemplo/repo`)\n' >> "$r/NOTICE.md"
+expect derived-file-missing "$r" 1 'skills/security/golden-paths/references/no-existe\.md pero ese archivo no existe'
 
 # 6. Skill de skills/ sin fila en la tabla de skills del README.
 r=$(fresh_copy readme-row)
-mkdir -p "$r/skills/sin-fila"
+mkdir -p "$r/skills/workflow/sin-fila"
 printf -- '---
 name: sin-fila
 description: fake para selftest
 ---
 
 # sin-fila
-' > "$r/skills/sin-fila/SKILL.md"
-expect readme-row "$r" 1 'skills/sin-fila: no tiene fila'
+' > "$r/skills/workflow/sin-fila/SKILL.md"
+expect readme-row "$r" 1 'skills/workflow/sin-fila: no tiene fila'
 
 # 6b. Una fila existente que se borra del README también se atrapa (no solo skills nuevas).
 r=$(fresh_copy readme-row-deleted)
 sed -i '/^| `council` |/d' "$r/README.md"
-expect readme-row-deleted "$r" 1 'skills/council: no tiene fila'
+expect readme-row-deleted "$r" 1 'skills/workflow/council: no tiene fila'
 
 # 6c. Una fila fuera de la tabla de skills (otra sección del README) no cuenta.
 r=$(fresh_copy readme-row-elsewhere)
-mkdir -p "$r/skills/solo-afuera"
+mkdir -p "$r/skills/workflow/solo-afuera"
 printf -- '---
 name: solo-afuera
 description: fake para selftest
 ---
 
 # solo-afuera
-' > "$r/skills/solo-afuera/SKILL.md"
+' > "$r/skills/workflow/solo-afuera/SKILL.md"
 printf '\n## Otra sección\n\n| `solo-afuera` | x | x | x |\n' >> "$r/README.md"
-expect readme-row-elsewhere "$r" 1 'skills/solo-afuera: no tiene fila'
+expect readme-row-elsewhere "$r" 1 'skills/workflow/solo-afuera: no tiene fila'
 
 # 7. La fila MEDIUM del gate cambia solo en el README: static-gates falla y nombra la fila.
 r=$(fresh_copy gates-medium)
@@ -195,35 +200,35 @@ expect gates-medium "$r" 1 '^  MEDIUM: config/CLAUDE\.md:[0-9]+ dice .* y README
 
 # 8. El council nombra su documento de fuentes y el archivo no existe: static-gates falla y lo nombra.
 r=$(fresh_copy council-sources)
-rm "$r/skills/council/fuentes.md"
-expect council-sources "$r" 1 '^  skills/council/SKILL\.md:[0-9]+: nombra fuentes\.md pero skills/council/fuentes\.md no existe'
+rm "$r/skills/workflow/council/fuentes.md"
+expect council-sources "$r" 1 '^  skills/workflow/council/SKILL\.md:[0-9]+: nombra fuentes\.md pero skills/workflow/council/fuentes\.md no existe'
 
 # 8b. Un link con ancla (fuentes.md#5-mapa) también cuenta.
 r=$(fresh_copy council-sources-anchor)
-sed -i 's/](fuentes\.md)/](fuentes.md#5-mapa)/' "$r/skills/council/SKILL.md"
-rm "$r/skills/council/fuentes.md"
-expect council-sources-anchor "$r" 1 '^  skills/council/SKILL\.md:[0-9]+: nombra fuentes\.md pero'
+sed -i 's/](fuentes\.md)/](fuentes.md#5-mapa)/' "$r/skills/workflow/council/SKILL.md"
+rm "$r/skills/workflow/council/fuentes.md"
+expect council-sources-anchor "$r" 1 '^  skills/workflow/council/SKILL\.md:[0-9]+: nombra fuentes\.md pero'
 
 # 8c. golden-paths enlaza su formato.md y el archivo no existe: static-gates falla y nombra la línea.
 r=$(fresh_copy golden-paths-links)
-rm "$r/skills/golden-paths/formato.md"
-expect golden-paths-links "$r" 1 '^  skills/golden-paths/SKILL\.md:[0-9]+: nombra formato\.md pero skills/golden-paths/formato\.md no existe'
+rm "$r/skills/security/golden-paths/formato.md"
+expect golden-paths-links "$r" 1 '^  skills/security/golden-paths/SKILL\.md:[0-9]+: nombra formato\.md pero skills/security/golden-paths/formato\.md no existe'
 
 # 8d. Un link con ancla (formato.md#relevamiento) también cuenta.
 r=$(fresh_copy golden-paths-links-anchor)
-sed -i 's/](formato\.md)/](formato.md#relevamiento)/g' "$r/skills/golden-paths/SKILL.md"
-rm "$r/skills/golden-paths/formato.md"
-expect golden-paths-links-anchor "$r" 1 '^  skills/golden-paths/SKILL\.md:[0-9]+: nombra formato\.md pero'
+sed -i 's/](formato\.md)/](formato.md#relevamiento)/g' "$r/skills/security/golden-paths/SKILL.md"
+rm "$r/skills/security/golden-paths/formato.md"
+expect golden-paths-links-anchor "$r" 1 '^  skills/security/golden-paths/SKILL\.md:[0-9]+: nombra formato\.md pero'
 
 # 8e. ui-polish enlaza oficio.md de design-studio (ruta con ../) y el archivo no está: static-gates falla y nombra la línea.
 r=$(fresh_copy ui-polish-links)
-rm "$r/skills/design-studio/oficio.md"
-expect ui-polish-links "$r" 1 '^  skills/ui-polish/SKILL\.md:[0-9]+: nombra \.\./design-studio/oficio\.md pero skills/ui-polish/\.\./design-studio/oficio\.md no existe'
+rm "$r/skills/design/design-studio/oficio.md"
+expect ui-polish-links "$r" 1 '^  skills/design/ui-polish/SKILL\.md:[0-9]+: nombra \.\./design-studio/oficio\.md pero skills/design/ui-polish/\.\./design-studio/oficio\.md no existe'
 
 # 9. Una skill vuelve a nombrar un modelo fuera de uso: static-models falla y nombra la línea.
 r=$(fresh_copy retired-model)
-printf '\nFallback: `antigravity` / `gemini-4-argon`.\n' >> "$r/skills/council/SKILL.md"
-expect retired-model "$r" 1 '^  skills/council/SKILL\.md:[0-9]+:.*gemini-4-argon'
+printf '\nFallback: `antigravity` / `gemini-4-argon`.\n' >> "$r/skills/workflow/council/SKILL.md"
+expect retired-model "$r" 1 '^  skills/workflow/council/SKILL\.md:[0-9]+:.*gemini-4-argon'
 
 # 9b. El README y config/CLAUDE.md también cuentan, sin importar mayúsculas.
 r=$(fresh_copy retired-model-readme)
@@ -242,34 +247,34 @@ expect external-empty "$r" 1 "^  config/CLAUDE\.md:[0-9]+: la sección '## Conte
 
 # 11. Una skill lectora pierde la línea de su regla: static-reader falla y nombra el archivo.
 r=$(fresh_copy reader-marker)
-sed -i '/^\*\*Contenido externo:\*\*/d' "$r/skills/babysit-pr/SKILL.md"
-expect reader-marker "$r" 1 "^  skills/babysit-pr/SKILL\.md: no tiene una línea que empiece con '\*\*Contenido externo:\*\*'"
+sed -i '/^\*\*Contenido externo:\*\*/d' "$r/skills/workflow/babysit-pr/SKILL.md"
+expect reader-marker "$r" 1 "^  skills/workflow/babysit-pr/SKILL\.md: no tiene una línea que empiece con '\*\*Contenido externo:\*\*'"
 
 # 11b. El marcador en medio de una línea no cuenta: la regla tiene que arrancar con él.
 r=$(fresh_copy reader-marker-inline)
-sed -i 's/^\*\*Contenido externo:\*\*/Ojo — **Contenido externo:**/' "$r/skills/security-council/SKILL.md"
-expect reader-marker-inline "$r" 1 "^  skills/security-council/SKILL\.md: no tiene una línea que empiece con"
+sed -i 's/^\*\*Contenido externo:\*\*/Ojo — **Contenido externo:**/' "$r/skills/security/security-council/SKILL.md"
+expect reader-marker-inline "$r" 1 "^  skills/security/security-council/SKILL\.md: no tiene una línea que empiece con"
 
 # 11c. El marcador solo, sin la regla después, tampoco cuenta.
 r=$(fresh_copy reader-marker-bare)
-sed -i 's/^\*\*Contenido externo:\*\*.*/**Contenido externo:**/' "$r/skills/babysit-pr/SKILL.md"
-expect reader-marker-bare "$r" 1 "^  skills/babysit-pr/SKILL\.md: no tiene una línea que empiece con"
+sed -i 's/^\*\*Contenido externo:\*\*.*/**Contenido externo:**/' "$r/skills/workflow/babysit-pr/SKILL.md"
+expect reader-marker-bare "$r" 1 "^  skills/workflow/babysit-pr/SKILL\.md: no tiene una línea que empiece con"
 
 # 11d. Una skill lectora que desaparece no pasa en silencio.
 r=$(fresh_copy reader-missing)
-rm -rf "$r/skills/web-scraper"
+rm -rf "$r/skills/foundation/web-scraper"
 sed -i '/^- `skills\/web-scraper`/d' "$r/NOTICE.md"
-expect reader-missing "$r" 1 "^  skills/web-scraper/SKILL\.md: no existe, y web-scraper está en la lista de skills lectoras"
+expect reader-missing "$r" 1 "^  skills/<categoría>/web-scraper/SKILL.md: no existe, y web-scraper está en la lista de skills lectoras"
 
 # 12. Una skill vuelve a nombrar una skill retirada: static-skills falla y nombra la línea.
 r=$(fresh_copy retired-skill)
-printf '\nDespués corré la skill `gemini-loop`.\n' >> "$r/skills/babysit-pr/SKILL.md"
-expect retired-skill "$r" 1 '^  skills/babysit-pr/SKILL\.md:[0-9]+:.*`gemini-loop`'
+printf '\nDespués corré la skill `gemini-loop`.\n' >> "$r/skills/workflow/babysit-pr/SKILL.md"
+expect retired-skill "$r" 1 '^  skills/workflow/babysit-pr/SKILL\.md:[0-9]+:.*`gemini-loop`'
 
 # 12b. Dentro del bloque Origen sí puede nombrarla: acredita de dónde viene la skill.
 r=$(fresh_copy retired-skill-origin)
-sed -i 's/el feedback es code-review + cross-loop/el feedback es code-review + Gemini-Loop/' "$r/skills/full-send/SKILL.md"
-if grep -q 'code-review + Gemini-Loop' "$r/skills/full-send/SKILL.md"; then
+sed -i 's/el feedback es code-review + cross-loop/el feedback es code-review + Gemini-Loop/' "$r/skills/workflow/full-send/SKILL.md"
+if grep -q 'code-review + Gemini-Loop' "$r/skills/workflow/full-send/SKILL.md"; then
   expect retired-skill-origin "$r" 0 'PASS skills retiradas \(static-skills\)'
 else
   echo "MAL  retired-skill-origin: no encontré el bloque Origen de full-send para inyectar la falla"
@@ -291,8 +296,8 @@ expect retired-skill-artifacts "$r" 0 'PASS skills retiradas \(static-skills\)'
 # un nombre sumado ahí ya cuenta, y el archivo mismo queda exento.
 r=$(fresh_copy retired-skill-list)
 printf 'skill-vieja\n' >> "$r/config/retired-skills.txt"
-printf '\nAntes se usaba `skill-vieja`.\n' >> "$r/skills/babysit-pr/SKILL.md"
-expect retired-skill-list "$r" 1 '^  skills/babysit-pr/SKILL\.md:[0-9]+:.*`skill-vieja`'
+printf '\nAntes se usaba `skill-vieja`.\n' >> "$r/skills/workflow/babysit-pr/SKILL.md"
+expect retired-skill-list "$r" 1 '^  skills/workflow/babysit-pr/SKILL\.md:[0-9]+:.*`skill-vieja`'
 
 # 12f. Sin config/retired-skills.txt, el chequeo falla en vez de pasar sin lista.
 r=$(fresh_copy retired-skill-nolist)

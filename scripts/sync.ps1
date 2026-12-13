@@ -3,10 +3,16 @@
 Sincroniza las skills y el CLAUDE.md global de mstack hacia ~/.claude/.
 
 .DESCRIPTION
-Copia cada skill de skills/ a <TargetRoot>\skills\<nombre> (reemplazando la
-carpeta de forma limpia sin tocar skills de terceros) y actualiza
-<TargetRoot>\CLAUDE.md desde config\CLAUDE.md haciendo backup previo en
-CLAUDE.md.bak cuando hay cambios.
+Copia cada skill de skills\<categoría>\<nombre> a <TargetRoot>\skills\<nombre>,
+plana y byte a byte (reemplazando la carpeta de forma limpia sin tocar skills
+de terceros), y actualiza <TargetRoot>\CLAUDE.md desde config\CLAUDE.md
+haciendo backup previo en CLAUDE.md.bak cuando hay cambios.
+
+Antes de escribir nada valida el árbol de skills\ (ADR-0004): si hay un
+SKILL.md fuera de skills\<categoría>\<skill>\ o un nombre de skill repetido
+entre categorías, aborta con la lista de problemas y no toca el destino. Los
+archivos sueltos de una categoría (su README.md) no se instalan; una carpeta de
+categoría sin SKILL.md tampoco, y se avisa (WARN).
 
 AVISO: cada skill de mstack instalada en ~/.claude/skills/ se reemplaza entera
 en cada sincronización, así que lo que edites a mano ahí se pierde. Las
@@ -152,6 +158,65 @@ function Copy-SkillDirectory {
             Remove-Item -LiteralPath $stagingDir -Recurse -Force
         }
     }
+}
+
+function Get-SourceSkills {
+    # Descubre las skills de skills\<categoría>\<skill>\ y valida el árbol entero
+    # antes de que el sync escriba algo. Un SKILL.md fuera del nivel 2 o un nombre
+    # repetido entre categorías abortan con todos los problemas juntos: instalar
+    # medio árbol, o la skill de una categoría pisando a la de otra, rompería la
+    # instalación plana. Devuelve Skills (Name, FullName, RelPath, por nombre) y
+    # Warnings (carpetas de categoría sin SKILL.md, que no se instalan).
+    param(
+        [Parameter(Mandatory)][string]$SkillsDir,
+        [Parameter(Mandatory)][string]$TargetRoot
+    )
+
+    $root = (Resolve-Path -LiteralPath $SkillsDir).ProviderPath.TrimEnd('\', '/')
+    $relPath = { param([string]$Path) "skills/" + ($Path.Substring($root.Length).TrimStart('\', '/') -replace '\\', '/') }
+    $problems = @()
+    $warnings = @()
+
+    foreach ($file in @(Get-ChildItem -LiteralPath $root -Recurse -File -Force -Filter "SKILL.md")) {
+        $depth = @($file.FullName.Substring($root.Length).TrimStart('\', '/') -split '[\\/]').Count
+        if ($depth -ne 3) {
+            $problems += "SKILL.md fuera del nivel 2 (skills/<categoría>/<skill>/): {0}" -f (& $relPath $file.FullName)
+        }
+    }
+
+    # Nombre -> carpetas que lo usan. Sin distinguir mayúsculas, como el destino en Windows.
+    $byName = @{}
+    foreach ($category in @(Get-ChildItem -LiteralPath $root -Directory -Force | Sort-Object Name)) {
+        foreach ($dir in @(Get-ChildItem -LiteralPath $category.FullName -Directory -Force | Sort-Object Name)) {
+            if (-not (Test-Path -LiteralPath (Join-Path $dir.FullName "SKILL.md") -PathType Leaf)) {
+                $warnings += "{0}: no tiene SKILL.md; no se instala" -f (& $relPath $dir.FullName)
+                continue
+            }
+            if (-not $byName.ContainsKey($dir.Name)) { $byName[$dir.Name] = @() }
+            $byName[$dir.Name] += [pscustomobject]@{
+                Name     = $dir.Name
+                FullName = $dir.FullName
+                RelPath  = (& $relPath $dir.FullName)
+            }
+        }
+    }
+
+    $skills = @()
+    foreach ($name in @($byName.Keys | Sort-Object)) {
+        $found = @($byName[$name])
+        if ($found.Count -gt 1) {
+            $problems += "skill '{0}' repetida entre categorías: {1}" -f $name, (($found | ForEach-Object { $_.RelPath }) -join " y ")
+        }
+        else {
+            $skills += $found[0]
+        }
+    }
+
+    if ($problems.Count -gt 0) {
+        throw ("El árbol de skills/ no es válido; no se tocó {0}:`n{1}" -f $TargetRoot, (($problems | ForEach-Object { "  - $_" }) -join "`n"))
+    }
+
+    return @{ Skills = $skills; Warnings = $warnings }
 }
 
 function Get-RetiredSkills {
@@ -503,6 +568,17 @@ $counts = @{
     Warnings  = 0
 }
 
+# Va antes de crear cualquier carpeta del destino: si el árbol no es válido, aborta sin tocarlo.
+$sourceSkills = Get-SourceSkills -SkillsDir $SourceSkillsDir -TargetRoot $TargetRoot
+$skillDirs = @($sourceSkills.Skills)
+$publishedByName = @{}
+foreach ($skill in $skillDirs) { $publishedByName[$skill.Name] = $skill }
+
+foreach ($warning in $sourceSkills.Warnings) {
+    $counts.Warnings++
+    Write-Output ("WARN      {0}" -f $warning)
+}
+
 if (-not $DryRun) {
     if (-not (Test-Path -LiteralPath $TargetRoot -PathType Container)) {
         New-Item -ItemType Directory -Path $TargetRoot -Force | Out-Null
@@ -511,8 +587,6 @@ if (-not $DryRun) {
         New-Item -ItemType Directory -Path $TargetSkillsDir -Force | Out-Null
     }
 }
-
-$skillDirs = @(Get-ChildItem -LiteralPath $SourceSkillsDir -Directory | Sort-Object Name)
 
 foreach ($skill in $skillDirs) {
     $destSkillDir = Join-Path $TargetSkillsDir $skill.Name
@@ -548,9 +622,9 @@ foreach ($name in (Get-RetiredSkills -Path $RetiredSkillsFile)) {
         Write-Output ("WARN      retired-skills.txt: nombre inválido '{0}'; se ignora" -f $name)
         continue
     }
-    if (Test-Path -LiteralPath (Join-Path $SourceSkillsDir $name)) {
+    if ($publishedByName.ContainsKey($name)) {
         $counts.Warnings++
-        Write-Output ("WARN      retired-skills.txt: '{0}' sigue en skills/; no se retira" -f $name)
+        Write-Output ("WARN      retired-skills.txt: '{0}' sigue en {1}; no se retira" -f $name, $publishedByName[$name].RelPath)
         continue
     }
     $retiredSkills += $name
