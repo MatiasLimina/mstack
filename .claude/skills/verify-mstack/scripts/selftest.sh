@@ -378,6 +378,13 @@ r=$(fresh_copy security-council-links)
 rm "$r/skills/security/security-council/formato.md"
 expect security-council-links "$r" 1 '^  skills/security/security-council/SKILL\.md:[0-9]+: nombra formato\.md pero skills/security/security-council/formato\.md no existe'
 
+# 14d. Un .md dentro de una subcarpeta de la skill (references/) también cuenta:
+# su link roto se resuelve contra esa subcarpeta y se nombra con su ruta completa.
+r=$(fresh_copy design-studio-links-subfolder)
+mkdir -p "$r/skills/design/design-studio/references"
+printf '# Prueba\n\nVer la [guía que falta](falta.md).\n' > "$r/skills/design/design-studio/references/prueba.md"
+expect design-studio-links-subfolder "$r" 1 '^  skills/design/design-studio/references/prueba\.md:3: nombra falta\.md pero skills/design/design-studio/references/falta\.md no existe'
+
 echo
 if [ $failures = 0 ]; then echo "SELFTEST: todos los escenarios ok"; exit 0
 else echo "SELFTEST: $failures escenario(s) mal"; exit 1; fi
