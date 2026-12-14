@@ -24,6 +24,12 @@ jobs:
         shell: bash
         run: bash .claude/skills/verify-mstack/scripts/selftest.sh
 
+      # Chequeo anti-slop de design-studio: lógica pura más integración contra
+      # Edge, que el runner ya trae. Sin navegador, la integración se saltea.
+      - name: Tests del chequeo anti-slop (node --test)
+        shell: bash
+        run: node --test tests/anti-slop/*.test.mjs
+
       # sync.ps1 se usa con Windows PowerShell 5.1 (powershell), así que los
       # tests corren ahí. Pester 4.10.1 fijado: los tests usan `Should Be`.
       - name: Tests de sync.ps1 (Pester)
