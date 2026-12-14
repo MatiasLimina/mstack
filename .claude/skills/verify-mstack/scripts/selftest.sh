@@ -309,6 +309,70 @@ r=$(fresh_copy retired-skill-badname)
 printf '../..\n' >> "$r/config/retired-skills.txt"
 expect retired-skill-badname "$r" 1 "^  config/retired-skills\.txt:[0-9]+: nombre inválido '\.\./\.\.'"
 
+# 13. Layout de dos niveles (ADR-0004): toda skill vive en skills/<categoría>/<skill>/.
+# fake_skill DIR NAME: crea DIR/SKILL.md con name: NAME.
+fake_skill() {
+  mkdir -p "$1"
+  printf -- '---\nname: %s\ndescription: fake para selftest\n---\n\n# %s\n' "$2" "$2" > "$1/SKILL.md"
+}
+
+# 13a. Una SKILL.md en la raíz de skills/: static-layout falla y la nombra.
+r=$(fresh_copy layout-root)
+fake_skill "$r/skills" suelta
+expect layout-root "$r" 1 '^  skills/SKILL\.md: SKILL\.md fuera del nivel 2'
+
+# 13b. Una skill suelta en el nivel 1 (skills/<x>/SKILL.md, sin categoría).
+r=$(fresh_copy layout-level1)
+fake_skill "$r/skills/suelta" suelta
+expect layout-level1 "$r" 1 '^  skills/suelta/SKILL\.md: SKILL\.md fuera del nivel 2'
+
+# 13c. Una skill anidada en el nivel 3, dentro de otra skill.
+r=$(fresh_copy layout-level3)
+fake_skill "$r/skills/workflow/council/anidada" anidada
+expect layout-level3 "$r" 1 '^  skills/workflow/council/anidada/SKILL\.md: SKILL\.md fuera del nivel 2'
+
+# 13d. Una carpeta dentro de una categoría que no es una skill (sin SKILL.md).
+r=$(fresh_copy layout-no-skill)
+mkdir -p "$r/skills/design/notas"
+printf '# notas sueltas\n' > "$r/skills/design/notas/ideas.md"
+expect layout-no-skill "$r" 1 '^  skills/design/notas: carpeta sin SKILL\.md dentro de la categoría design'
+
+# 13e. Un archivo suelto en una categoría (su guía introductoria) no es una
+# skill: no rompe el layout ni pide fila en el README.
+r=$(fresh_copy layout-loose-file)
+printf '# Diseño\n\nQué agrupa esta categoría.\n' > "$r/skills/design/README.md"
+expect layout-loose-file "$r" 0 'PASS layout de skills \(static-layout\)'
+
+# 13f. Una categoría con un nombre fuera de kebab-case minúscula.
+r=$(fresh_copy layout-category-name)
+mv "$r/skills/security" "$r/skills/Seguridad_Vieja"
+expect layout-category-name "$r" 1 '^  skills/Seguridad_Vieja: nombre de categoría inválido'
+
+# 13g. El mismo nombre de skill en dos categorías: instaladas planas, una pisaría a la otra.
+r=$(fresh_copy layout-duplicate)
+fake_skill "$r/skills/design/file-pr" file-pr
+expect layout-duplicate "$r" 1 "^  skill 'file-pr' repetida entre categorías: skills/design/file-pr y skills/workflow/file-pr"
+
+# 13h. Las mayúsculas no la salvan: el destino en Windows no las distingue (como sync.ps1).
+r=$(fresh_copy layout-duplicate-case)
+fake_skill "$r/skills/design/File-PR" File-PR
+expect layout-duplicate-case "$r" 1 "^  skill 'file-pr' repetida entre categorías: skills/design/File-PR y skills/workflow/file-pr"
+
+# 14. design-studio enlaza su referencia de dashboards y el archivo no existe: static-gates falla y nombra la línea.
+r=$(fresh_copy design-studio-links)
+rm "$r/skills/design/design-studio/dashboards.md"
+expect design-studio-links "$r" 1 '^  skills/design/design-studio/SKILL\.md:[0-9]+: nombra dashboards\.md pero skills/design/design-studio/dashboards\.md no existe'
+
+# 14b. design-studio enlaza extract-taste, su hermana de categoría (ruta con ../), y no está.
+r=$(fresh_copy design-studio-links-sibling)
+rm -rf "$r/skills/design/extract-taste"
+expect design-studio-links-sibling "$r" 1 '^  skills/design/design-studio/SKILL\.md:[0-9]+: nombra \.\./extract-taste/SKILL\.md pero'
+
+# 14c. security-council enlaza su formato.md y el archivo no existe.
+r=$(fresh_copy security-council-links)
+rm "$r/skills/security/security-council/formato.md"
+expect security-council-links "$r" 1 '^  skills/security/security-council/SKILL\.md:[0-9]+: nombra formato\.md pero skills/security/security-council/formato\.md no existe'
+
 echo
 if [ $failures = 0 ]; then echo "SELFTEST: todos los escenarios ok"; exit 0
 else echo "SELFTEST: $failures escenario(s) mal"; exit 1; fi

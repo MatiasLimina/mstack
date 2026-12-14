@@ -59,6 +59,47 @@ forbidden_hits() {
     skip && /-->/ { skip = 0 }'
 }
 
+# --- Chequeo 0: layout de dos niveles (static-layout) ----------------------
+# ADR-0004: toda skill vive en skills/<categoría>/<skill>/. Las mismas reglas
+# con las que sync.ps1 aborta, para que el desvío falle antes del merge.
+check_layout() {
+  local out="" f rel
+  # Una SKILL.md en la raíz, en el nivel 1 o en el 3 o más no se instala bien.
+  while IFS= read -r f; do
+    rel="${f#$ROOT/}"
+    [[ "$rel" =~ ^skills/[^/]+/[^/]+/SKILL\.md$ ]] \
+      || out="$out  $rel: SKILL.md fuera del nivel 2 (skills/<categoría>/<skill>/SKILL.md)"$'\n'
+  done < <(find "$ROOT/skills" -type f -name SKILL.md | sort)
+  # Dentro de una categoría solo hay skills y archivos sueltos (su README.md):
+  # una carpeta sin SKILL.md no se instala y queda huérfana.
+  local cat d
+  while IFS= read -r cat; do
+    [[ "$(basename "$cat")" =~ ^[a-z0-9][a-z0-9-]*$ ]] \
+      || out="$out  ${cat#$ROOT/}: nombre de categoría inválido (kebab-case minúscula: ^[a-z0-9][a-z0-9-]*\$)"$'\n'
+    while IFS= read -r d; do
+      [ -f "$d/SKILL.md" ] \
+        || out="$out  ${d#$ROOT/}: carpeta sin SKILL.md dentro de la categoría $(basename "$cat") (una categoría solo tiene skills y archivos sueltos)"$'\n'
+    done < <(find "$cat" -mindepth 1 -maxdepth 1 -type d | sort)
+  done < <(find "$ROOT/skills" -mindepth 1 -maxdepth 1 -type d | sort)
+  # Instaladas planas, dos skills con el mismo nombre se pisan. Sin distinguir
+  # mayúsculas, como el destino en Windows (y como sync.ps1).
+  out="$out$(for d in "$ROOT"/skills/*/*/; do
+      [ -f "$d/SKILL.md" ] || continue
+      d="${d%/}"
+      printf '%s\t%s\n' "$(basename "$d" | tr '[:upper:]' '[:lower:]')" "${d#$ROOT/}"
+    done | sort | awk -F'\t' '
+      { paths[$1] = ($1 in paths) ? paths[$1] " y " $2 : $2; n[$1]++ }
+      END { for (k in n) if (n[k] > 1) print "  skill '\''" k "'\'' repetida entre categorías: " paths[k] }' | sort)"
+  [ -n "$out" ] && [ "${out: -1}" != $'\n' ] && out="$out"$'\n'
+  if [ -n "$out" ]; then
+    echo "FAIL layout de skills (static-layout):"
+    printf '%s' "$out"
+    fail
+  else
+    echo "PASS layout de skills (static-layout)"
+  fi
+}
+
 # --- Chequeo 1: fundación sin OpenSpec ni estado de orquestador -------------
 check_foundation_clean() {
   local out="" missing="" s d f hits
@@ -269,9 +310,13 @@ check_gates() {
 # Parte de static-gates. Cuenta los links Markdown relativos a un .md, como
 # [fuentes.md](fuentes.md) o (formato.md#relevamiento), en cada .md de la
 # carpeta de la skill. Un link roto deja a la skill sin su documento: al
-# council, sin las fuentes del tercer asiento; a golden-paths, sin el formato
-# de lo que escribe; a ui-polish, sin su checklist o sin la referencia de
-# oficio de design-studio (la enlaza con ../, que el chequeo resuelve).
+# council, sin las fuentes del tercer asiento; a golden-paths y a
+# security-council, sin el formato de lo que escriben; a ui-polish, sin su
+# checklist o sin la referencia de oficio de design-studio; a design-studio,
+# sin sus referencias de oficio y dashboards o sin extract-taste. Los ../
+# solo van a hermanas de la misma categoría (ADR-0004) y el chequeo los
+# resuelve. La lista es explícita: kb-creator tiene links de ejemplo en
+# backticks que no son documentos suyos.
 
 # Imprime "línea<TAB>destino" por cada link relativo a un .md de FILE, sin el ancla.
 md_links() {
@@ -454,6 +499,7 @@ check_retired_skills() {
 }
 
 echo "verify-mstack check-static sobre $ROOT"
+check_layout
 check_foundation_clean
 check_names
 check_derived
@@ -462,6 +508,8 @@ check_gates
 check_sibling_links council "fuentes del council"
 check_sibling_links golden-paths "enlaces de golden-paths"
 check_sibling_links ui-polish "enlaces de ui-polish"
+check_sibling_links design-studio "enlaces de design-studio"
+check_sibling_links security-council "enlaces de security-council"
 check_retired_models
 check_external_section
 check_readers
