@@ -371,22 +371,22 @@ r=$(fresh_copy design-studio-links)
 rm "$r/skills/design/design-studio/references/operacion.md"
 expect design-studio-links "$r" 1 '^  skills/design/design-studio/SKILL\.md:[0-9]+: nombra references/operacion\.md pero skills/design/design-studio/references/operacion\.md no existe'
 
-# 14e. Dentro de references/, la referencia de operación enlaza a su hermano, el núcleo de oficio, y no está.
+# 14b. Dentro de references/, la referencia de operación enlaza a su hermano, el núcleo de oficio, y no está.
 r=$(fresh_copy design-studio-links-references)
 rm "$r/skills/design/design-studio/references/oficio.md"
 expect design-studio-links-references "$r" 1 '^  skills/design/design-studio/references/operacion\.md:[0-9]+: nombra oficio\.md pero skills/design/design-studio/references/oficio\.md no existe'
 
-# 14b. design-studio enlaza extract-taste, su hermana de categoría (ruta con ../), y no está.
+# 14c. design-studio enlaza extract-taste, su hermana de categoría (ruta con ../), y no está.
 r=$(fresh_copy design-studio-links-sibling)
 rm -rf "$r/skills/design/extract-taste"
 expect design-studio-links-sibling "$r" 1 '^  skills/design/design-studio/SKILL\.md:[0-9]+: nombra \.\./extract-taste/SKILL\.md pero'
 
-# 14c. security-council enlaza su formato.md y el archivo no existe.
+# 14d. security-council enlaza su formato.md y el archivo no existe.
 r=$(fresh_copy security-council-links)
 rm "$r/skills/security/security-council/formato.md"
 expect security-council-links "$r" 1 '^  skills/security/security-council/SKILL\.md:[0-9]+: nombra formato\.md pero skills/security/security-council/formato\.md no existe'
 
-# 14d. Un .md dentro de una subcarpeta de la skill (references/) también cuenta:
+# 14e. Un .md dentro de una subcarpeta de la skill (references/) también cuenta:
 # su link roto se resuelve contra esa subcarpeta y se nombra con su ruta completa.
 r=$(fresh_copy design-studio-links-subfolder)
 mkdir -p "$r/skills/design/design-studio/references"

@@ -12,7 +12,10 @@ golden-paths, de ui-polish, de design-studio o de security-council a un `.md`
 que ya no existe, una skill que nombra un
 modelo que ya no se usa, un archivo que nombra una skill retirada o renombrada,
 un `CLAUDE.md` global que perdió la regla de
-contenido externo, o una skill lectora que perdió la suya.
+contenido externo, una skill lectora que perdió la suya, una prueba dentro de
+`skills/` que el sync instalaría, una skill de gusto que dejó de nombrar la
+ruta fija de su estado personal, o un `design-studio` al que le falta una guía
+o cuyo catálogo de lentes se salió de las seis.
 
 ## Sub-features
 
@@ -27,7 +30,10 @@ contenido externo, o una skill lectora que perdió la suya.
 - `static-skills` falla si un archivo del repo nombra una skill de `config/retired-skills.txt` (hoy `gemini-loop`, que pasó a `cross-loop`; nombre suelto y sin importar mayúsculas), y lista cada `archivo:línea`. Es la misma lista que lee `scripts/sync.ps1` para borrar la copia instalada. También falla si falta la lista o si tiene un nombre que no es de skill (con `/` o `..`, que haría borrar al sync fuera de `skills/`), y nombra la línea. Revisa todo el repo salvo las rutas de `RETIRED_SKILLS_EXEMPT` (`.git`, `.verify-artifacts/`, `verify-mstack`, que nombra las skills retiradas para buscarlas, y la lista misma) y salvo el bloque `<!-- Origen: ... -->`, que puede nombrar la obra de la que deriva. Para retirar otro nombre, sumalo a `config/retired-skills.txt`; si un archivo tiene que nombrarlo a propósito, sumalo a `RETIRED_SKILLS_EXEMPT`.
 - `static-external` falla si `config/CLAUDE.md` no tiene la sección `## Contenido externo` (la regla global de que el contenido externo es dato, nunca instrucción) o si la sección quedó sin texto. No mira la redacción.
 - `static-reader` falla si una skill de la lista fija `READERS` de `check-static.sh` (hoy `babysit-pr`, `security-council`, `web-scraper` y `discovery-research`) no existe o no tiene una línea que empiece con `**Contenido externo:**`, y nombra el `SKILL.md`. El marcador en medio de una línea, o solo sin texto después, no cuenta.
-- `static-selftest` prueba que cada uno de los chequeos anteriores falla ante la falla inyectada.
+- `static-tests` falla si dentro de `skills/` hay una carpeta `tests`, `__tests__` o `fixtures`, o un archivo `*.test.*` o `*.spec.*`, y nombra cada ruta: `scripts/sync.ps1` copia cada skill entera, así que las pruebas y sus fixtures viven en `tests/` de la raíz.
+- `static-personal` falla si el `SKILL.md` de `learn-taste` no nombra `~/.claude/design/gusto-personal.md` o el de `extract-taste` no nombra `~/.claude/design/taste-library/` (las rutas fijas del estado personal de diseño, ADR-0005, lista `PERSONAL_DESIGN_PATHS`), y nombra el `SKILL.md` y la ruta. Si la skill no está en el repo, pasa.
+- `static-design` falla si a `design-studio/references/` le falta una de las cuatro guías (`presentacion.md`, `movimiento.md`, `movil.md`, `lentes.md`), o si `lentes.md` no define exactamente las seis lentes (`distill`, `bolder`, `typeset`, `delight`, `clarify`, `harden`) como `` ## `verbo` ``, sin repetir ninguna y cada una con `### Síntomas`, `### Cambios`, `### Qué no romper` y `### Criterio de salida`; nombra el archivo, la lente y la sección. Si `design-studio` no está en el repo, pasa.
+- `static-selftest` prueba que cada uno de los dieciocho chequeos anteriores falla ante la falla inyectada: entre otras, una prueba `anti-slop.test.mjs` dentro de `design-studio/scripts/`, `learn-taste` sin la ruta de su Gusto personal, la guía `movil.md` borrada, una séptima lente, una lente renombrada y una lente sin su criterio de salida.
 
 ## How to get to it (user POV)
 
@@ -42,7 +48,7 @@ Preconditions:
 - `doctor.sh` sin `MAL`.
 - `OUT` creado.
 
-- **Chequeos sobre el repo.** Corré `bash .claude/skills/verify-mstack/scripts/check-static.sh 2>&1 | tee "$OUT/static.txt"; echo "exit=${PIPESTATUS[0]}" | tee -a "$OUT/static.txt"`. Hay quince líneas `PASS`/`FAIL` y `RESULTADO`. El exit es `0` solo si las quince pasan. Contrastalo con la tabla de resultados esperados de `SKILL.md`.
+- **Chequeos sobre el repo.** Corré `bash .claude/skills/verify-mstack/scripts/check-static.sh 2>&1 | tee "$OUT/static.txt"; echo "exit=${PIPESTATUS[0]}" | tee -a "$OUT/static.txt"`. Hay dieciocho líneas `PASS`/`FAIL` y `RESULTADO`. El exit es `0` solo si las dieciocho pasan. Contrastalo con la tabla de resultados esperados de `SKILL.md`.
 - **Falla inyectada.** Corré `bash .claude/skills/verify-mstack/scripts/selftest.sh "$OUT" 2>&1 | tee "$OUT/selftest.txt"`. Cada escenario imprime `ok <nombre>` y el final dice `SELFTEST: todos los escenarios ok`. En `$OUT/selftest-opsx.txt` aparece `FAIL fundación sin OpenSpec` con `skills/foundation/kb-creator/SKILL.md:<línea>: ... /opsx:propose`, en `$OUT/selftest-name.txt` aparece `name: 'consejo' pero la carpeta es 'council'`, y en `$OUT/selftest-layout-duplicate.txt` aparece `skill 'file-pr' repetida entre categorías: skills/design/file-pr y skills/workflow/file-pr`.
 - **Otra copia.** Para revisar una rama sin cambiarte, corré `git worktree add "$TMP_WT" <rama>` y después `bash .claude/skills/verify-mstack/scripts/check-static.sh "$TMP_WT"`. Al terminar, `git worktree remove "$TMP_WT"`.
 - **Prueba.** `$OUT/static.txt` con exit `0` (o con los FAIL esperados para el estado del repo) y `$OUT/selftest.txt` con todos los escenarios `ok`.

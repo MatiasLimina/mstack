@@ -75,7 +75,7 @@ También son tells de página generada:
 - Etiquetas de tipografía innecesarias sobre el contenido.
 - Marcadores numerados (`01 / 02 / 03`) cuando el contenido no es una secuencia.
 - Un hero con un número grande, una etiqueta chica, estadísticas de apoyo y un acento en degradado.
-- Entradas con fade y slide-up en cada sección, y transiciones de hover en cada tarjeta.
+- Movimiento repetido en cada bloque: los clichés de movimiento están en [movimiento.md](movimiento.md).
 
 ## Plan en dos pasadas
 
@@ -190,8 +190,8 @@ sin pensar en los bordes.
 Se cumple sin anunciarlo, en todo diseño:
 
 - **Contraste AA real:** 4,5:1 para texto normal y 3:1 para texto grande (desde
-  24 px, o 18,5 px en negrita) y para bordes de controles, íconos que transmiten
-  algo y el anillo de foco. Medilo sobre el fondo real, no sobre el del token.
+  24 px, o 18,66 px —14 pt— en negrita) y para bordes de controles, íconos que
+  transmiten algo y el anillo de foco. Medilo sobre el fondo real, no sobre el del token.
 - **El color nunca es la única señal:** un error, un estado o un enlace se
   distinguen también por texto, ícono o forma.
 - **Foco de teclado visible** en todo lo interactivo (`:focus-visible`), con
