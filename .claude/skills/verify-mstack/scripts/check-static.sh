@@ -306,7 +306,7 @@ check_gates() {
   fi
 }
 
-# --- Chequeos 6 a 8: los .md que enlaza una skill existen --------
+# --- Chequeos de enlaces: los .md que enlaza una skill existen --------
 # Parte de static-gates. Cuenta los links Markdown relativos a un .md, como
 # [fuentes.md](fuentes.md) o (formato.md#relevamiento), en cada .md de la
 # carpeta de la skill. Un link roto deja a la skill sin su documento: al
