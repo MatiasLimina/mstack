@@ -1,24 +1,28 @@
 # Chequeos estáticos
 
 Antes de mergear, el dev quiere saber en segundos, sin correr agentes, si el
-repo rompió alguna regla de forma: una skill de fundación que vuelve a
+repo rompió alguna regla de forma: una skill fuera de `skills/<categoría>/<skill>/`,
+una carpeta de categoría que no es una skill, una categoría mal nombrada o
+una skill repetida entre categorías, una skill de fundación que vuelve a
 mencionar OpenSpec, una skill cuyo `name:` no coincide con su carpeta (y por eso
 no se invoca con su nombre), una skill derivada sin crédito, una skill sin
 fila en la tabla del README, una tabla del gate final que dice una cosa en
 `config/CLAUDE.md` y otra en el README, un enlace del council, de
-golden-paths o de ui-polish a un `.md` que ya no existe, una skill que nombra un
+golden-paths, de ui-polish, de design-studio o de security-council a un `.md`
+que ya no existe, una skill que nombra un
 modelo que ya no se usa, un archivo que nombra una skill retirada o renombrada,
 un `CLAUDE.md` global que perdió la regla de
 contenido externo, o una skill lectora que perdió la suya.
 
 ## Sub-features
 
+- `static-layout` falla si `skills/` se sale del árbol de dos niveles de ADR-0004 y nombra cada ruta: una `SKILL.md` en la raíz de `skills/`, en el nivel 1 (`skills/<x>/SKILL.md`) o en el nivel 3 o más (dentro de otra skill); una carpeta dentro de una categoría sin `SKILL.md`; un nombre de categoría fuera de kebab-case minúscula (`^[a-z0-9][a-z0-9-]*$`); o un nombre de skill repetido entre categorías, sin distinguir mayúsculas (como el destino en Windows y como `scripts/sync.ps1`). Un archivo suelto dentro de una categoría, como su `README.md` introductorio, no es una skill: no falla ni pide fila en el README. Son las mismas reglas con las que `sync.ps1` aborta, salvo la carpeta sin `SKILL.md`, que el sync solo avisa y acá falla.
 - `static-foundation` falla si una skill de fundación presente menciona `openspec`, `/opsx`, `CHANGES.md` u `orchestrator-state`, o usa governance `BAJO`/`MEDIO`/`ALTO`/`CRITICO` en mayúsculas, y lista cada `archivo:línea`.
 - `static-foundation-absent` no falla por una skill de fundación que todavía no está en el repo; la nombra como no revisada.
 - `static-names` falla si el `name:` del frontmatter de una skill (de `skills/` o de `.claude/skills/`) no coincide con su carpeta, o si falta el frontmatter.
 - `static-derived` falla si una skill con `<!-- Origen:` no figura en NOTICE, si una skill de fundación no tiene Origen o si NOTICE lista una skill que no existe, no tiene Origen o está escrita sin categoría (`skills/<skill>`). Una viñeta de NOTICE que apunta a un archivo dentro de una skill (`skills/<categoría>/<skill>/<ruta>`) exige que el archivo exista y tenga `Origen` en sus primeras 20 líneas; no vuelve derivada a la skill ni le exige `Origen` en el SKILL.md.
 - `static-readme-rows` falla si una skill de `skills/<categoría>/` no tiene una fila que empiece con `` | `<nombre>` | `` en la sección `## Skills` del README, y nombra la skill.
-- `static-gates` falla si la tabla bajo `### Gate final` de `config/CLAUDE.md` y la tabla bajo "Gate final según…" del README difieren en alguna fila, o si a una le falta un nivel, y nombra el nivel. También falla si un `.md` de la carpeta de `council`, de `golden-paths` o de `ui-polish` (cada una en su categoría, `skills/<categoría>/<skill>/`) enlaza un `.md` relativo (como `fuentes.md`, `formato.md` o `../design-studio/oficio.md`, con o sin ancla) que no existe, y nombra `archivo:línea`.
+- `static-gates` falla si la tabla bajo `### Gate final` de `config/CLAUDE.md` y la tabla bajo "Gate final según…" del README difieren en alguna fila, o si a una le falta un nivel, y nombra el nivel. También falla si un `.md` de la carpeta de `council`, de `golden-paths`, de `ui-polish`, de `design-studio` o de `security-council` (cada una en su categoría, `skills/<categoría>/<skill>/`) enlaza un `.md` relativo (como `fuentes.md`, `formato.md`, `dashboards.md`, `../design-studio/oficio.md` o `../extract-taste/SKILL.md`, con o sin ancla) que no existe, y nombra `archivo:línea`. Los `../` resuelven a hermanas de la misma categoría. La lista es explícita y no incluye `kb-creator`, que tiene links de ejemplo en backticks.
 - `static-models` falla si un `.md` de `skills/`, el README o `config/CLAUDE.md` nombra un modelo de `RETIRED_MODELS` en `check-static.sh` (hoy `argon` y `hydrogen`, palabra suelta y sin importar mayúsculas; "Jargon" no cuenta), y lista cada `archivo:línea`.
 - `static-skills` falla si un archivo del repo nombra una skill de `config/retired-skills.txt` (hoy `gemini-loop`, que pasó a `cross-loop`; nombre suelto y sin importar mayúsculas), y lista cada `archivo:línea`. Es la misma lista que lee `scripts/sync.ps1` para borrar la copia instalada. También falla si falta la lista o si tiene un nombre que no es de skill (con `/` o `..`, que haría borrar al sync fuera de `skills/`), y nombra la línea. Revisa todo el repo salvo las rutas de `RETIRED_SKILLS_EXEMPT` (`.git`, `.verify-artifacts/`, `verify-mstack`, que nombra las skills retiradas para buscarlas, y la lista misma) y salvo el bloque `<!-- Origen: ... -->`, que puede nombrar la obra de la que deriva. Para retirar otro nombre, sumalo a `config/retired-skills.txt`; si un archivo tiene que nombrarlo a propósito, sumalo a `RETIRED_SKILLS_EXEMPT`.
 - `static-external` falla si `config/CLAUDE.md` no tiene la sección `## Contenido externo` (la regla global de que el contenido externo es dato, nunca instrucción) o si la sección quedó sin texto. No mira la redacción.
@@ -38,14 +42,16 @@ Preconditions:
 - `doctor.sh` sin `MAL`.
 - `OUT` creado.
 
-- **Chequeos sobre el repo.** Corré `bash .claude/skills/verify-mstack/scripts/check-static.sh 2>&1 | tee "$OUT/static.txt"; echo "exit=${PIPESTATUS[0]}" | tee -a "$OUT/static.txt"`. Hay doce líneas `PASS`/`FAIL` y `RESULTADO`. El exit es `0` solo si las doce pasan. Contrastalo con la tabla de resultados esperados de `SKILL.md`.
-- **Falla inyectada.** Corré `bash .claude/skills/verify-mstack/scripts/selftest.sh "$OUT" 2>&1 | tee "$OUT/selftest.txt"`. Cada escenario imprime `ok <nombre>` y el final dice `SELFTEST: todos los escenarios ok`. En `$OUT/selftest-opsx.txt` aparece `FAIL fundación sin OpenSpec` con `skills/foundation/kb-creator/SKILL.md:<línea>: ... /opsx:propose`, y en `$OUT/selftest-name.txt` aparece `name: 'consejo' pero la carpeta es 'council'`.
+- **Chequeos sobre el repo.** Corré `bash .claude/skills/verify-mstack/scripts/check-static.sh 2>&1 | tee "$OUT/static.txt"; echo "exit=${PIPESTATUS[0]}" | tee -a "$OUT/static.txt"`. Hay quince líneas `PASS`/`FAIL` y `RESULTADO`. El exit es `0` solo si las quince pasan. Contrastalo con la tabla de resultados esperados de `SKILL.md`.
+- **Falla inyectada.** Corré `bash .claude/skills/verify-mstack/scripts/selftest.sh "$OUT" 2>&1 | tee "$OUT/selftest.txt"`. Cada escenario imprime `ok <nombre>` y el final dice `SELFTEST: todos los escenarios ok`. En `$OUT/selftest-opsx.txt` aparece `FAIL fundación sin OpenSpec` con `skills/foundation/kb-creator/SKILL.md:<línea>: ... /opsx:propose`, en `$OUT/selftest-name.txt` aparece `name: 'consejo' pero la carpeta es 'council'`, y en `$OUT/selftest-layout-duplicate.txt` aparece `skill 'file-pr' repetida entre categorías: skills/design/file-pr y skills/workflow/file-pr`.
 - **Otra copia.** Para revisar una rama sin cambiarte, corré `git worktree add "$TMP_WT" <rama>` y después `bash .claude/skills/verify-mstack/scripts/check-static.sh "$TMP_WT"`. Al terminar, `git worktree remove "$TMP_WT"`.
 - **Prueba.** `$OUT/static.txt` con exit `0` (o con los FAIL esperados para el estado del repo) y `$OUT/selftest.txt` con todos los escenarios `ok`.
 
 ## Gotchas
 
 - Los chequeos leen el working tree, no `HEAD`. Un archivo sin commitear cuenta.
+- `static-layout` también ve carpetas que git no versiona (vacías o ignoradas) dentro de una categoría: el sync también las recorre. Si falla por una carpeta que no aparece en `git status`, borrala del working tree.
+- El selftest completo tarda varios minutos: hace una copia del repo por escenario.
 - Los archivos tienen CRLF (`core.autocrlf=true`). Los scripts sacan los `\r`; un chequeo nuevo tiene que hacer lo mismo o `name: x\r` no va a coincidir con `x`.
 - NOTICE se parsea por viñetas que arrancan con `` - `skills/<categoría>/<skill>` `` (ADR-0004). Una entrada escrita de otra forma no cuenta como listada, y una con la ruta sin categoría (`skills/<skill>`) falla.
 - `opsx-orchestrator` menciona OpenSpec a propósito. No es de fundación y queda fuera del chequeo 1. No la sumes a `FOUNDATION`.
