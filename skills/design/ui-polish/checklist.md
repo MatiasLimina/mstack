@@ -9,7 +9,7 @@
 
 Criterio técnico de la Revisión de UI y del Pulido de [ui-polish](SKILL.md).
 Mira lo que se puede comprobar en el código, no opiniones visuales: eso lo
-cubre [la referencia de oficio](../design-studio/oficio.md).
+cubre [la referencia de oficio](../design-studio/references/oficio.md).
 
 Usá la sección del medio del proyecto y, si el proyecto tiene dos (por ejemplo,
 una web y una app Expo), cada sección sobre sus archivos.

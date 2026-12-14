@@ -20,7 +20,7 @@ extract-taste ──→ lienzo (docs/design/taste/<fuente>/)
                        ▼
 design-studio ──→ docs/design/<slug>/ ──→ /learn-taste ──→ docs/design/DESIGN.md
      │                                                          │
-     └── oficio.md ─────────────────────────┐                   │
+     └── references/oficio.md ──────────────┐                   │
                                             ▼                   ▼
                                    ui-polish (checklist.md + oficio.md + DESIGN.md)
 ```
@@ -34,8 +34,8 @@ pide una regla de ahí le gana a la referencia de oficio y al checklist.
 | Archivo | Qué es | Quién lo lee |
 |---|---|---|
 | [`design-studio/SKILL.md`](design-studio/SKILL.md) | El flujo del estudio: brief, referencias, direcciones, diseñadores en paralelo, crítica, elección y guardado. | El agente que corre `/design-studio`. |
-| [`design-studio/oficio.md`](design-studio/oficio.md) | La referencia de oficio: clichés visuales de la IA que hay que evitar, el plan en dos pasadas y las cuatro pruebas de calidad. | Los diseñadores y la crítica de `design-studio`, y `ui-polish`. |
-| [`design-studio/dashboards.md`](design-studio/dashboards.md) | Reglas extra para pantallas de operación (dashboards, paneles, herramientas) y la ficha de oficio. | Neon y los diseñadores, solo en esas pantallas. |
+| [`design-studio/references/oficio.md`](design-studio/references/oficio.md) | El núcleo de oficio, para todo tipo de pantalla y medio: precedencia de fuentes, clichés visuales de la IA, plan en dos pasadas, fundamentos de jerarquía, superficies, tokens y estados, piso WCAG AA, microcopy sin relleno y las cuatro pruebas de calidad. | Los diseñadores y la crítica de `design-studio`, y `ui-polish`. |
+| [`design-studio/references/operacion.md`](design-studio/references/operacion.md) | Lo propio de las pantallas de operación (dashboards, paneles, herramientas): exploración del dominio, intención, expresión de datos, ficha de oficio y su lista de evitar. | Neon y los diseñadores, solo en esas pantallas. |
 | [`extract-taste/SKILL.md`](extract-taste/SKILL.md) | Cómo medir una referencia y armar el lienzo. | El agente que corre `extract-taste`. |
 | `extract-taste/measure.mjs` | Script que mide la referencia con un Chromium. | `extract-taste`, con Node 18+. |
 | `extract-taste/canvas/` | Plantilla del lienzo (`index.html` y `canvas.js`). | `extract-taste`, que la copia a la carpeta de salida. |
@@ -47,19 +47,21 @@ pide una regla de ahí le gana a la referencia de oficio y al checklist.
 
 - **Editá acá, no en `~/.claude/skills/`.** El sync reemplaza entera cada
   skill instalada; después de editar, corré `.\scripts\sync.ps1`.
-- **Para cambiar el criterio visual**, editá `oficio.md` (qué cuenta como
-  cliché; lo usan `design-studio` y `ui-polish` a la vez) o `dashboards.md`
-  (solo `design-studio`, en pantallas de operación). Para un criterio técnico
-  de código, editá `ui-polish/checklist.md`.
+- **Para cambiar el criterio visual**, editá un módulo de
+  `design-studio/references/`: `oficio.md` (lo transversal; lo usan
+  `design-studio` y `ui-polish` a la vez) u `operacion.md` (solo
+  `design-studio`, en pantallas de operación). Cada tema tiene un único dueño:
+  una regla vive en un solo módulo. Para un criterio técnico de código, editá
+  `ui-polish/checklist.md`.
 - **No edites `extract-taste/measure.mjs` ni `extract-taste/canvas/`**: son
   copias idénticas del origen. Si cambian, actualizá su bloque Origen y
   `NOTICE.md`.
-- **Las piezas derivadas** (`oficio.md`, `dashboards.md`, `checklist.md`,
-  `extract-taste`, `learn-taste`, `ui-polish`) tienen un bloque
+- **Las piezas derivadas** (`references/oficio.md`, `references/operacion.md`,
+  `checklist.md`, `extract-taste`, `learn-taste`, `ui-polish`) tienen un bloque
   `<!-- Origen: ... -->` y una entrada en [`NOTICE.md`](../../NOTICE.md).
   Si cambiás qué se tomó del origen, actualizá el renglón "Cambios" del bloque.
 - **Enlaces.** Entre skills de esta carpeta usá links relativos
-  (`../design-studio/oficio.md`): funcionan igual en el repo y en la
+  (`../design-studio/references/oficio.md`): funcionan igual en el repo y en la
   instalación plana. Hacia otra categoría, como `council`, nombrá la ruta
   instalada (`~/.claude/skills/council/fuentes.md`) en vez de un link
   ([ADR-0004](../../docs/adr/0004-skills-por-categoria-en-repo-e-instalacion-plana.md)).

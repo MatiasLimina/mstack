@@ -313,7 +313,8 @@ check_gates() {
 # council, sin las fuentes del tercer asiento; a golden-paths y a
 # security-council, sin el formato de lo que escriben; a ui-polish, sin su
 # checklist o sin la referencia de oficio de design-studio; a design-studio,
-# sin sus referencias de oficio y dashboards o sin extract-taste. Los ../
+# sin su núcleo de oficio y su referencia de operación (en references/) o
+# sin extract-taste. Los ../
 # solo van a hermanas de la misma categoría (ADR-0004) y el chequeo los
 # resuelve. La lista es explícita: kb-creator tiene links de ejemplo en
 # backticks que no son documentos suyos.

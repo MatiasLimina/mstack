@@ -284,13 +284,14 @@ Este stack se apoya en el trabajo de otros. Gracias a:
   `learn-taste` es una adaptación de su skill homónima.
   Ver [`NOTICE.md`](NOTICE.md).
 - **Anthropic** — [skills](https://github.com/anthropics/skills) (Apache-2.0).
-  La referencia de oficio de `design-studio` (`skills/design/design-studio/oficio.md`)
+  El núcleo de oficio de `design-studio` (`skills/design/design-studio/references/oficio.md`)
   está destilada de su skill `frontend-design`.
   Ver [`NOTICE.md`](NOTICE.md).
 - **Damola Akinleye (Dammyjay93)** — [interface-design](https://github.com/Dammyjay93/interface-design) (MIT).
-  Las cuatro pruebas de calidad (swap, squint, signature y token) de la
-  referencia de oficio de `design-studio` vienen de su skill, y la referencia
-  de dashboards (`skills/design/design-studio/dashboards.md`) está destilada de ella.
+  Los fundamentos y las cuatro pruebas de calidad (swap, squint, signature y
+  token) del núcleo de oficio de `design-studio` vienen de su skill, y la
+  referencia de operación (`skills/design/design-studio/references/operacion.md`)
+  está destilada de ella.
   Ver [`NOTICE.md`](NOTICE.md).
 
 Si alguna skill de este repo pasa a derivar de otro trabajo, su licencia y
