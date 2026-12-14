@@ -399,6 +399,28 @@ mkdir -p "$r/skills/design/design-studio/scripts/fixtures"
 touch "$r/skills/design/design-studio/scripts/anti-slop.test.mjs"
 expect tests-in-skills "$r" 1 '^  skills/design/design-studio/scripts/anti-slop\.test\.mjs$'
 
+# 16. Falta una de las cuatro guías de design-studio (movil.md): static-design falla y la nombra.
+r=$(fresh_copy design-guides-missing)
+rm "$r/skills/design/design-studio/references/movil.md"
+expect design-guides-missing "$r" 1 '^  skills/design/design-studio/references/movil\.md: no existe'
+
+# 16b. El catálogo suma una séptima lente (polish): static-design falla y nombra la de más.
+r=$(fresh_copy design-lenses-extra)
+printf '\n## `polish`\n\n### Síntomas\n\nx\n\n### Cambios\n\nx\n\n### Qué no romper\n\nx\n\n### Criterio de salida\n\nx\n' >> "$r/skills/design/design-studio/references/lentes.md"
+expect design-lenses-extra "$r" 1 "^  skills/design/design-studio/references/lentes\.md:[0-9]+: la lente 'polish' no está entre las seis"
+
+# 16c. Una lente renombrada (clarify → clarity): falta clarify y sobra clarity.
+r=$(fresh_copy design-lenses-renamed)
+sed -i 's/^## `clarify`$/## `clarity`/' "$r/skills/design/design-studio/references/lentes.md"
+expect design-lenses-renamed "$r" 1 "^  skills/design/design-studio/references/lentes\.md: falta la lente 'clarify'"
+
+# 16d. Una lente sin su criterio de salida: static-design nombra la lente y la sección.
+r=$(fresh_copy design-lenses-section)
+awk '/^## `harden`$/ { h = 1 } h && /^### Criterio de salida$/ { next } { print }' \
+  "$r/skills/design/design-studio/references/lentes.md" > "$r/lentes.tmp" \
+  && mv "$r/lentes.tmp" "$r/skills/design/design-studio/references/lentes.md"
+expect design-lenses-section "$r" 1 "^  skills/design/design-studio/references/lentes\.md:[0-9]+: la lente 'harden' no tiene '### Criterio de salida'"
+
 echo
 if [ $failures = 0 ]; then echo "SELFTEST: todos los escenarios ok"; exit 0
 else echo "SELFTEST: $failures escenario(s) mal"; exit 1; fi
