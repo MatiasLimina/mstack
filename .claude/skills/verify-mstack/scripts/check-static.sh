@@ -309,11 +309,12 @@ check_gates() {
 # --- Chequeos de enlaces: los .md que enlaza una skill existen --------
 # Parte de static-gates. Cuenta los links Markdown relativos a un .md, como
 # [fuentes.md](fuentes.md) o (formato.md#relevamiento), en cada .md de la
-# carpeta de la skill. Un link roto deja a la skill sin su documento: al
+# carpeta de la skill y de sus subcarpetas. Un link roto deja a la skill sin su documento: al
 # council, sin las fuentes del tercer asiento; a golden-paths y a
 # security-council, sin el formato de lo que escriben; a ui-polish, sin su
 # checklist o sin la referencia de oficio de design-studio; a design-studio,
-# sin sus referencias de oficio y dashboards o sin extract-taste. Los ../
+# sin su núcleo de oficio y su referencia de operación (en references/) o
+# sin extract-taste. Los ../
 # solo van a hermanas de la misma categoría (ADR-0004) y el chequeo los
 # resuelve. La lista es explícita: kb-creator tiene links de ejemplo en
 # backticks que no son documentos suyos.
@@ -331,7 +332,9 @@ md_links() {
 }
 
 # check_sibling_links SKILL LABEL: falla si un .md de la carpeta de SKILL (en su
-# categoría) enlaza un .md que no existe junto a él. Si la skill no está en ROOT, pasa.
+# categoría, también en sus subcarpetas, como references/) enlaza un .md que no
+# existe. Cada link se resuelve contra la carpeta de su archivo. Si la skill no
+# está en ROOT, pasa.
 check_sibling_links() {
   local skill="$1" label="$2" out="" f n target dest dir
   dir=$(skill_path "$skill")
@@ -341,7 +344,7 @@ check_sibling_links() {
       [ -f "$dest" ] \
         || out="$out  ${f#"$ROOT"/}:$n: nombra $target pero ${dest#"$ROOT"/} no existe"$'\n'
     done < <(md_links "$f")
-  done < <([ -n "$dir" ] && find "$dir" -maxdepth 1 -type f -name '*.md' | sort)
+  done < <([ -n "$dir" ] && find "$dir" -type f -name '*.md' | sort)
   if [ -n "$out" ]; then
     echo "FAIL $label (static-gates):"
     printf '%s' "$out"

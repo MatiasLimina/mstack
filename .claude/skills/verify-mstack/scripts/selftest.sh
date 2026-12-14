@@ -220,10 +220,13 @@ sed -i 's/](formato\.md)/](formato.md#relevamiento)/g' "$r/skills/security/golde
 rm "$r/skills/security/golden-paths/formato.md"
 expect golden-paths-links-anchor "$r" 1 '^  skills/security/golden-paths/SKILL\.md:[0-9]+: nombra formato\.md pero'
 
-# 8e. ui-polish enlaza oficio.md de design-studio (ruta con ../) y el archivo no está: static-gates falla y nombra la línea.
+# 8e. ui-polish enlaza el núcleo de oficio de design-studio (references/oficio.md, ruta con ../) y el archivo no está: static-gates falla y nombra la línea.
 r=$(fresh_copy ui-polish-links)
-rm "$r/skills/design/design-studio/oficio.md"
-expect ui-polish-links "$r" 1 '^  skills/design/ui-polish/SKILL\.md:[0-9]+: nombra \.\./design-studio/oficio\.md pero skills/design/ui-polish/\.\./design-studio/oficio\.md no existe'
+rm "$r/skills/design/design-studio/references/oficio.md"
+expect ui-polish-links "$r" 1 '^  skills/design/ui-polish/SKILL\.md:[0-9]+: nombra \.\./design-studio/references/oficio\.md pero skills/design/ui-polish/\.\./design-studio/references/oficio\.md no existe'
+
+# 8f. El checklist de ui-polish también enlaza el núcleo de oficio.
+expect ui-polish-links-checklist "$r" 1 '^  skills/design/ui-polish/checklist\.md:[0-9]+: nombra \.\./design-studio/references/oficio\.md pero'
 
 # 9. Una skill vuelve a nombrar un modelo fuera de uso: static-models falla y nombra la línea.
 r=$(fresh_copy retired-model)
@@ -363,10 +366,15 @@ r=$(fresh_copy layout-duplicate-hidden)
 fake_skill "$r/skills/.archivo/file-pr" file-pr
 expect layout-duplicate-hidden "$r" 1 "^  skill 'file-pr' repetida entre categorías: skills/\.archivo/file-pr y skills/workflow/file-pr"
 
-# 14. design-studio enlaza su referencia de dashboards y el archivo no existe: static-gates falla y nombra la línea.
+# 14. design-studio enlaza su referencia de operación (references/operacion.md) y el archivo no existe: static-gates falla y nombra la línea.
 r=$(fresh_copy design-studio-links)
-rm "$r/skills/design/design-studio/dashboards.md"
-expect design-studio-links "$r" 1 '^  skills/design/design-studio/SKILL\.md:[0-9]+: nombra dashboards\.md pero skills/design/design-studio/dashboards\.md no existe'
+rm "$r/skills/design/design-studio/references/operacion.md"
+expect design-studio-links "$r" 1 '^  skills/design/design-studio/SKILL\.md:[0-9]+: nombra references/operacion\.md pero skills/design/design-studio/references/operacion\.md no existe'
+
+# 14e. Dentro de references/, la referencia de operación enlaza a su hermano, el núcleo de oficio, y no está.
+r=$(fresh_copy design-studio-links-references)
+rm "$r/skills/design/design-studio/references/oficio.md"
+expect design-studio-links-references "$r" 1 '^  skills/design/design-studio/references/operacion\.md:[0-9]+: nombra oficio\.md pero skills/design/design-studio/references/oficio\.md no existe'
 
 # 14b. design-studio enlaza extract-taste, su hermana de categoría (ruta con ../), y no está.
 r=$(fresh_copy design-studio-links-sibling)
@@ -377,6 +385,13 @@ expect design-studio-links-sibling "$r" 1 '^  skills/design/design-studio/SKILL\
 r=$(fresh_copy security-council-links)
 rm "$r/skills/security/security-council/formato.md"
 expect security-council-links "$r" 1 '^  skills/security/security-council/SKILL\.md:[0-9]+: nombra formato\.md pero skills/security/security-council/formato\.md no existe'
+
+# 14d. Un .md dentro de una subcarpeta de la skill (references/) también cuenta:
+# su link roto se resuelve contra esa subcarpeta y se nombra con su ruta completa.
+r=$(fresh_copy design-studio-links-subfolder)
+mkdir -p "$r/skills/design/design-studio/references"
+printf '# Prueba\n\nVer la [guía que falta](falta.md).\n' > "$r/skills/design/design-studio/references/prueba.md"
+expect design-studio-links-subfolder "$r" 1 '^  skills/design/design-studio/references/prueba\.md:3: nombra falta\.md pero skills/design/design-studio/references/falta\.md no existe'
 
 # 15. Una prueba o sus fixtures dentro de una skill: static-tests falla (el sync las instalaría).
 r=$(fresh_copy tests-in-skills)
