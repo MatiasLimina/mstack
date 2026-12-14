@@ -74,6 +74,24 @@ _Avoid_: informe, auditoría (como documento)
 Sesión Gemini Neon que conduce `security-council`: arma el mapa, lanza a los auditores, sintetiza los hallazgos y escribe el reporte. No tiene override (ADR-0001).
 _Avoid_: líder, coordinador, delegado
 
+## Diseño
+
+**Lente**:
+Directiva puntual de elevación (`distill`, `bolder`, `typeset`, `delight`, `clarify`, `harden`) que la crítica receta sobre un prototipo y el diseñador aplica en un eje concreto.
+_Avoid_: comando, filtro, preset, modo
+
+**Gusto personal**:
+Preferencias de diseño del usuario transversales a todos sus proyectos, subordinadas al brief del pedido y a las reglas de gusto del proyecto.
+_Avoid_: perfil global, configuración de diseño
+
+**Biblioteca de referencias**:
+Colección personal de lienzos extraídos con `extract-taste` reutilizables entre proyectos cuando no se aportan fuentes nuevas.
+_Avoid_: galería, librería de plantillas
+
+**Chequeo anti-slop**:
+Inspección mecánica en navegador sobre un prototipo visual que genera capturas y separa problemas técnicos de señales de salida genérica de IA antes de la crítica.
+_Avoid_: auditoría (reservada a `security-council`), linter de diseño, escaneo
+
 ## design-studio
 
 **Medio**:
