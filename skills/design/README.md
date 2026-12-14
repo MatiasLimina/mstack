@@ -36,6 +36,10 @@ pide una regla de ahí le gana a la referencia de oficio y al checklist.
 | [`design-studio/SKILL.md`](design-studio/SKILL.md) | El flujo del estudio: brief, referencias, direcciones, diseñadores en paralelo, crítica, elección y guardado. | El agente que corre `/design-studio`. |
 | [`design-studio/references/oficio.md`](design-studio/references/oficio.md) | El núcleo de oficio, para todo tipo de pantalla y medio: precedencia de fuentes, clichés visuales de la IA, plan en dos pasadas, fundamentos de jerarquía, superficies, tokens y estados, piso WCAG AA, microcopy sin relleno y las cuatro pruebas de calidad. | Los diseñadores y la crítica de `design-studio`, y `ui-polish`. |
 | [`design-studio/references/operacion.md`](design-studio/references/operacion.md) | Lo propio de las pantallas de operación (dashboards, paneles, herramientas): exploración del dominio, intención, expresión de datos, ficha de oficio y su lista de evitar. | Neon y los diseñadores, solo en esas pantallas. |
+| [`design-studio/references/presentacion.md`](design-studio/references/presentacion.md) | Lo propio de las pantallas de presentación (landings, portfolios, sitios, precios): la página como argumento, ritmo de scroll, composición asimétrica, tipografía display, hero y secciones sin grilla de tarjetas. | Los diseñadores y la crítica, solo en esas pantallas. |
+| [`design-studio/references/movimiento.md`](design-studio/references/movimiento.md) | El movimiento de toda interfaz interactiva: cuándo no animar, curvas, duraciones, respuesta al toque, un solo momento firma, interrupción y reducción de movimiento. | Los diseñadores y la crítica. |
+| [`design-studio/references/movil.md`](design-studio/references/movil.md) | Lo propio del medio móvil en diseño: pulgar, áreas seguras, patrones nativos de iOS y Android, hojas desde abajo, áreas táctiles, gestos del sistema y tipografía escalable. | Los diseñadores y la crítica, cuando el medio es móvil. |
+| [`design-studio/references/lentes.md`](design-studio/references/lentes.md) | El catálogo de las seis lentes (`distill`, `bolder`, `typeset`, `delight`, `clarify`, `harden`): síntomas, cambios, qué no romper y criterio de salida de cada una. | La crítica, que las receta, y los diseñadores, que las aplican. |
 | [`extract-taste/SKILL.md`](extract-taste/SKILL.md) | Cómo medir una referencia y armar el lienzo. | El agente que corre `extract-taste`. |
 | `extract-taste/measure.mjs` | Script que mide la referencia con un Chromium. | `extract-taste`, con Node 18+. |
 | `extract-taste/canvas/` | Plantilla del lienzo (`index.html` y `canvas.js`). | `extract-taste`, que la copia a la carpeta de salida. |
@@ -49,8 +53,10 @@ pide una regla de ahí le gana a la referencia de oficio y al checklist.
   skill instalada; después de editar, corré `.\scripts\sync.ps1`.
 - **Para cambiar el criterio visual**, editá un módulo de
   `design-studio/references/`: `oficio.md` (lo transversal; lo usan
-  `design-studio` y `ui-polish` a la vez) u `operacion.md` (solo
-  `design-studio`, en pantallas de operación). Cada tema tiene un único dueño:
+  `design-studio` y `ui-polish` a la vez), `operacion.md` o `presentacion.md`
+  (según el tipo de pantalla), `movimiento.md`, `movil.md` o `lentes.md` (solo
+  `design-studio`). Las cuatro últimas son guías propias del stack, sin bloque
+  Origen ni entrada en `NOTICE.md`. Cada tema tiene un único dueño:
   una regla vive en un solo módulo. Para un criterio técnico de código, editá
   `ui-polish/checklist.md`.
 - **No edites `extract-taste/measure.mjs` ni `extract-taste/canvas/`**: son

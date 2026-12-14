@@ -15,8 +15,18 @@ fundamentos que separan "se ve diseñado" de "se ve generado". Se usa en el paso
 
 Este núcleo es el único dueño de lo transversal. Los módulos hermanos de esta
 carpeta suman lo propio de un tipo de pantalla o de una disciplina y no repiten
-lo de acá; hoy, la [referencia de operación](operacion.md) para las **Pantallas
-de operación**.
+lo de acá:
+
+- [Referencia de operación](operacion.md): **Pantallas de operación**
+  (dashboards, admin, herramientas).
+- [Guía de presentación](presentacion.md): **Pantallas de presentación**
+  (landings, portfolios, sitios, precios).
+- [Guía de movimiento](movimiento.md): curvas, duraciones, respuesta al toque,
+  coreografía y reducción de movimiento, en toda interfaz interactiva.
+- [Guía móvil](movil.md): el **Medio** móvil (pulgar, áreas seguras, patrones
+  nativos, gestos).
+- [Catálogo de lentes](lentes.md): las seis **Lentes** que la crítica receta
+  para elevar una propuesta.
 
 ## Precedencia de fuentes
 
@@ -187,12 +197,9 @@ Se cumple sin anunciarlo, en todo diseño:
 - **Foco de teclado visible** en todo lo interactivo (`:focus-visible`), con
   contraste suficiente contra su entorno.
 - **Movimiento reducido respetado** (`prefers-reduced-motion`): lo que se mueve
-  sin que el usuario lo pida se apaga o pasa a un cambio de estado. El
-  movimiento: menos de 300 ms, curva ease-out, solo `transform` y `opacity`,
-  nunca `transition: all`, nada aparece desde `scale(0)` y nada animado en lo que
-  se repite cien veces por día. Un único momento orquestado rinde más que efectos
-  sueltos; el que responde a una acción (abrir, expandir, confirmar) es
-  bienvenido.
+  sin que el usuario lo pida se apaga o pasa a un cambio de estado. Curvas,
+  duraciones, coreografía y el resto del movimiento viven en la
+  [guía de movimiento](movimiento.md).
 - **Áreas de toque de 44×44 px** (40 como mínimo); si el control visible es más
   chico, extendelo con un pseudoelemento, sin que dos áreas se superpongan.
 - **Responsive hasta el ancho de teléfono**, sin scroll horizontal.
