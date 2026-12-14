@@ -8,8 +8,8 @@ de `docs/design/` solo lee `DESIGN.md`.
 | Skill | Para qué | Cuándo |
 |---|---|---|
 | [`design-studio`](design-studio/SKILL.md) | Tres diseñadores proponen en paralelo, con Gemini Neon de líder; elegís entre capturas y la ganadora queda en `docs/design/<slug>/`. | Desde `grill-with-docs`, cuando hay que decidir cómo se ve algo. |
-| [`extract-taste`](extract-taste/SKILL.md) | Mide una referencia visual y deja un lienzo con su gusto en `docs/design/taste/<fuente>/`. | Sola, o desde `design-studio` cuando le das referencias. |
-| [`learn-taste`](learn-taste/SKILL.md) | Vuelve reglas las correcciones de la sesión y las escribe en `docs/design/DESIGN.md`. | Al cerrar `design-studio`, o después de corregir diseño a mano. |
+| [`extract-taste`](extract-taste/SKILL.md) | Mide una referencia visual y deja un lienzo con su gusto en `docs/design/taste/<fuente>/`, o en tu Biblioteca de referencias (`~/.claude/design/taste-library/<fuente>/`) si lo pedís. | Sola, o desde `design-studio` cuando le das referencias. |
+| [`learn-taste`](learn-taste/SKILL.md) | Vuelve reglas las correcciones de la sesión y las escribe en `docs/design/DESIGN.md`, o en tu Gusto personal (`~/.claude/design/gusto-personal.md`) si valen para todos tus proyectos. | Al cerrar `design-studio`, o después de corregir diseño a mano. |
 | [`ui-polish`](ui-polish/SKILL.md) | Revisa la UI que cambió la rama, propone Observaciones P0-P3 y aplica el Pulido de las aprobadas. | Después de `implement` en un ticket de UI. |
 
 ## Cómo se conectan
@@ -28,6 +28,9 @@ design-studio ──→ docs/design/<slug>/ ──→ /learn-taste ──→ doc
 `docs/design/DESIGN.md` es la fuente de verdad del gusto del usuario: lo
 escribe solo `learn-taste`, y `design-studio` y `ui-polish` lo leen. Lo que
 pide una regla de ahí le gana a la referencia de oficio y al checklist.
+Fuera de los repos, en `~/.claude/design/` (ADR-0005, el sync no lo toca),
+viven el Gusto personal y la Biblioteca de referencias. Precedencia: brief
+explícito > `DESIGN.md` > Gusto personal > lienzos > oficio.
 
 ## Qué hace cada pieza
 

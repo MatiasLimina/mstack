@@ -1,12 +1,14 @@
 ---
 name: learn-taste
-description: Convierte las correcciones de diseño de una sesión en reglas, con su motivo, en docs/design/DESIGN.md. Propone cada regla y escribe solo las que aprobás.
+description: Convierte las correcciones de diseño de una sesión en reglas, con su motivo, en docs/design/DESIGN.md del proyecto o, si el gusto vale para todos tus proyectos, en tu gusto personal global (~/.claude/design/gusto-personal.md). Propone cada regla con su destino y escribe solo las que aprobás.
 disable-model-invocation: true
 ---
 
 <!-- Origen: emilkowalski/skills, skills/learn-taste @ 0f2e23b (MIT, Emil Kowalski). Ver NOTICE.md.
-     Cambios: traducida al español; destino único docs/design/DESIGN.md (se quitan
-     los destinos "skill del proyecto" y "chequeo de lint, test o restricción de tokens");
+     Cambios: traducida al español; destinos docs/design/DESIGN.md (por defecto) y
+     ~/.claude/design/gusto-personal.md (gusto personal global, ADR-0005) con la
+     misma estructura de secciones (se quitan los destinos "skill del proyecto" y
+     "chequeo de lint, test o restricción de tokens");
      solo la invoca el usuario (disable-model-invocation, como el original). -->
 
 # Aprender gusto
@@ -21,6 +23,26 @@ Hace UNA sola cosa: escribir reglas. Nunca cambia código de componentes y nunca
 2. **Nunca inventes un motivo.** Si el usuario no dio ninguno, proponé uno marcado como *inferido* y conseguí su confirmación antes de escribir. Un motivo equivocado es peor que ninguno: el próximo agente extiende el razonamiento a casos donde no aplica.
 3. **Proponé y frená.** Presentá todos los candidatos y escribí solo lo que el usuario apruebe. Una regla equivocada se repite en cada sesión futura, igual que el error.
 4. **Escribí para un agente que no estuvo acá.** Nada de "como hablamos" ni "la tarjeta de antes". Nombrá la clase de componente, el valor, el token, el archivo.
+5. **El proyecto primero.** Toda regla va por defecto a las reglas del proyecto. El gusto personal global se propone solo si el usuario dijo que la regla vale en todos sus proyectos, o si lo pide al aprobar. Nunca crees ni edites `~/.claude/design/gusto-personal.md` sin su aprobación explícita de ese destino.
+
+## Destinos y precedencia
+
+| Destino | Archivo | Cuándo |
+| --- | --- | --- |
+| Reglas del proyecto | `docs/design/DESIGN.md` del repo actual | Siempre, salvo que el usuario elija el global |
+| Gusto personal | `~/.claude/design/gusto-personal.md` | El usuario expresó alcance transversal ("en todos mis proyectos", "siempre que diseñe") o lo pide en la parada |
+
+Los dos archivos usan las mismas siete secciones y el mismo formato de entrada (Fase 4). El global vive fuera de cualquier repo y fuera de `~/.claude/skills/`, así que el sync de `mstack` nunca lo pisa (ADR-0005); su respaldo entre máquinas corre por cuenta del usuario.
+
+Cuando dos fuentes de gusto se contradicen, gana la primera de esta lista:
+
+1. El brief explícito del pedido.
+2. Las reglas del proyecto (`docs/design/DESIGN.md`).
+3. El gusto personal (`~/.claude/design/gusto-personal.md`).
+4. Los lienzos de referencia (`docs/design/taste/<fuente>/` o la biblioteca personal).
+5. Los módulos de oficio de `design-studio`.
+
+Por eso una regla del proyecto que contradice al gusto personal no es un error: es una excepción de ese proyecto. Escribila en `docs/design/DESIGN.md` y dejá el global como está.
 
 ## Flujo
 
@@ -52,16 +74,20 @@ Pasá cada corrección por este árbol:
 ¿Un agente nuevo que arma OTRO componente en este repo cometería el mismo error?
 ├── No (algo puntual: el color de esta campaña, el layout de esta página) → Descartada
 └── Sí
-    ├── ¿Ya la cubre una regla existente? Mirá docs/design/DESIGN.md, CLAUDE.md / AGENTS.md.
+    ├── ¿Ya la cubre una regla existente? Mirá docs/design/DESIGN.md, CLAUDE.md / AGENTS.md
+    │   y ~/.claude/design/gusto-personal.md (si existe).
     │   ├── Sí, y dice lo mismo → La regla falló. Reescribila más estricta
-    │   │   (un número, un token, "nunca") en vez de agregar un duplicado.
-    │   ├── Sí, y se contradice → Conflicto. Mostrá ambas; el usuario elige.
+    │   │   (un número, un token, "nunca") en el archivo donde está, en vez de agregar un duplicado.
+    │   ├── Sí, y se contradice → Conflicto. Mostrá ambas, con su archivo; el usuario elige.
+    │   │   Si la existente es global y la corrección vale solo acá, ofrecé la excepción
+    │   │   en el proyecto (ver precedencia) en lugar de cambiar el global.
     │   └── No → seguí
-    └── ¿El usuario dijo que aplica en todos lados, no solo acá? → Igual es una regla de este repo:
-        esta skill escribe solo en docs/design/DESIGN.md. Avisale que no llega a sus reglas globales.
+    └── ¿El usuario dijo que aplica en todos sus proyectos, no solo acá?
+        ├── Sí → candidata a destino global (gusto personal). Igual se propone y se frena.
+        └── No → destino del proyecto.
 ```
 
-**Criterio de cierre:** cada corrección de la Fase 1 termina como Descartada, Reescritura, Conflicto o una regla para generalizar.
+**Criterio de cierre:** cada corrección de la Fase 1 termina como Descartada, Reescritura, Conflicto o una regla para generalizar, y cada regla tiene destino: proyecto o global.
 
 ### Fase 3: Generalizar y encontrar el motivo
 
@@ -83,13 +109,15 @@ Después, el motivo. Usá el del usuario, con sus palabras, si lo dio. Si no, es
 
 **Criterio de cierre:** cada regla que queda tiene un nivel y un motivo marcado como del usuario o *inferido*.
 
-### Fase 4: Ubicarla en DESIGN.md
+### Fase 4: Ubicarla en su archivo
 
-El destino es siempre `docs/design/DESIGN.md` del repo, bajo la sección que corresponda: Superficies · Color · Tipografía · Espaciado y layout · Movimiento · Interacción · Texto. Si el archivo o la sección no existen, crealos.
+El destino es `docs/design/DESIGN.md` del repo o, si la regla es global, `~/.claude/design/gusto-personal.md`. En los dos, bajo la sección que corresponda: Superficies · Color · Tipografía · Espaciado y layout · Movimiento · Interacción · Texto. Si el archivo, su carpeta o la sección no existen, se crean en la Fase 6, solo si el usuario aprobó ese destino.
 
-Aunque una violación se pueda detectar buscando en el código (un valor prohibido, un hex crudo en vez de un token), la regla va igual como una línea en DESIGN.md. Esta skill no genera chequeos, tests ni restricciones de tokens.
+Una regla global no nombra tokens, archivos ni componentes de un repo: tiene que servir en un proyecto que todavía no existe. Escribila con valores y clases genéricas ("las superficies elevadas se separan con una sombra semitransparente, nunca con un borde sólido"). Si solo se puede escribir con un token del repo, es del proyecto.
 
-**Asegurate de que se lea.** Un DESIGN.md que ningún agente carga no cambia nada. Si ni `CLAUDE.md` ni `AGENTS.md` lo apuntan, proponé agregar esta línea a cualquiera de los dos que use el proyecto: `Antes de construir o cambiar UI, leé docs/design/DESIGN.md.`
+Aunque una violación se pueda detectar buscando en el código (un valor prohibido, un hex crudo en vez de un token), la regla va igual como una línea en su archivo. Esta skill no genera chequeos, tests ni restricciones de tokens.
+
+**Asegurate de que se lea.** Un DESIGN.md que ningún agente carga no cambia nada. Si ni `CLAUDE.md` ni `AGENTS.md` lo apuntan, proponé agregar esta línea a cualquiera de los dos que use el proyecto: `Antes de construir o cambiar UI, leé docs/design/DESIGN.md.` El gusto personal no necesita esa línea: las skills de diseño lo leen por su ruta fija.
 
 Formato de cada entrada:
 
@@ -109,16 +137,19 @@ Presentá el informe de abajo y frená.
 
 ### Fase 6: Escribir lo aprobado
 
-Escribí solo los ítems aprobados. Mostrá el diff resultante de `docs/design/DESIGN.md`. No toques código de componentes: si una regla nueva choca con código existente, reportalo y que el usuario decida.
+Escribí solo los ítems aprobados, cada uno en el destino aprobado. Mostrá el diff resultante de cada archivo que tocaste. Si `~/.claude/design/` no existe y el usuario aprobó una regla global, creá la carpeta y el archivo con un título `# Gusto personal` y solo las secciones que se usan. No toques código de componentes: si una regla nueva choca con código existente, reportalo y que el usuario decida.
 
 ## Formato de salida obligatorio
 
 ### Reglas a agregar
 
-| # | Dijiste | Regla | Por qué | Dónde |
-| --- | --- | --- | --- | --- |
-| 1 | "no, sombra semitransparente, no un borde" | Las superficies elevadas usan `shadow-raised`, nunca un borde sólido | Los bordes sólidos se ven planos y pesados; las sombras se adaptan a los dos temas | docs/design/DESIGN.md › Superficies |
-| 2 | Cambió `duration: 400` → `200` en `Dropdown.tsx` | Los dropdowns se abren en 200ms | *inferido:* 400ms se sentía lento en una superficie que se abre muchas veces al día | docs/design/DESIGN.md › Movimiento |
+| # | Dijiste | Regla | Por qué | Destino | Sección |
+| --- | --- | --- | --- | --- | --- |
+| 1 | "no, sombra semitransparente, no un borde" | Las superficies elevadas usan `shadow-raised`, nunca un borde sólido | Los bordes sólidos se ven planos y pesados; las sombras se adaptan a los dos temas | **Proyecto** · `docs/design/DESIGN.md` | Superficies |
+| 2 | Cambió `duration: 400` → `200` en `Dropdown.tsx` | Los dropdowns se abren en 200ms | *inferido:* 400ms se sentía lento en una superficie que se abre muchas veces al día | **Proyecto** · `docs/design/DESIGN.md` | Movimiento |
+| 3 | "nunca más texto centrado en párrafos, en ningún proyecto" | Los párrafos de más de una línea van alineados a la izquierda, nunca centrados | Un párrafo centrado se lee a saltos | **Global** · `~/.claude/design/gusto-personal.md` | Texto |
+
+Si una fila va al global, decí por qué en una línea debajo de la tabla, con la cita del usuario que pide el alcance transversal.
 
 ### Necesito tu respuesta
 
@@ -132,7 +163,7 @@ La regla existente, la corrección nueva y cuál conservarías.
 
 Una línea por corrección descartada y por qué, para que el usuario pueda revertirlo.
 
-Cerrá con: "Decí `escribí todo` o `escribí 1, 3`, y respondé las preguntas de arriba."
+Cerrá con: "Decí `escribí todo` o `escribí 1, 3` (para cambiar un destino: `escribí 2 en global` o `escribí 3 en proyecto`), y respondé las preguntas de arriba."
 
 Si la sesión no tuvo correcciones de gusto, decilo en una línea. Es un buen resultado, no un fallo.
 
@@ -142,5 +173,7 @@ Si la sesión no tuvo correcciones de gusto, decilo en una línea. Es un buen re
 | --- | --- |
 | `/learn-taste` | Sesión actual, flujo completo, frena en el informe |
 | `/learn-taste <sesiones>` | Lee también las transcripciones de las sesiones nombradas o de las N más recientes |
-| `escribí todo` / `escribí 1, 3` | Escribe los ítems aprobados del último informe |
+| `escribí todo` / `escribí 1, 3` | Escribe los ítems aprobados del último informe, cada uno en su destino |
+| `escribí 2 en global` / `escribí 3 en proyecto` | Escribe esos ítems cambiando su destino. Antes de escribir una regla en el global, reescribila sin tokens ni archivos del repo (Fase 4) y mostrala |
 | `/learn-taste prune` | Lee `docs/design/DESIGN.md` y propone fusionar duplicados, resolver contradicciones y endurecer reglas vagas. Misma regla de proponer y frenar |
+| `/learn-taste prune global` | Lo mismo sobre `~/.claude/design/gusto-personal.md`: además marca las reglas que nombran tokens o archivos de un repo y propone pasarlas a ese proyecto. Propone y frena; no toca el archivo sin aprobación |
