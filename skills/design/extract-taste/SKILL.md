@@ -1,13 +1,16 @@
 ---
 name: extract-taste
-description: 'Convierte una referencia visual (un sitio, imagen, video o app) en un lienzo con su gusto en código real: paleta, tipografías, escala, momento firma y elementos clave, para que un agente construya a partir de él. Usala cuando pidan extraer, capturar o estudiar un estilo, construir "al estilo de" algo, o cuando se construya con un lienzo que ya está en docs/design/taste/.'
+description: 'Convierte una referencia visual (un sitio, imagen, video o app) en un lienzo con su gusto en código real: paleta, tipografías, escala, momento firma y elementos clave, para que un agente construya a partir de él. Usala cuando pidan extraer, capturar o estudiar un estilo, construir "al estilo de" algo, guardar una referencia en tu biblioteca personal, o cuando se construya con un lienzo que ya está en docs/design/taste/ o en ~/.claude/design/taste-library/.'
 ---
 
 <!-- Origen: ibelick/skills/skills/extract-taste@354dab8 (MIT, Julien Thibeaut). Ver NOTICE.md.
      Cambios: cuerpo traducido al español; destino por defecto
      docs/design/taste/<fuente>/ en lugar de taste/ en la raíz; la sección
      "El lienzo" describe el comportamiento en vez de enlazar a create-canvas
-     (que no se copió). measure.mjs y canvas/ son idénticos al origen. -->
+     (que no se copió); segundo destino, a pedido, en la biblioteca personal
+     ~/.claude/design/taste-library/<fuente>/ (ADR-0005), con su descubrimiento
+     por encabezados y la copia a un proyecto sin la fuente. measure.mjs y
+     canvas/ son idénticos al origen. -->
 
 # Extract taste
 
@@ -24,6 +27,18 @@ docs/design/taste/<fuente>/canvas.js    copiado de canvas/, nunca se edita
 `docs/design/taste/` desde la raíz del repo, salvo que el usuario nombre otra carpeta. `<fuente>` es
 un slug corto de la fuente (`stripe-com`, `portada-x`). Si ya existe un lienzo para esa fuente, se
 actualiza en el lugar: conservá sus ids, nombres y posiciones.
+
+### Destino: proyecto o biblioteca personal
+
+| Destino | Carpeta del lienzo | Cuándo |
+| --- | --- | --- |
+| Proyecto (por defecto) | `docs/design/taste/<fuente>/` del repo actual | Siempre, salvo que el usuario pida otra cosa |
+| Biblioteca de referencias | `~/.claude/design/taste-library/<fuente>/` | Solo si el usuario lo pide ("guardalo en mi biblioteca", "para usarlo en otros proyectos") |
+
+La biblioteca es personal y vive fuera de cualquier repo y fuera de `~/.claude/skills/`, así que el
+sync de `mstack` nunca la pisa (ADR-0005). No hay archivo índice: cada lienzo se describe solo con su
+encabezado (ver "Construir con un gusto"). Guardar en la biblioteca no escribe nada en el repo
+actual. En el resto de esta skill, `<carpeta del lienzo>` es la del destino elegido.
 
 `M` = `node <esta carpeta>/measure.mjs`: Node 18+ y cualquier Chromium (Chrome, Edge, Brave,
 Chromium, o `CHROME_PATH`). **Sin ellos, hacé el trabajo igual** (ver "Sin Chrome") y decí qué
@@ -176,11 +191,13 @@ encabezado y el `<title>`.
   nombres y logos; nada más la usa: ni recortes en otras piezas ni otros archivos de imagen. Es obra
   ajena, guardada solo para comparar: **la fuente nunca se commitea**. Agregá un `.gitignore` al lado
   con `source.*`, y que el encabezado anote `source.<ext> is the reference: not committed, remove it
-  before sharing`.
+  before sharing`. En la biblioteca personal también: aunque esté fuera de git, la fuente y su
+  `.gitignore` se guardan igual, por si la carpeta termina dentro de un repo (un respaldo de dotfiles,
+  por ejemplo).
 
 ## 5. Chequear y comparar
 
-`M check docs/design/taste/<fuente>/index.html <tmp>` falla ante marcadores de posición; cantidad de
+`M check <carpeta del lienzo>/index.html <tmp>` falla ante marcadores de posición; cantidad de
 reglas y de piezas; reglas sin números, más largas que una línea o atadas a coordenadas; menos de 4
 valores; falta de una pieza Palette, Fonts, Type scale, Signature o Application; piezas más anchas
 que 720 salvo un Layout y una Signature de hasta 960; el mismo texto grande en dos piezas; archivos
@@ -197,23 +214,46 @@ Application no tiene fuente: chequeala contra las reglas, una por una.
 
 ## 6. Abrir y reportar
 
-Abrí `docs/design/taste/<fuente>/index.html` (`start` en Windows, `open` en macOS, `xdg-open` en
+Abrí `<carpeta del lienzo>/index.html` (`start` en Windows, `open` en macOS, `xdg-open` en
 Linux). Respondé en menos de 12 líneas: la ruta, la línea Feels, la paleta en una línea, las
 tipografías, las otras piezas, los swaps de fuentes, qué se leyó a ojo o no se pudo capturar, y el
-prompt para usarlo: `usá el gusto de docs/design/taste/<fuente> para construir …`.
+prompt para usarlo: `usá el gusto de <carpeta del lienzo> para construir …`.
 
-Si el repo tiene un `CLAUDE.md` o `AGENTS.md` sin una línea sobre `docs/design/taste/`, ofrecé (no
+Si el lienzo fue a la biblioteca personal, terminás acá: no ofrezcas editar `CLAUDE.md` ni
+`AGENTS.md`, porque el lienzo no es de este repo.
+
+Si fue al proyecto y el repo tiene un `CLAUDE.md` o `AGENTS.md` sin una línea sobre `docs/design/taste/`, ofrecé (no
 la escribas sin que te lo pidan) agregar: `Antes de trabajar en UI, leé el lienzo de
 docs/design/taste/<fuente>: sus valores de :root, las reglas del encabezado y las piezas de los
 tipos que el trabajo necesite.`
 
 ## Construir con un gusto
 
-Cuando un trabajo deba seguir un lienzo de `docs/design/taste/`: leé primero sus valores de `:root` y
+Cuando un trabajo deba seguir un lienzo de `docs/design/taste/` o de la biblioteca personal: leé primero sus valores de `:root` y
 su encabezado, después Palette, Fonts, Type scale y Signature, los elementos que el trabajo necesite
 y la pieza Application. Copiá el bloque de valores tal cual, reusá directamente el CSS de las piezas
 y respetá cada regla y cada Avoid. Donde el lienzo calle, elegí lo que elegiría la pieza
 Application. Nunca traigas el nombre, las palabras ni las imágenes de la fuente.
+
+Un lienzo es una referencia, no una regla: si choca con el brief del pedido, con
+`docs/design/DESIGN.md` del proyecto o con el gusto personal (`~/.claude/design/gusto-personal.md`),
+ganan ellos, en ese orden (ADR-0005).
+
+### Encontrar un lienzo en la biblioteca
+
+Cuando el usuario pide un gusto de su biblioteca sin nombrar la carpeta ("algo editorial de mi
+biblioteca"), listá `~/.claude/design/taste-library/*/index.html` y leé de cada uno solo el
+encabezado: las líneas `Feels`, `Rules` y `Avoid`. Elegí por ahí y mostrá al usuario la carpeta y su
+línea Feels antes de construir; si dos encajan igual, preguntá. No hay índice que mantener: el
+encabezado que escribe el paso 2 es la descripción.
+
+### Llevar un lienzo de la biblioteca a un proyecto
+
+Si el proyecto tiene que conservar el lienzo (para que lo lea otro agente o quede junto a un
+diseño), copiá a `docs/design/taste/<fuente>/` solo `index.html` y `canvas.js`: **nunca `source.*`
+ni el `.gitignore` de al lado**. La fuente es obra ajena y se queda en la biblioteca; la pieza
+`Source · …` de la copia queda sin su imagen, y es lo esperado. Copiar es una escritura en el repo:
+proponela y esperá el sí.
 
 ## Sin Chrome
 
