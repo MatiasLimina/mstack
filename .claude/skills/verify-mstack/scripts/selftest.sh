@@ -378,6 +378,11 @@ r=$(fresh_copy security-council-links)
 rm "$r/skills/security/security-council/formato.md"
 expect security-council-links "$r" 1 '^  skills/security/security-council/SKILL\.md:[0-9]+: nombra formato\.md pero skills/security/security-council/formato\.md no existe'
 
+# 15. learn-taste deja de nombrar la ruta fija del Gusto personal (ADR-0005).
+r=$(fresh_copy personal-design-path)
+sed -i 's#~/.claude/design/gusto-personal.md#docs/design/gusto-personal.md#g' "$r/skills/design/learn-taste/SKILL.md"
+expect personal-design-path "$r" 1 '^  skills/design/learn-taste/SKILL\.md: no nombra ~/\.claude/design/gusto-personal\.md'
+
 echo
 if [ $failures = 0 ]; then echo "SELFTEST: todos los escenarios ok"; exit 0
 else echo "SELFTEST: $failures escenario(s) mal"; exit 1; fi

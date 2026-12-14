@@ -498,6 +498,33 @@ check_retired_skills() {
   fi
 }
 
+# --- Chequeo 13: las skills de gusto nombran el estado personal de diseño --
+# ADR-0005: el Gusto personal y la Biblioteca de referencias viven por ruta
+# fija en ~/.claude/design/, fuera del sync. Si learn-taste o extract-taste
+# dejan de nombrar su ruta (o la cambian), escriben en otro lado y el resto de
+# las skills de diseño no lo encuentra. Si la skill no está en ROOT, pasa.
+# Formato: skill:ruta, separados por espacio.
+PERSONAL_DESIGN_PATHS="learn-taste:~/.claude/design/gusto-personal.md extract-taste:~/.claude/design/taste-library/"
+
+check_personal_design_paths() {
+  local out="" pair s want d f
+  for pair in $PERSONAL_DESIGN_PATHS; do
+    s="${pair%%:*}"; want="${pair#*:}"
+    d=$(skill_path "$s")
+    [ -z "$d" ] && continue
+    f="${d#$ROOT/}/SKILL.md"
+    tr -d '' < "$ROOT/$f" | grep -qF -- "$want"       || out="$out  $f: no nombra $want (ruta fija del estado personal de diseño, ADR-0005)"$'
+'
+  done
+  if [ -n "$out" ]; then
+    echo "FAIL estado personal de diseño (static-design):"
+    printf '%s' "$out"
+    fail
+  else
+    echo "PASS estado personal de diseño (static-design)"
+  fi
+}
+
 echo "verify-mstack check-static sobre $ROOT"
 check_layout
 check_foundation_clean
@@ -514,5 +541,6 @@ check_retired_models
 check_external_section
 check_readers
 check_retired_skills
+check_personal_design_paths
 [ $status = 0 ] && echo "RESULTADO: todo en verde" || echo "RESULTADO: hay chequeos en rojo"
 exit $status
