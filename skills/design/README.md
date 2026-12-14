@@ -47,10 +47,10 @@ pide una regla de ahí le gana a la referencia de oficio y al checklist.
 
 - **Editá acá, no en `~/.claude/skills/`.** El sync reemplaza entera cada
   skill instalada; después de editar, corré `.\scripts\sync.ps1`.
-- **Para cambiar el criterio visual** (qué cuenta como cliché, qué se pide en
-  dashboards), editá `oficio.md` o `dashboards.md`: los usan `design-studio`
-  y `ui-polish` a la vez. Para un criterio técnico de código, editá
-  `ui-polish/checklist.md`.
+- **Para cambiar el criterio visual**, editá `oficio.md` (qué cuenta como
+  cliché; lo usan `design-studio` y `ui-polish` a la vez) o `dashboards.md`
+  (solo `design-studio`, en pantallas de operación). Para un criterio técnico
+  de código, editá `ui-polish/checklist.md`.
 - **No edites `extract-taste/measure.mjs` ni `extract-taste/canvas/`**: son
   copias idénticas del origen. Si cambian, actualizá su bloque Origen y
   `NOTICE.md`.
