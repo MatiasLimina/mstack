@@ -6,23 +6,52 @@ trabajar.
 
 ## Skills
 
+Las skills viven en `skills/<categoría>/<skill>/` y se instalan planas en
+`~/.claude/skills/<skill>/` ([ADR-0004](docs/adr/0004-skills-por-categoria-en-repo-e-instalacion-plana.md)).
+Cada categoría tiene un `README.md` que explica qué agrupa.
+
+### Workflow
+
+El día a día: revisar cambios, consultar al council, abrir y vigilar PRs, y el modo OpenSpec. Carpeta: [`skills/workflow/`](skills/workflow/README.md).
+
 | Skill | Decí | Qué hace | Origen |
 |---|---|---|---|
 | `cross-loop` | "cross loop" | Revisa un cambio en loop, hasta que los dos agentes estén de acuerdo, con un revisor de otro proveedor que el del hilo: si el hilo es Claude revisa Gemini (Neon en MEDIUM y HIGH, Carbon en CRITICAL o cuando lo pedís); si es de otro proveedor revisa Opus. Más razonamiento y rondas en HIGH y CRITICAL. Sin fallback: si el revisor no está disponible, reporta el bloqueo. | Adaptada de `sol-loop` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `file-pr` | "abrí el PR" | Abre un PR con título y descripción concisos, sin secretos. | Adaptada de `file-pr` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `babysit-pr` | "vigilá el PR" | Vigila CI y reviews del PR hasta que esté listo para mergear. Incluye `pr-wait`. | Adaptada de `babysit-pr` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `council` | "council" | Convoca a Opus, Gemini y un tercer modelo a elección para revisar o dar feedback. Gemini es Carbon si revisa un cambio CRITICAL o de seguridad, y Neon para todo lo demás. Si no nombrás al tercero, te recomienda un modelo gratis de OpenCode (motivo y dos alternativas, según sus [fuentes](skills/workflow/council/fuentes.md)) y espera tu OK. | Adaptada de `council` ([tstack](https://github.com/t3dotgg/tstack)) |
-| `design-studio` | `/design-studio` | Explora un diseño (web, móvil, escritorio o imagen): Gemini Neon lidera, tres diseñadores proponen en paralelo (Neon, Opus y un modelo gratis de OpenCode que te recomienda, como el `council`) y elegís entre capturas. La ganadora queda en `docs/design/`. Si das referencias visuales (hasta 2), las mide con `extract-taste` antes de diseñar, y al cerrar te ofrece `/learn-taste` para volver reglas tus retoques. Los diseñadores siguen una referencia de oficio que frena los clichés visuales de la IA y, en pantallas de operación (dashboards, paneles, herramientas), una referencia de dashboards. Solo la invocás vos. | Propia, con referencias de `frontend-design` ([anthropics/skills](https://github.com/anthropics/skills)) e `interface-design` ([Dammyjay93](https://github.com/Dammyjay93/interface-design)) |
-| `ui-polish` | `/ui-polish` | Pule UI ya implementada, después de `implement` en tickets de UI: muestra una Revisión de UI con Observaciones P0-P3 (`archivo:línea` y arreglo propuesto) sobre los archivos de UI que cambió la rama o las rutas que nombres, sin tocar el código; espera que elijas y aplica el Pulido de las aprobadas, con tests y un único commit `style: pulir UI (#N)`. Web, móvil y escritorio. Respeta `docs/design/DESIGN.md` y usa la referencia de oficio de `design-studio`. A diferencia de `design-critique`, `accessibility-review` y `design-system`, que critican diseños y mockups, lee y arregla el código. Solo la invocás vos. | Adaptada de `audit` y `polish` ([pbakaus/impeccable](https://github.com/pbakaus/impeccable)) |
-| `security-council` | `/security-council` | Audita la seguridad de un sistema o consulta qué medidas tomar: Gemini Neon orquesta, Opus y Gemini Carbon auditan en paralelo y el reporte priorizado queda en `docs/security/` (ignorado por git si el repo es público). Solo la invocás vos. | Propia |
-| `golden-paths` | `/golden-paths` | Audita los flujos críticos de un repo existente (Inicial o Actualización), registra sus archivos dueños y governance en `docs/golden-paths/registry.json` y deja un plan de blindaje en 5 bloques en `docs/golden-paths/audit.md` listo para `to-spec`. Solo la invocás vos. | Propia |
-| `learn-taste` | `/learn-taste` | Convierte las correcciones de diseño de la sesión en reglas con su motivo y las escribe en `docs/design/DESIGN.md`. Propone cada regla y escribe solo las que aprobás; un motivo que no diste se marca como inferido y se confirma antes. Solo la invocás vos. | Adaptada de `learn-taste` ([emilkowalski/skills](https://github.com/emilkowalski/skills)) |
-| `extract-taste` | "extraé el gusto de `<fuente>`" | Convierte una referencia visual (URL, imagen, video o app) en un lienzo con su gusto: paleta, tipografías, escala, firma y piezas en código, con valores medidos y de 3 a 6 reglas con números. Queda en `docs/design/taste/<fuente>/`; la fuente nunca se commitea. | Adaptada de `extract-taste` ([ibelick/skills](https://github.com/ibelick/skills)) |
 | `full-send` | "full send" | Lleva el cambio solo hasta un PR mergeado: prueba, code-review, cross-loop, PR y vigilancia. | Adaptada de `full-send` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `full-stop` | "full stop" | Igual que `full-send`, pero deja el PR listo sin mergear. | Adaptada de `full-stop` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `opsx-orchestrator` | "opsx" | Modo orquestador OpenSpec (propose/apply/archive), opt-in para proyectos que usan `openspec/`. | Propia (antes vivía en el `CLAUDE.md` global) |
 | `leaving-pr-comments` | (automática) | Formatea los comentarios que un agente deja en GitHub en tu nombre. La usan `file-pr` y `babysit-pr`. | Adaptada de `leaving-pr-comments` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `unslop` | `/unslop` | Saca de un texto las marcas típicas de la escritura de IA. Solo la invocás vos. | Copia de `unslop` ([pstack](https://github.com/cursor/plugins/tree/main/pstack)) |
+
+### Diseño
+
+Explorar, medir, aprender y pulir diseño. Carpeta: [`skills/design/`](skills/design/README.md).
+
+| Skill | Decí | Qué hace | Origen |
+|---|---|---|---|
+| `design-studio` | `/design-studio` | Explora un diseño (web, móvil, escritorio o imagen): Gemini Neon lidera, tres diseñadores proponen en paralelo (Neon, Opus y un modelo gratis de OpenCode que te recomienda, como el `council`) y elegís entre capturas. La ganadora queda en `docs/design/`. Si das referencias visuales (hasta 2), las mide con `extract-taste` antes de diseñar, y al cerrar te ofrece `/learn-taste` para volver reglas tus retoques. Los diseñadores siguen una referencia de oficio que frena los clichés visuales de la IA y, en pantallas de operación (dashboards, paneles, herramientas), una referencia de dashboards. Solo la invocás vos. | Propia, con referencias de `frontend-design` ([anthropics/skills](https://github.com/anthropics/skills)) e `interface-design` ([Dammyjay93](https://github.com/Dammyjay93/interface-design)) |
+| `extract-taste` | "extraé el gusto de `<fuente>`" | Convierte una referencia visual (URL, imagen, video o app) en un lienzo con su gusto: paleta, tipografías, escala, firma y piezas en código, con valores medidos y de 3 a 6 reglas con números. Queda en `docs/design/taste/<fuente>/`; la fuente nunca se commitea. | Adaptada de `extract-taste` ([ibelick/skills](https://github.com/ibelick/skills)) |
+| `learn-taste` | `/learn-taste` | Convierte las correcciones de diseño de la sesión en reglas con su motivo y las escribe en `docs/design/DESIGN.md`. Propone cada regla y escribe solo las que aprobás; un motivo que no diste se marca como inferido y se confirma antes. Solo la invocás vos. | Adaptada de `learn-taste` ([emilkowalski/skills](https://github.com/emilkowalski/skills)) |
+| `ui-polish` | `/ui-polish` | Pule UI ya implementada, después de `implement` en tickets de UI: muestra una Revisión de UI con Observaciones P0-P3 (`archivo:línea` y arreglo propuesto) sobre los archivos de UI que cambió la rama o las rutas que nombres, sin tocar el código; espera que elijas y aplica el Pulido de las aprobadas, con tests y un único commit `style: pulir UI (#N)`. Web, móvil y escritorio. Respeta `docs/design/DESIGN.md` y usa la referencia de oficio de `design-studio`. A diferencia de `design-critique`, `accessibility-review` y `design-system`, que critican diseños y mockups, lee y arregla el código. Solo la invocás vos. | Adaptada de `audit` y `polish` ([pbakaus/impeccable](https://github.com/pbakaus/impeccable)) |
+
+### Seguridad
+
+Auditar la seguridad y blindar los flujos críticos. Carpeta: [`skills/security/`](skills/security/README.md).
+
+| Skill | Decí | Qué hace | Origen |
+|---|---|---|---|
+| `security-council` | `/security-council` | Audita la seguridad de un sistema o consulta qué medidas tomar: Gemini Neon orquesta, Opus y Gemini Carbon auditan en paralelo y el reporte priorizado queda en `docs/security/` (ignorado por git si el repo es público). Solo la invocás vos. | Propia |
+| `golden-paths` | `/golden-paths` | Audita los flujos críticos de un repo existente (Inicial o Actualización), registra sus archivos dueños y governance en `docs/golden-paths/registry.json` y deja un plan de blindaje en 5 bloques en `docs/golden-paths/audit.md` listo para `to-spec`. Solo la invocás vos. | Propia |
+
+### Fundación
+
+La cadena de arranque de un proyecto grande y vacío; el orden está más abajo, en Workflow. Carpeta: [`skills/foundation/`](skills/foundation/README.md).
+
+| Skill | Decí | Qué hace | Origen |
+|---|---|---|---|
 | `discovery-research` | "investiguemos el producto" | Fundación, paso opcional: investiga competidores (con `web-scraper`) y guía una Q&A sobre el producto antes de la KB. Deja el resultado en `discovery/`. | Adaptada de [Group-Active-IA/discovery-research](https://github.com/Group-Active-IA/discovery-research) |
 | `web-scraper` | "investigá este competidor: `<URL>`" | Saca de la URL de un competidor una nota con esquema fijo. La usa `discovery-research`. | Adaptada de [Group-Active-IA/web-scraper](https://github.com/Group-Active-IA/web-scraper) |
 | `kb-creator` | "armá la KB" | Fundación: arma la base de conocimiento del proyecto en `knowledge-base/`, el vocabulario en `GLOSSARY.md` y las decisiones como ADRs en `docs/adr/`. | Adaptada de [Group-Active-IA/kb-creator](https://github.com/Group-Active-IA/kb-creator) |
