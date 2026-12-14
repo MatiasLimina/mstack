@@ -516,7 +516,7 @@ check_no_tests() {
   fi
 }
 
-# --- Chequeo 13: las skills de gusto nombran el estado personal de diseño --
+# --- Chequeo: las skills de gusto nombran el estado personal (static-personal)
 # ADR-0005: el Gusto personal y la Biblioteca de referencias viven por ruta
 # fija en ~/.claude/design/, fuera del sync. Si learn-taste o extract-taste
 # dejan de nombrar su ruta (o la cambian), escriben en otro lado y el resto de
@@ -536,11 +536,66 @@ check_personal_design_paths() {
     fi
   done
   if [ -n "$out" ]; then
-    echo "FAIL estado personal de diseño (static-design):"
+    echo "FAIL estado personal de diseño (static-personal):"
     printf '%s' "$out"
     fail
   else
-    echo "PASS estado personal de diseño (static-design)"
+    echo "PASS estado personal de diseño (static-personal)"
+  fi
+}
+
+# --- Chequeo: guías de oficio y catálogo de lentes de design-studio (static-design)
+# Spec #109: references/ de design-studio tiene las cuatro guías hermanas del
+# núcleo y lentes.md define exactamente las seis lentes del glosario, cada una
+# como "## `verbo`" con sus cuatro secciones "### ...". Si design-studio no está
+# en ROOT, pasa.
+DESIGN_GUIDES="presentacion.md movimiento.md movil.md lentes.md"
+DESIGN_LENSES="distill bolder typeset delight clarify harden"
+LENS_SECTIONS="Síntomas|Cambios|Qué no romper|Criterio de salida"
+
+check_design_guides() {
+  local dir out="" g f rel
+  dir=$(skill_path design-studio)
+  if [ -n "$dir" ]; then
+    for g in $DESIGN_GUIDES; do
+      [ -f "$dir/references/$g" ] \
+        || out="$out  ${dir#"$ROOT"/}/references/$g: no existe"$'\n'
+    done
+    f="$dir/references/lentes.md"
+    rel="${f#"$ROOT"/}"
+    [ -f "$f" ] && out="$out$(tr -d '\r' < "$f" | L="$DESIGN_LENSES" S="$LENS_SECTIONS" F="$rel" awk '
+      BEGIN {
+        n = split(ENVIRON["L"], want, " "); for (i = 1; i <= n; i++) ok[want[i]] = 1
+        m = split(ENVIRON["S"], secs, "|"); f = ENVIRON["F"]
+      }
+      function close_lens(   j) {
+        if (cur == "") return
+        for (j = 1; j <= m; j++)
+          if (!has[secs[j]]) print "  " f ":" at ": la lente \047" cur "\047 no tiene \047### " secs[j] "\047"
+        delete has; cur = ""
+      }
+      /^## / {
+        close_lens()
+        if (match($0, /^## `[^`]+`$/)) {
+          cur = substr($0, 5, length($0) - 5); at = NR; seen[cur]++
+          if (!(cur in ok)) print "  " f ":" NR ": la lente \047" cur "\047 no está entre las seis (" ENVIRON["L"] ")"
+          else if (seen[cur] > 1) print "  " f ":" NR ": la lente \047" cur "\047 está repetida"
+        }
+        next
+      }
+      cur != "" && /^### / { has[substr($0, 5)] = 1 }
+      END {
+        close_lens()
+        for (i = 1; i <= n; i++) if (!(want[i] in seen)) print "  " f ": falta la lente \047" want[i] "\047"
+      }')"
+    [ -n "$out" ] && [ "${out: -1}" != $'\n' ] && out="$out"$'\n'
+  fi
+  if [ -n "$out" ]; then
+    echo "FAIL guías y lentes de design-studio (static-design):"
+    printf '%s' "$out"
+    fail
+  else
+    echo "PASS guías y lentes de design-studio (static-design)"
   fi
 }
 
@@ -562,5 +617,6 @@ check_readers
 check_retired_skills
 check_no_tests
 check_personal_design_paths
+check_design_guides
 [ $status = 0 ] && echo "RESULTADO: todo en verde" || echo "RESULTADO: hay chequeos en rojo"
 exit $status
