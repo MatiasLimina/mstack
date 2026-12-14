@@ -358,6 +358,11 @@ r=$(fresh_copy layout-duplicate-case)
 fake_skill "$r/skills/design/File-PR" File-PR
 expect layout-duplicate-case "$r" 1 "^  skill 'file-pr' repetida entre categorías: skills/design/File-PR y skills/workflow/file-pr"
 
+# 13i. Una carpeta oculta tampoco la salva: sync.ps1 la instala igual.
+r=$(fresh_copy layout-duplicate-hidden)
+fake_skill "$r/skills/.archivo/file-pr" file-pr
+expect layout-duplicate-hidden "$r" 1 "^  skill 'file-pr' repetida entre categorías: skills/\.archivo/file-pr y skills/workflow/file-pr"
+
 # 14. design-studio enlaza su referencia de dashboards y el archivo no existe: static-gates falla y nombra la línea.
 r=$(fresh_copy design-studio-links)
 rm "$r/skills/design/design-studio/dashboards.md"

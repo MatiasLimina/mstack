@@ -59,7 +59,7 @@ forbidden_hits() {
     skip && /-->/ { skip = 0 }'
 }
 
-# --- Chequeo 0: layout de dos niveles (static-layout) ----------------------
+# --- Chequeo de layout de dos niveles (static-layout): corre primero ------
 # ADR-0004: toda skill vive en skills/<categoría>/<skill>/. Las mismas reglas
 # con las que sync.ps1 aborta, para que el desvío falle antes del merge.
 check_layout() {
@@ -72,21 +72,21 @@ check_layout() {
   done < <(find "$ROOT/skills" -type f -name SKILL.md | sort)
   # Dentro de una categoría solo hay skills y archivos sueltos (su README.md):
   # una carpeta sin SKILL.md no se instala y queda huérfana.
-  local cat d
-  while IFS= read -r cat; do
-    [[ "$(basename "$cat")" =~ ^[a-z0-9][a-z0-9-]*$ ]] \
-      || out="$out  ${cat#$ROOT/}: nombre de categoría inválido (kebab-case minúscula: ^[a-z0-9][a-z0-9-]*\$)"$'\n'
-    while IFS= read -r d; do
-      [ -f "$d/SKILL.md" ] \
-        || out="$out  ${d#$ROOT/}: carpeta sin SKILL.md dentro de la categoría $(basename "$cat") (una categoría solo tiene skills y archivos sueltos)"$'\n'
-    done < <(find "$cat" -mindepth 1 -maxdepth 1 -type d | sort)
+  local category sub
+  while IFS= read -r category; do
+    [[ "$(basename "$category")" =~ ^[a-z0-9][a-z0-9-]*$ ]] \
+      || out="$out  ${category#$ROOT/}: nombre de categoría inválido (kebab-case minúscula: ^[a-z0-9][a-z0-9-]*\$)"$'\n'
+    while IFS= read -r sub; do
+      [ -f "$sub/SKILL.md" ] \
+        || out="$out  ${sub#$ROOT/}: carpeta sin SKILL.md dentro de la categoría $(basename "$category") (una categoría solo tiene skills y archivos sueltos)"$'\n'
+    done < <(find "$category" -mindepth 1 -maxdepth 1 -type d | sort)
   done < <(find "$ROOT/skills" -mindepth 1 -maxdepth 1 -type d | sort)
   # Instaladas planas, dos skills con el mismo nombre se pisan. Sin distinguir
-  # mayúsculas, como el destino en Windows (y como sync.ps1).
-  out="$out$(for d in "$ROOT"/skills/*/*/; do
-      [ -f "$d/SKILL.md" ] || continue
-      d="${d%/}"
-      printf '%s\t%s\n' "$(basename "$d" | tr '[:upper:]' '[:lower:]')" "${d#$ROOT/}"
+  # mayúsculas, como el destino en Windows (y como sync.ps1). Con find y no con
+  # un glob, para ver también las carpetas ocultas, como los pasos de arriba.
+  out="$out$(find "$ROOT/skills" -mindepth 3 -maxdepth 3 -type f -name SKILL.md | while IFS= read -r f; do
+      sub="$(dirname "$f")"
+      printf '%s\t%s\n' "$(basename "$sub" | tr '[:upper:]' '[:lower:]')" "${sub#$ROOT/}"
     done | sort | awk -F'\t' '
       { paths[$1] = ($1 in paths) ? paths[$1] " y " $2 : $2; n[$1]++ }
       END { for (k in n) if (n[k] > 1) print "  skill '\''" k "'\'' repetida entre categorías: " paths[k] }' | sort)"
