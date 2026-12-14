@@ -498,6 +498,21 @@ check_retired_skills() {
   fi
 }
 
+# --- Chequeo: sin pruebas dentro de skills/ (static-tests) -------------------
+# sync.ps1 copia cada skill entera al directorio instalado: las pruebas y sus
+# fixtures viven en tests/ de la raíz (spec #109), nunca bajo skills/.
+check_no_tests() {
+  local found
+  found=$(find "$ROOT/skills" \( -type d \( -name tests -o -name __tests__ -o -name fixtures \) \) -o \( -type f \( -name '*.test.*' -o -name '*.spec.*' \) \) 2>/dev/null | sed "s|^$ROOT/|  |" | sort)
+  if [ -n "$found" ]; then
+    echo "FAIL pruebas fuera de skills/ (static-tests): mové esto a tests/ en la raíz, el sync lo instalaría:"
+    printf '%s\n' "$found"
+    fail
+  else
+    echo "PASS pruebas fuera de skills/ (static-tests)"
+  fi
+}
+
 echo "verify-mstack check-static sobre $ROOT"
 check_layout
 check_foundation_clean
@@ -514,5 +529,6 @@ check_retired_models
 check_external_section
 check_readers
 check_retired_skills
+check_no_tests
 [ $status = 0 ] && echo "RESULTADO: todo en verde" || echo "RESULTADO: hay chequeos en rojo"
 exit $status

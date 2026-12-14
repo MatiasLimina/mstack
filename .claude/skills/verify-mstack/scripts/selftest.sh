@@ -378,6 +378,12 @@ r=$(fresh_copy security-council-links)
 rm "$r/skills/security/security-council/formato.md"
 expect security-council-links "$r" 1 '^  skills/security/security-council/SKILL\.md:[0-9]+: nombra formato\.md pero skills/security/security-council/formato\.md no existe'
 
+# 15. Una prueba o sus fixtures dentro de una skill: static-tests falla (el sync las instalaría).
+r=$(fresh_copy tests-in-skills)
+mkdir -p "$r/skills/design/design-studio/scripts/fixtures"
+touch "$r/skills/design/design-studio/scripts/anti-slop.test.mjs"
+expect tests-in-skills "$r" 1 '^  skills/design/design-studio/scripts/anti-slop\.test\.mjs$'
+
 echo
 if [ $failures = 0 ]; then echo "SELFTEST: todos los escenarios ok"; exit 0
 else echo "SELFTEST: $failures escenario(s) mal"; exit 1; fi
