@@ -2,8 +2,8 @@
 
 Las skills del día a día, después de la fundación: revisar un cambio,
 consultar a varios modelos, abrir y vigilar el PR, y llevar un cambio de punta
-a punta. El orden en que se encadenan está en la sección Workflow del
-[README principal](../../README.md).
+a punta. El orden en que se encadenan está en el diagrama de la sección
+`## Workflow` del [README principal](../../README.md), después del catálogo.
 
 | Skill | Para qué |
 |---|---|

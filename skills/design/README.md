@@ -1,8 +1,9 @@
 # Diseño
 
 Las skills para explorar cómo se ve algo, medir referencias, aprender el gusto
-del usuario y pulir la UI ya implementada. Todas escriben en `docs/design/`
-del proyecto donde corren.
+del usuario y pulir la UI ya implementada. Las tres primeras escriben en
+`docs/design/` del proyecto donde corren; `ui-polish` edita el código de UI y
+de `docs/design/` solo lee `DESIGN.md`.
 
 | Skill | Para qué | Cuándo |
 |---|---|---|
@@ -19,7 +20,7 @@ extract-taste ──→ lienzo (docs/design/taste/<fuente>/)
                        ▼
 design-studio ──→ docs/design/<slug>/ ──→ /learn-taste ──→ docs/design/DESIGN.md
      │                                                          │
-     └── oficio.md, dashboards.md ──────────┐                   │
+     └── oficio.md ─────────────────────────┐                   │
                                             ▼                   ▼
                                    ui-polish (checklist.md + oficio.md + DESIGN.md)
 ```

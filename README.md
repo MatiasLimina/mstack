@@ -48,7 +48,7 @@ Auditar la seguridad y blindar los flujos críticos. Carpeta: [`skills/security/
 
 ### Fundación
 
-La cadena de arranque de un proyecto grande y vacío; el orden está más abajo, en Workflow. Carpeta: [`skills/foundation/`](skills/foundation/README.md).
+La cadena de arranque de un proyecto grande y vacío; el orden está más abajo, en la subsección Fundación de la sección Workflow. Carpeta: [`skills/foundation/`](skills/foundation/README.md).
 
 | Skill | Decí | Qué hace | Origen |
 |---|---|---|---|
