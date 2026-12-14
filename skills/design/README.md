@@ -1,0 +1,71 @@
+# Diseño
+
+Las skills para explorar cómo se ve algo, medir referencias, aprender el gusto
+del usuario y pulir la UI ya implementada. Las tres primeras escriben en
+`docs/design/` del proyecto donde corren; `ui-polish` edita el código de UI y
+de `docs/design/` solo lee `DESIGN.md`.
+
+| Skill | Para qué | Cuándo |
+|---|---|---|
+| [`design-studio`](design-studio/SKILL.md) | Tres diseñadores proponen en paralelo, con Gemini Neon de líder; elegís entre capturas y la ganadora queda en `docs/design/<slug>/`. | Desde `grill-with-docs`, cuando hay que decidir cómo se ve algo. |
+| [`extract-taste`](extract-taste/SKILL.md) | Mide una referencia visual y deja un lienzo con su gusto en `docs/design/taste/<fuente>/`. | Sola, o desde `design-studio` cuando le das referencias. |
+| [`learn-taste`](learn-taste/SKILL.md) | Vuelve reglas las correcciones de la sesión y las escribe en `docs/design/DESIGN.md`. | Al cerrar `design-studio`, o después de corregir diseño a mano. |
+| [`ui-polish`](ui-polish/SKILL.md) | Revisa la UI que cambió la rama, propone Observaciones P0-P3 y aplica el Pulido de las aprobadas. | Después de `implement` en un ticket de UI. |
+
+## Cómo se conectan
+
+```
+extract-taste ──→ lienzo (docs/design/taste/<fuente>/)
+                       │
+                       ▼
+design-studio ──→ docs/design/<slug>/ ──→ /learn-taste ──→ docs/design/DESIGN.md
+     │                                                          │
+     └── oficio.md ─────────────────────────┐                   │
+                                            ▼                   ▼
+                                   ui-polish (checklist.md + oficio.md + DESIGN.md)
+```
+
+`docs/design/DESIGN.md` es la fuente de verdad del gusto del usuario: lo
+escribe solo `learn-taste`, y `design-studio` y `ui-polish` lo leen. Lo que
+pide una regla de ahí le gana a la referencia de oficio y al checklist.
+
+## Qué hace cada pieza
+
+| Archivo | Qué es | Quién lo lee |
+|---|---|---|
+| [`design-studio/SKILL.md`](design-studio/SKILL.md) | El flujo del estudio: brief, referencias, direcciones, diseñadores en paralelo, crítica, elección y guardado. | El agente que corre `/design-studio`. |
+| [`design-studio/oficio.md`](design-studio/oficio.md) | La referencia de oficio: clichés visuales de la IA que hay que evitar, el plan en dos pasadas y las cuatro pruebas de calidad. | Los diseñadores y la crítica de `design-studio`, y `ui-polish`. |
+| [`design-studio/dashboards.md`](design-studio/dashboards.md) | Reglas extra para pantallas de operación (dashboards, paneles, herramientas) y la ficha de oficio. | Neon y los diseñadores, solo en esas pantallas. |
+| [`extract-taste/SKILL.md`](extract-taste/SKILL.md) | Cómo medir una referencia y armar el lienzo. | El agente que corre `extract-taste`. |
+| `extract-taste/measure.mjs` | Script que mide la referencia con un Chromium. | `extract-taste`, con Node 18+. |
+| `extract-taste/canvas/` | Plantilla del lienzo (`index.html` y `canvas.js`). | `extract-taste`, que la copia a la carpeta de salida. |
+| [`learn-taste/SKILL.md`](learn-taste/SKILL.md) | Cómo proponer reglas con su motivo y escribir solo las aprobadas. | El agente que corre `/learn-taste`. |
+| [`ui-polish/SKILL.md`](ui-polish/SKILL.md) | El flujo de Revisión de UI y Pulido, con un único commit al final. | El agente que corre `/ui-polish`. |
+| [`ui-polish/checklist.md`](ui-polish/checklist.md) | Criterio técnico comprobable en el código (accesibilidad, performance, estados), por medio: web, móvil y escritorio. | `ui-polish`. |
+
+## Cómo modificarla
+
+- **Editá acá, no en `~/.claude/skills/`.** El sync reemplaza entera cada
+  skill instalada; después de editar, corré `.\scripts\sync.ps1`.
+- **Para cambiar el criterio visual**, editá `oficio.md` (qué cuenta como
+  cliché; lo usan `design-studio` y `ui-polish` a la vez) o `dashboards.md`
+  (solo `design-studio`, en pantallas de operación). Para un criterio técnico
+  de código, editá `ui-polish/checklist.md`.
+- **No edites `extract-taste/measure.mjs` ni `extract-taste/canvas/`**: son
+  copias idénticas del origen. Si cambian, actualizá su bloque Origen y
+  `NOTICE.md`.
+- **Las piezas derivadas** (`oficio.md`, `dashboards.md`, `checklist.md`,
+  `extract-taste`, `learn-taste`, `ui-polish`) tienen un bloque
+  `<!-- Origen: ... -->` y una entrada en [`NOTICE.md`](../../NOTICE.md).
+  Si cambiás qué se tomó del origen, actualizá el renglón "Cambios" del bloque.
+- **Enlaces.** Entre skills de esta carpeta usá links relativos
+  (`../design-studio/oficio.md`): funcionan igual en el repo y en la
+  instalación plana. Hacia otra categoría, como `council`, nombrá la ruta
+  instalada (`~/.claude/skills/council/fuentes.md`) en vez de un link
+  ([ADR-0004](../../docs/adr/0004-skills-por-categoria-en-repo-e-instalacion-plana.md)).
+- **Un archivo nuevo** va dentro de la carpeta de su skill, nunca suelto en
+  `design/`: lo suelto no se instala.
+- **Antes del PR**, corré los chequeos de `verify-mstack`: `check-static.sh`
+  verifica que existan los `.md` que enlazan `design-studio` y `ui-polish`.
+
+Este archivo es solo para navegar el repo: el sync no lo instala.
