@@ -83,7 +83,8 @@ Si no cumple ninguna, no se anima. No animes:
   la apertura del producto, la confirmación de la acción principal. Ese momento
   puede escalonar sus partes (30-60 ms entre elementos, no más de 4-5 pasos).
 - **Nada de entradas repetidas por bloque**: el fade con slide-up en cada
-  sección y el escalonado de cada lista son el cliché, no la firma.
+  sección, el escalonado de cada lista y la transición de hover en cada
+  tarjeta son el cliché, no la firma.
 - Lo que se mueve junto se mueve con la misma curva y la misma dirección. Dos
   curvas distintas en un mismo gesto se leen como desprolijidad.
 - La dirección tiene sentido: lo que se abre desde un botón crece desde ese
