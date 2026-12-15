@@ -92,6 +92,10 @@ _Avoid_: galería, librería de plantillas
 Inspección mecánica en navegador sobre un prototipo visual que genera capturas y separa problemas técnicos de señales de salida genérica de IA antes de la crítica.
 _Avoid_: auditoría (reservada a `security-council`), linter de diseño, escaneo
 
+**Diseño aprobado**:
+Carpeta cerrada por `design-studio` (`docs/design/<slug>/`) con el prototipo ganador, sus capturas, tokens y ficha de handoff, usada como referencia de fidelidad al implementar y pulir la UI.
+_Avoid_: mockup final, entrega, spec visual, handoff (como carpeta)
+
 ## design-studio
 
 **Medio**:
@@ -109,6 +113,10 @@ _Avoid_: dashboard (como término general), app UI
 **Pantalla de presentación**:
 Pantalla donde el usuario decide algo: landing, sitio, marketing, precios.
 _Avoid_: landing (como término general), página de marketing
+
+**Estudio profundo**:
+Corrida opt-in de `design-studio` en dos rondas: Ronda 1 explora tres direcciones divergentes y, tras la crítica visual y la elección o síntesis, Ronda 2 refina dos finalistas aplicando **Lentes**.
+_Avoid_: modo deep, modo a fondo, doble ronda
 
 ## ui-polish
 
