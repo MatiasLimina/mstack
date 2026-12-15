@@ -1,12 +1,57 @@
 #!/usr/bin/env bash
 # Chequeos estáticos de mstack. No corre agentes ni toca la red.
 #
-# Uso:   bash check-static.sh [ROOT]
+# Uso:   bash check-static.sh [--check NOMBRE] [ROOT]
+#        bash check-static.sh --list-checks
 #        ROOT = raíz de un checkout de mstack (default: el repo que contiene este script).
+#        --check NOMBRE corre solo ese chequeo (sin la opción, corren todos).
+#        --list-checks imprime los nombres de chequeo, uno por línea, y termina.
 # Salida: un bloque PASS/FAIL por chequeo, con archivo:línea de cada problema.
-# Exit:   0 si todo pasa, 1 si falla algún chequeo, 2 si ROOT no es un checkout de mstack.
+# Exit:   0 si todo pasa, 1 si falla algún chequeo, 2 si ROOT no es un checkout
+#         de mstack o el uso es inválido (como un nombre de chequeo desconocido).
 
 set -u
+
+# Los chequeos, en el orden en que corren: "nombre función" por línea. El
+# nombre es el que elige --check y el que declara cada escenario de
+# selftest.sh; no cambia el texto de las líneas PASS/FAIL. Para sumar un
+# chequeo: escribí su función más abajo, sumala acá con un nombre nuevo y
+# sumale un escenario en selftest.sh que lo nombre.
+CHECKS="
+static-layout     check_layout
+static-foundation check_foundation_clean
+static-names      check_names
+static-derived    check_derived
+static-readme     check_readme_rows
+static-gates      check_gates
+static-links      check_links
+static-models     check_retired_models
+static-external   check_external_section
+static-reader     check_readers
+static-skills     check_retired_skills
+static-tests      check_no_tests
+static-personal   check_personal_design_paths
+static-design     check_design_guides
+"
+CHECK_NAMES=(); CHECK_FUNCS=()
+while read -r n f; do
+  [ -n "$n" ] && { CHECK_NAMES+=("$n"); CHECK_FUNCS+=("$f"); }
+done <<< "$CHECKS"
+unset n f
+
+is_check() { local n; for n in "${CHECK_NAMES[@]}"; do [ "$n" = "$1" ] && return 0; done; return 1; }
+
+ONLY=""
+case "${1:-}" in
+  --list-checks) printf '%s\n' "${CHECK_NAMES[@]}"; exit 0 ;;
+  --check)
+    ONLY="${2:-}"
+    if ! is_check "$ONLY"; then
+      echo "ERROR: chequeo desconocido: '$ONLY'; nombres válidos: ${CHECK_NAMES[*]}" >&2
+      exit 2
+    fi
+    shift 2 ;;
+esac
 
 ROOT="${1:-$(git -C "$(dirname "$0")" rev-parse --show-toplevel)}"
 ROOT="${ROOT%/}"
@@ -352,8 +397,9 @@ check_gates() {
   fi
 }
 
-# --- Chequeos de enlaces: los .md que enlaza una skill existen --------
-# Parte de static-gates. Cuenta los links Markdown relativos a un .md, como
+# --- Chequeos de enlaces (static-links): los .md que enlaza una skill existen
+# Sus líneas dicen "(static-gates)", de antes de tener nombre propio, pero se
+# eligen con static-links. Cuentan los links Markdown relativos a un .md, como
 # [fuentes.md](fuentes.md) o (formato.md#relevamiento), en cada .md de la
 # carpeta de la skill y de sus subcarpetas. Un link roto deja a la skill sin su documento: al
 # council, sin las fuentes del tercer asiento; a golden-paths y a
@@ -401,6 +447,15 @@ check_sibling_links() {
   else
     echo "PASS $label (static-gates)"
   fi
+}
+
+# static-links: los enlaces de cada skill que tiene documentos hermanos.
+check_links() {
+  check_sibling_links council "fuentes del council"
+  check_sibling_links golden-paths "enlaces de golden-paths"
+  check_sibling_links ui-polish "enlaces de ui-polish"
+  check_sibling_links design-studio "enlaces de design-studio"
+  check_sibling_links security-council "enlaces de security-council"
 }
 
 # --- Chequeo 9: ninguna skill nombra un modelo fuera de uso ----------------
@@ -653,23 +708,9 @@ check_design_guides() {
 }
 
 echo "verify-mstack check-static sobre $ROOT"
-check_layout
-check_foundation_clean
-check_names
-check_derived
-check_readme_rows
-check_gates
-check_sibling_links council "fuentes del council"
-check_sibling_links golden-paths "enlaces de golden-paths"
-check_sibling_links ui-polish "enlaces de ui-polish"
-check_sibling_links design-studio "enlaces de design-studio"
-check_sibling_links security-council "enlaces de security-council"
-check_retired_models
-check_external_section
-check_readers
-check_retired_skills
-check_no_tests
-check_personal_design_paths
-check_design_guides
+for i in "${!CHECK_NAMES[@]}"; do
+  [ -z "$ONLY" ] || [ "$ONLY" = "${CHECK_NAMES[$i]}" ] || continue
+  "${CHECK_FUNCS[$i]}"
+done
 [ $status = 0 ] && echo "RESULTADO: todo en verde" || echo "RESULTADO: hay chequeos en rojo"
 exit $status
