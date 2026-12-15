@@ -27,6 +27,24 @@ if [ -z "$FOUNDATION" ] || [ -z "$READERS" ]; then
   exit 2
 fi
 
+# Nombres de chequeo, del propio check-static (--list-checks), para el control
+# de cobertura del final: todo chequeo necesita un escenario que lo apunte.
+ALL_CHECKS=$(bash "$HERE/check-static.sh" --list-checks | tr -d '\r')
+if [ -z "$ALL_CHECKS" ]; then
+  echo "ERROR: check-static.sh --list-checks no devolvió ningún chequeo" >&2
+  exit 2
+fi
+COVERED=""   # los CHECK que apuntó cada expect; "todos" no cubre ninguno puntual
+
+# uncovered_checks CHECKS APUNTADOS: imprime, uno por línea, cada chequeo de
+# CHECKS (separados por espacios o líneas) que no aparece en APUNTADOS (separados por espacios).
+uncovered_checks() {
+  local c
+  for c in $1; do
+    case " $2 " in *" $c "*) ;; *) echo "$c" ;; esac
+  done
+}
+
 # Copia limpia de lo que lee check-static: skills/, .claude/skills/, NOTICE.md,
 # README.md y config/CLAUDE.md.
 fresh_copy() {
@@ -68,6 +86,7 @@ add_fake_foundation() {
 expect() {
   local name="$1" root="$2" check="$3" want="$4" got output re ok=1 args=()
   shift 4
+  COVERED="$COVERED $check"
   [ "$check" = todos ] || args=(--check "$check")
   output=$(bash "$HERE/check-static.sh" "${args[@]}" "$root" 2>&1); got=$?
   [ -n "$OUT" ] && printf '%s\nexit=%s\n' "$output" "$got" > "$OUT/selftest-$name.txt"
@@ -461,6 +480,28 @@ awk '/^## `harden`$/ { h = 1 } h && /^### Criterio de salida$/ { next } { print 
   "$r/skills/design/design-studio/references/lentes.md" > "$r/lentes.tmp" \
   && mv "$r/lentes.tmp" "$r/skills/design/design-studio/references/lentes.md"
 expect design-lenses-section "$r" static-design 1 "^  skills/design/design-studio/references/lentes\.md:[0-9]+: la lente 'harden' no tiene '### Criterio de salida'"
+
+# 18. El control de cobertura detecta y nombra un chequeo sin escenario: la
+# lista real de --list-checks más uno inventado, contra los chequeos apuntados.
+got=$(uncovered_checks "$ALL_CHECKS static-fantasma" "$COVERED")
+if [ "$got" = static-fantasma ]; then
+  echo "ok   coverage-missing"
+else
+  echo "MAL  coverage-missing: esperaba que el control nombrara solo static-fantasma, nombró: '$got'"
+  failures=$((failures + 1))
+fi
+
+# 19. Cobertura: cada chequeo de --list-checks tiene al menos un escenario que
+# lo apunta. Si sumás un chequeo, sumale un expect con su nombre.
+missing=$(uncovered_checks "$ALL_CHECKS" "$COVERED")
+if [ -z "$missing" ]; then
+  echo "ok   coverage"
+else
+  for c in $missing; do
+    echo "MAL  coverage: el chequeo $c no tiene ningún escenario que lo apunte"
+    failures=$((failures + 1))
+  done
+fi
 
 echo
 if [ $failures = 0 ]; then echo "SELFTEST: todos los escenarios ok"; exit 0
