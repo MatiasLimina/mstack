@@ -8,19 +8,27 @@ disable-model-invocation: true
 
 Un estudio de diseño de tres miembros que produce **prototipos descartables**
 para que el usuario elija. Esta sesión escribe solo en dos lugares: la
-carpeta de corrida (se crea en el paso 1, para los lienzos de referencia, y
-la reutilizan los pasos siguientes) y `docs/design/<slug>/` (paso 8). El
-código de la app queda intacto: la ganadora se implementa después por el
-flujo normal (spec → tickets → implement).
+carpeta de corrida (se crea en el paso 1, para los lienzos de referencia, los
+assets y las opciones, y la reutilizan los pasos siguientes) y
+`docs/design/<slug>/`, el **Diseño aprobado** (paso 8). El código de la app
+queda intacto: la ganadora se implementa después por el flujo normal (spec →
+tickets → implement). El **Gusto personal** y la **Biblioteca de referencias**
+(`~/.claude/design/`, ADR-0005) se leen, nunca se escriben.
 
 ## Reglas que valen en todos los pasos
 
 - **Rutas absolutas, no archivos pegados.** Los diseñadores son de otros
-  proveedores y no cargan plugins: leen las referencias (`references/oficio.md`,
-  `references/operacion.md`, lienzos, `docs/design/DESIGN.md`) por su ruta absoluta.
-  Todo brief a un delegado lleva esas rutas.
-- **Lo que el brief pide explícitamente le gana a la lista de clichés** de la
-  referencia de oficio: ni se corrige ni se marca en la crítica.
+  proveedores y no cargan plugins: leen los módulos de oficio, los lienzos,
+  `docs/design/DESIGN.md`, `~/.claude/design/gusto-personal.md`, las capturas
+  y los reportes por su ruta absoluta. Todo brief a un delegado lleva esas
+  rutas.
+- **Precedencia de fuentes**: la del [núcleo de oficio](references/oficio.md)
+  (brief explícito > `docs/design/DESIGN.md` > **Gusto personal** > lienzos de
+  referencia > módulos de oficio). Lo que el brief pide explícitamente le gana
+  a la lista de clichés: ni se corrige ni se marca en la crítica.
+- **Ritmo**: una ronda por defecto. El [Estudio profundo](#estudio-profundo)
+  (dos rondas) corre solo si el usuario lo pide ("a fondo", "profundo", "en 2
+  rondas").
 
 ## Miembros
 
@@ -37,9 +45,10 @@ flujo normal (spec → tickets → implement).
 - Gemini va siempre por `antigravity`, nunca por `opencode`.
 - El tercer diseñador viene de OpenCode para sumar un ángulo de otra familia
   de modelos.
-- **Neon lidera con lo que escribe**: el brief y la crítica. La orquestación
-  (lanzar delegados, renderizar, mostrar) la hace esta sesión, porque un
-  delegado no puede lanzar otros delegados.
+- **Neon lidera con lo que escribe**: el brief, la crítica y el mini-brief de
+  Ronda 2. La orquestación (lanzar delegados, generar assets, correr el
+  **Chequeo anti-slop**, mostrar) la hace esta sesión, porque un delegado no
+  puede lanzar otros delegados.
 
 ## Disponibilidad
 
@@ -74,7 +83,7 @@ caso usá ese, sin recomendar. Si no, recomendale uno:
 
 ## 1. Detectar el medio y el tipo de pantalla
 
-Leé el pedido y el repo para decidir el **medio**:
+Leé el pedido y el repo para decidir el **Medio**:
 
 | Medio | Señales |
 |---|---|
@@ -85,34 +94,57 @@ Leé el pedido y el repo para decidir el **medio**:
 
 Si las señales se contradicen o no hay ninguna, preguntale al usuario el medio.
 
-Decidí también el **tipo de pantalla**, independiente del medio:
+Decidí también el **Tipo de pantalla**, independiente del medio:
 
 | Tipo de pantalla | Señales |
 |---|---|
 | operación | dashboard, panel de admin, herramienta, pantalla de configuración, interfaz de datos: el usuario viene a completar una tarea |
-| presentación | landing, sitio, marketing, precios: el usuario viene a decidir algo |
+| presentación | landing, sitio, portfolio, marketing, precios: el usuario viene a decidir algo |
 
 Si el pedido mezcla los dos o no alcanza para decidir, preguntale al
-usuario. Solo las **pantallas de operación** usan la
-[referencia de operación](references/operacion.md)
-(`references/operacion.md`); en una **pantalla de presentación** no se
-aplica. Si el pedido trae pantallas de los dos tipos, la referencia vale solo
-para las de operación.
+usuario. Si trae pantallas de los dos tipos, cada especialista vale solo para
+las suyas.
 
-Buscá también el **design system** del proyecto (tokens, config de Tailwind,
-variables CSS, librería de componentes, tema). Lo que encuentres es una
-restricción del brief. Juntá además las referencias y las direcciones que el
-usuario haya dado al invocar la skill.
+### Módulos de oficio
+
+Con el medio y el tipo, fijá los **módulos de oficio** de la corrida. Todo
+paso que diga "los módulos de oficio" pasa estas rutas absolutas:
+
+| Módulo | Va cuando |
+|---|---|
+| [Núcleo de oficio](references/oficio.md) | siempre |
+| [Movimiento e interacción](references/movimiento.md) | medio web, móvil o escritorio |
+| [Operación](references/operacion.md) | pantalla de operación |
+| [Presentación](references/presentacion.md) | pantalla de presentación |
+| [Móvil](references/movil.md) | medio móvil |
+
+El [catálogo de Lentes](references/lentes.md) no es un módulo de diseño: va
+en la crítica (paso 5), en el mini-brief y la Ronda 2 del Estudio profundo y
+en los retoques que nombran **Lentes** (paso 7).
+
+### Fuentes de gusto y referencias
+
+Buscá el **design system** del proyecto (tokens, config de Tailwind,
+variables CSS, librería de componentes, tema): es una restricción del brief.
+Anotá la ruta absoluta de `docs/design/DESIGN.md` y de
+`~/.claude/design/gusto-personal.md` si existen. Juntá además las referencias
+y las direcciones que el usuario haya dado al invocar la skill.
 
 Creá siempre la **carpeta de corrida** fuera del repo (el scratchpad de la
 sesión si existe; si no, el directorio temporal del sistema), con una
 subcarpeta por diseñador: `opus/`, `opencode/`, `neon/`. La usan los lienzos
-de abajo y el paso 4, aunque no haya referencias que medir.
+de abajo, los assets y el paso 4, aunque no haya referencias que medir.
+
+Si el usuario no dio URLs ni imágenes, listá los lienzos de la **Biblioteca
+de referencias** (`~/.claude/design/taste-library/*/index.html`): si hay,
+pasan a Neon en el paso 2. Si nombra un lienzo de su biblioteca, usalo tal
+cual, con su ruta absoluta, sin volver a extraer.
 
 ### Medir las referencias visuales
 
 Si el usuario dio referencias visuales (una URL o una imagen), medilas antes
-del brief, **hasta 2**: si dio más, preguntale cuáles dos usar.
+del brief, **hasta 2**: si dio más, preguntale cuáles dos usar. Esas fuentes
+reemplazan la propuesta desde la biblioteca.
 
 `<fuente>` es el slug corto de la referencia, como lo define
 [extract-taste](../extract-taste/SKILL.md): en kebab-case, el host de la URL
@@ -121,8 +153,9 @@ sin `www` y con los puntos como guiones (`https://www.stripe.com/` →
 
 Por cada referencia:
 
-- Si ya hay un lienzo de esa fuente en `docs/design/taste/<fuente>/`,
-  reutilizalo sin volver a extraer, y anotá su ruta absoluta.
+- Si ya hay un lienzo de esa fuente en `docs/design/taste/<fuente>/` o en
+  `~/.claude/design/taste-library/<fuente>/`, reutilizalo sin volver a
+  extraer, y anotá su ruta absoluta.
 - Si no, corré extract-taste sobre la fuente con la carpeta de salida
   `<carpeta de corrida>/taste/` en lugar del `docs/design/taste/` por
   defecto: el lienzo queda en `<carpeta de corrida>/taste/<fuente>/` y su
@@ -142,22 +175,26 @@ imagen) se reporta y se sigue con las demás; no frena la sesión.
 Lanzá a Neon con `delegate_task` (rol `design`, repo de solo lectura) para que
 escriba el **brief**. Pasale:
 
-- el pedido, el medio y el tipo de pantalla;
+- el pedido, el medio, el tipo de pantalla y el ritmo;
 - el design system (rutas, no archivos pegados), las referencias y las
   direcciones del usuario;
-- la ruta absoluta de `docs/design/DESIGN.md` si existe (las reglas de gusto
-  del repo): el brief lo trata como una restricción más;
+- las rutas absolutas de `docs/design/DESIGN.md` y de
+  `~/.claude/design/gusto-personal.md`, si existen: el brief las trata como
+  restricciones, con la precedencia de las reglas de arriba;
 - la ruta absoluta de cada `index.html` de los lienzos de referencias, si hay
   (Neon lee primero sus valores de `:root` y su encabezado);
-- solo en pantallas de operación, la ruta absoluta de
-  [`references/operacion.md`](references/operacion.md).
+- si no hay referencias del usuario, la lista de lienzos de la **Biblioteca de
+  referencias**: Neon lee solo el encabezado de cada uno (`Feels`, `Rules`,
+  `Avoid`) y propone hasta dos afines al pedido, o ninguno si no encajan;
+- los módulos de oficio.
 
 El brief cubre:
 
 - Público, objetivo y tono.
-- Restricciones: design system, `docs/design/DESIGN.md` si existe, marca,
-  accesibilidad, idioma del contenido.
-- Si hay lienzos de referencias, qué toma cada dirección de ellos (valores,
+- Restricciones: design system, `docs/design/DESIGN.md` y **Gusto personal**
+  si existen, marca, accesibilidad, idioma del contenido.
+- Si hay lienzos de referencias (medidos o propuestos desde la biblioteca,
+  con el motivo de cada propuesta), qué toma cada dirección de ellos (valores,
   reglas o piezas); el contenido, el nombre y las imágenes de la fuente nunca.
 - Pantallas: las que nombra el pedido, máximo 3. Si el pedido es amplio
   ("diseñame la app"), Neon elige las 2 o 3 más representativas y lo dice.
@@ -169,134 +206,187 @@ El brief cubre:
   una frase de estilo más 2-3 decisiones concretas (paleta, tipografía, densidad,
   layout). Las direcciones que dio el usuario se respetan tal cual; Neon
   completa solo las libres.
+- **Assets** (opcional, medio web, móvil o escritorio): hasta 3 imágenes que
+  el pedido necesite (fotografía editorial, texturas, ilustración compleja),
+  cada una con nombre de archivo, prompt y si es compartida o de una
+  dirección. Íconos y geometría limpia quedan en SVG; no van acá.
 
 ## 3. Parada del brief
 
-Mostrale al usuario un resumen del brief: medio y tipo de pantalla detectados
-(y la exploración del dominio, si es de operación), restricciones (con las
-referencias medidas y si existe `docs/design/DESIGN.md`), pantallas y la
-dirección de cada diseñador, más la recomendación del diseñador de OpenCode
-si hace falta. Esperá su OK al brief y al diseñador. Si cambia o reemplaza
-una dirección, o elige otro modelo, actualizá y seguí sin volver a parar.
-Esta es la única parada antes de diseñar.
+Mostrale al usuario un resumen del brief: medio, tipo de pantalla y ritmo
+detectados (y la exploración del dominio, si es de operación), restricciones
+(con las referencias medidas, los lienzos propuestos desde la biblioteca y si
+existen `docs/design/DESIGN.md` y el **Gusto personal**), pantallas, la
+dirección de cada diseñador y los assets, más la recomendación del diseñador
+de OpenCode si hace falta. Esperá su OK al brief y al diseñador. Si acepta,
+cambia o descarta un lienzo propuesto, cambia o reemplaza una dirección o un
+asset, o elige otro modelo, actualizá y seguí sin volver a parar. Esta es la
+única parada antes de diseñar.
 
 ## 4. Diseño en paralelo
 
 Usá la carpeta de corrida que creaste en el paso 1, con sus subcarpetas
-`opus/`, `opencode/` y `neon/`; no crees otra.
+`opus/`, `opencode/` y `neon/`; no crees otra. Si el brief declara assets,
+generalos antes de lanzar a nadie, como dice [Assets](#assets).
 
 Lanzá los tres con `delegate_task` en paralelo, cada uno con el brief completo,
-su dirección, la ruta absoluta de su subcarpeta, la ruta absoluta de la
-[referencia de oficio](references/oficio.md) (`references/oficio.md`), las
-rutas absolutas de los lienzos de referencias y de `docs/design/DESIGN.md` si
-existen, y estas reglas:
+su dirección, la ruta absoluta de su subcarpeta, los módulos de oficio, las
+rutas absolutas de los lienzos de referencias, de `docs/design/DESIGN.md` y
+del **Gusto personal** si existen, la lista de assets de su subcarpeta, y
+estas reglas:
 
 - El repo es de solo lectura. Escribe únicamente en su subcarpeta.
-- Trabaja en dos pasadas, como dice la referencia de oficio: primero escribe su
+- Trabaja en dos pasadas, como dice el núcleo de oficio: primero escribe su
   plan (paleta, tipografía y layout), lo revisa contra la lista de clichés y
   recién después construye.
 - Si hay lienzos, lee primero los valores de `:root` y el encabezado de cada
   `index.html`, después las piezas que su pantalla necesite, y respeta sus
   reglas y sus `Avoid`, como pide la sección "Construir con un gusto" de
   [extract-taste](../extract-taste/SKILL.md). Nunca copia el nombre, las
-  palabras ni las imágenes de la fuente. `docs/design/DESIGN.md` y el brief le
-  ganan al lienzo si se contradicen.
-- En pantallas de operación, lee también la
-  [referencia de operación](references/operacion.md) (pasale su ruta absoluta) y suma
-  la ficha de oficio a su `decisiones.md`. En pantallas de presentación no
-  la lee.
+  palabras ni las imágenes de la fuente.
+- Usa los assets por su ruta relativa `assets/<archivo>`; no dibuja en SVG lo
+  que un asset ya resuelve.
 - Entrega según el medio:
   - **web**: `opcion.html` autocontenido (CSS y JS inline, sin dependencias
-    remotas salvo fuentes), con layout responsive.
+    remotas salvo fuentes; los assets de `assets/` sí), con layout
+    responsive.
   - **móvil**: `opcion.html` con las pantallas lado a lado, cada una dentro de
     un marco de teléfono de 390 px de ancho.
   - **escritorio**: `opcion.html` con las pantallas dentro de un marco de
     ventana (barra de título y controles del sistema operativo del proyecto).
   - **imagen**: ver [Imágenes](#imágenes).
-- Una nota `decisiones.md` de 5-10 líneas: paleta, tipografía, layout y cómo
-  interpretó su dirección. Suma el plan revisado y lo que cambió al revisarlo
-  contra la lista de clichés. En pantallas de operación suma además la **ficha
-  de oficio** de la referencia de operación: intención, punto focal,
-  profundidad, superficies y espaciado, cada uno con su porqué.
+- Una nota `decisiones.md` de 5-10 líneas: paleta, tipografía, layout, cómo
+  interpretó su dirección, qué lienzo y qué assets usó. Suma el plan revisado
+  y lo que cambió al revisarlo contra la lista de clichés. En pantallas de
+  operación suma además la **ficha de oficio** de la referencia de operación:
+  intención, punto focal, profundidad, superficies y espaciado, cada uno con
+  su porqué.
 
-No esperes sin hacer nada: renderizá cada opción a medida que llega.
+No esperes sin hacer nada: chequeá cada opción a medida que llega.
 
-## 5. Captura y crítica
+## 5. Chequeo anti-slop y crítica
 
-Capturá cada opción con `html_preview`:
+Corré el **Chequeo anti-slop** sobre cada opción web, móvil o escritorio
+apenas llega, con [`scripts/anti-slop.mjs`](scripts/anti-slop.mjs) por su
+ruta absoluta:
 
-| Medio | Capturas |
-|---|---|
-| web | ancho 1280 y ancho 390 |
-| móvil | ancho que entre el marco completo (hasta 1600) |
-| escritorio | ancho 1280 |
-| imagen | el SVG embebido en un HTML mínimo, ancho 728 |
+```
+node <ruta absoluta de scripts/anti-slop.mjs> <subcarpeta>/opcion.html --out <subcarpeta>/anti-slop --medium web|mobile|desktop --allow-fonts "<fuentes del brief>"
+```
 
-Revisá la salida de consola de `html_preview`. Si una opción no renderiza,
-devolvésela a su autor con el error y esperá la corrección.
+- `--medium`: `web`, `mobile` (móvil) o `desktop` (escritorio).
+- `--allow-fonts`: solo las familias que el brief permite explícitamente
+  (design system, lienzo, dirección); sin ninguna, omitilo.
+- Deja en `--out` las capturas (`web-1280.png` y `web-390.png`,
+  `mobile-marco.png` o `desktop-1280.png`) y `anti-slop.json`, con
+  `technical` (problemas técnicos) y `slop` (señales de salida genérica).
 
-Con las tres opciones listas, lanzá a Neon para la **crítica**: pasale el brief,
-las rutas de las tres carpetas, el tipo de pantalla y la ruta absoluta de la
-[referencia de oficio](references/oficio.md) (y, en pantallas de operación, la de la
-[referencia de operación](references/operacion.md)). Por cada opción: fortalezas,
-debilidades, si cumple el brief (y si no, por qué) y cuál es su favorita.
+**Devolución automática**: si el script sale con código 3 porque la página
+no renderiza, o si `technical` trae `consola` o `imagen-rota`, devolvé la
+opción a su autor con el error y volvé a chequearla. Máximo un reintento; si
+sigue rota, pasa a la crítica marcada. El resto de los hallazgos (contraste,
+foco, overflow, señales de slop) no se devuelve: va a la crítica.
 
-La crítica suma los clichés y las cuatro pruebas (swap, squint, signature y
-token) de la referencia. Una opción con un cliché que el brief no pidió se
-marca con el motivo y se muestra igual. En pantallas de operación, la crítica
-revisa además la ficha de oficio: un campo sin porqué se marca.
+**Sin Node o sin navegador** (no hay `node`, o el script sale con código 3
+diciendo que no encontró Chrome): avisale al usuario una vez y capturá con
+`html_preview` (web: anchos 1280 y 390; móvil: el ancho que entre el marco,
+hasta 1600; escritorio: 1280), revisando su salida de consola. Una opción que
+no renderiza vuelve a su autor igual.
+
+En medio imagen no hay chequeo: capturá con `html_preview` el SVG embebido en
+un HTML mínimo, ancho 728, o usá la imagen generada tal cual.
+
+Con las opciones listas, lanzá a Neon para la **crítica**. Pasale el brief y,
+por opción, las rutas absolutas de sus capturas PNG (para mirarlas, no solo
+leer el código), de `anti-slop.json`, de `opcion.html` y de `decisiones.md`;
+más los módulos de oficio y el [catálogo de Lentes](references/lentes.md).
+Por cada opción, la crítica cubre:
+
+- **Lo que se ve** en las capturas: impresión en dos segundos, squint test
+  real sobre la captura y balance visual.
+- Los hallazgos del reporte, los clichés y las cuatro pruebas (swap, squint,
+  signature y token) del núcleo de oficio. Una opción con un cliché que el
+  brief no pidió se marca con el motivo y se muestra igual.
+- En pantallas de operación, la ficha de oficio: un campo sin porqué se marca.
+- Fortalezas, debilidades y si cumple el brief (y si no, por qué).
+- **Lentes recetadas**: una o dos por opción mejorable, cada una con el
+  síntoma que trata; o "lista" si no necesita ninguna.
+
+Cierra con su favorita.
 
 ## 6. Presentación
 
 Mostrá cada opción con `html_render`, en orden A (Opus), B (OpenCode, con el
-nombre del modelo), C (Neon), cada una con su párrafo de crítica. Las que
-Neon marcó como "no cumple" o por un cliché que el brief no pidió se
-muestran igual, con la marca y el motivo. Cerrá con la favorita de Neon y
-preguntale al usuario cuál elige.
+nombre del modelo), C (Neon), cada una con su párrafo de crítica y sus
+**Lentes** recetadas. Las que Neon marcó como "no cumple", rotas o por un
+cliché que el brief no pidió se muestran igual, con la marca y el motivo.
+Cerrá con la favorita de Neon y preguntale al usuario cuál elige (en un
+Estudio profundo, qué rescata o combina para la Ronda 2).
 
 ## 7. Retoques
 
-El usuario elige una opción y pide cambios ("la B con la paleta de la A").
+El usuario elige una opción y pide cambios: libres ("la B con la paleta de la
+A"), **Lentes** por nombre ("la A con `bolder` y `clarify`") o las dos cosas.
 Cada retoque:
 
-1. Lo hace el autor de la opción elegida, en su subcarpeta, con el pedido del
-   usuario y, si cita otra opción, la ruta de esa opción.
-2. Neon revisa el resultado contra el brief y el pedido.
-3. Mostrás la nueva captura con el comentario de Neon.
+1. Si pide cambiar o regenerar un asset, generalo primero (ver
+   [Assets](#assets)).
+2. Lo hace el autor de la opción elegida, en su subcarpeta, con el pedido del
+   usuario; si cita otra opción, la ruta de esa opción; si nombra **Lentes**,
+   la ruta absoluta del [catálogo de Lentes](references/lentes.md).
+3. Volvés a correr el **Chequeo anti-slop**, con la misma devolución
+   automática del paso 5.
+4. Neon revisa el resultado contra el brief y el pedido, con las capturas y
+   el reporte nuevos.
+5. Mostrás la nueva captura con el comentario de Neon.
 
 Repetí hasta que el usuario diga "listo". No hay límite de rondas.
 
-## 8. Cierre
+## 8. Cierre: Diseño aprobado
 
 Con el "listo", guardá la ganadora en el repo, en `docs/design/<slug>/`
 (`<slug>`: el pedido en kebab-case corto):
 
-- `opcion.html` (o el SVG).
-- Capturas en PNG: abrí el HTML con `preview_open`, `preview_resize` a cada
-  ancho de la tabla del paso 5 y `preview_snapshot` con `save: true`. Copiá
-  cada PNG con un nombre que diga el ancho (`captura-1280.png`). Cerrá la
-  pestaña al terminar.
+- `opcion.html` (o la imagen).
+- Capturas en PNG: las últimas del **Chequeo anti-slop** de la ganadora,
+  copiadas con un nombre que diga el ancho (`captura-1280.png`,
+  `captura-390.png`). Solo si faltó el navegador: abrí el HTML con
+  `preview_open`, `preview_resize` a cada ancho del paso 5 y
+  `preview_snapshot` con `save: true`, y cerrá la pestaña al terminar.
+- `assets/`: solo los archivos que `opcion.html` referencia, con la misma
+  ruta relativa `assets/<archivo>`.
+- `tokens.css` (medio web, móvil o escritorio): lo escribe esta sesión, sin
+  delegados, con los valores exactos de la ganadora como variables de `:root`
+  autocontenidas: colores, tipografía, escala, espaciado, radios, superficies
+  y curvas y duraciones de movimiento. Va aunque el proyecto tenga design
+  system: es el contrato estable de la implementación.
 - `README.md` con las decisiones: el `decisiones.md` del autor, más el medio,
-  el brief resumido y por qué ganó (en palabras del usuario si las dio).
+  el brief resumido y por qué ganó (en palabras del usuario si las dio). En
+  medio web, móvil o escritorio suma una sección `## Handoff`, concisa:
+  mapeo de `tokens.css` al design system del proyecto si existe, tipografía,
+  breakpoints, estados interactivos y casos borde, movimiento, mapeo a
+  componentes nativos (solo móvil) y lista de assets. En medio imagen no hay
+  `tokens.css` ni handoff: solo la imagen ganadora y su `README.md`.
 - `taste/<fuente>/`, solo si la ganadora se basó en un lienzo de referencia
   (lo que dice el `decisiones.md` de su autor): copiá a
   `docs/design/<slug>/taste/<fuente>/` la carpeta del lienzo
-  (`<carpeta de corrida>/taste/<fuente>/`, o `docs/design/taste/<fuente>/`
-  si se reutilizó), con `index.html` y `canvas.js` **sin la fuente**: ni
-  `source.*` ni el `.gitignore` de al lado. La pieza `Source` del
-  `index.html` queda sin su imagen; es lo esperado, porque la fuente es obra
-  ajena y no se commitea. Si el lienzo se reutilizó, se copia igual: la
-  ganadora lo lleva consigo. Mencioná en el `README.md` de la ganadora de qué
-  fuente viene.
+  (`<carpeta de corrida>/taste/<fuente>/`, `docs/design/taste/<fuente>/` o
+  `~/.claude/design/taste-library/<fuente>/`), con `index.html` y `canvas.js`
+  **sin la fuente**: ni `source.*` ni el `.gitignore` de al lado. La pieza
+  `Source` del `index.html` queda sin su imagen; es lo esperado, porque la
+  fuente es obra ajena y no se commitea. Si el lienzo se reutilizó, se copia
+  igual: la ganadora lo lleva consigo. Mencioná en el `README.md` de la
+  ganadora de qué fuente viene.
 
-Las opciones descartadas quedan solo en la carpeta de corrida. La copia del
-lienzo cae dentro de `docs/design/<slug>/`, así que la sesión sigue escribiendo
-solo en dos lugares.
+Las opciones descartadas (y la Ronda 1 de un Estudio profundo) quedan solo en
+la carpeta de corrida. Todo lo copiado cae dentro de `docs/design/<slug>/`,
+así que la sesión sigue escribiendo solo en dos lugares.
 
 Ofrecé siempre convertir las correcciones en reglas con `/learn-taste` (sirve
-sobre todo si hubo retoques en el paso 7) y mostrale el comando tal cual,
-**sin correrlo**: la skill solo la invoca el usuario y escribe en
-`docs/design/DESIGN.md`.
+sobre todo si hubo retoques en el paso 7): las guarda como reglas del
+proyecto (`docs/design/DESIGN.md`) o, si valen para todos sus proyectos, en
+su **Gusto personal**. Mostrale el comando tal cual, **sin correrlo**: la
+skill solo la invoca el usuario.
 
 ```
 /learn-taste
@@ -308,15 +398,57 @@ Terminá con el próximo comando, tal cual:
 /mattpocock-skills:to-spec
 ```
 
+## Estudio profundo
+
+Dos rondas en la misma corrida. La Ronda 1 son los pasos 4 a 6 tal cual: tres
+direcciones divergentes.
+
+1. **Freno.** Tras presentar la Ronda 1, esperá que el usuario diga qué
+   rescata o combina. Si pidió modo autónomo, no frenes: decide la crítica de
+   Neon.
+2. **Mini-brief (Neon).** Con esa decisión, Neon escribe el mini-brief de
+   Ronda 2: dos direcciones finalistas, qué hereda cada una de la Ronda 1 y
+   las **Lentes** a aplicar (pasale la crítica de Ronda 1 y el
+   [catálogo de Lentes](references/lentes.md)). Puede pedir assets nuevos.
+   No hay segunda parada de brief: seguí directo.
+3. **Finalistas.** Creá `<carpeta de corrida>/ronda-2/` con una subcarpeta
+   por finalista; la Ronda 1 queda intacta como referencia. Las hacen los
+   autores de las dos opciones elegidas; si se sintetiza desde una sola base
+   o desde las tres, Opus y Neon. Generá o copiá sus assets a
+   `ronda-2/<autor>/assets/` y lanzalos como en el paso 4, con el mini-brief,
+   su dirección finalista, las rutas de las opciones de Ronda 1 que heredan y
+   el catálogo de Lentes.
+4. **Chequeo, crítica y presentación** de las dos finalistas: pasos 5 y 6.
+   Los pasos 7 y 8 siguen sobre la Ronda 2.
+
+## Assets
+
+Los assets del brief los genera esta sesión, nunca los diseñadores: así los
+tres trabajan con las mismas imágenes (ADR-0006). Por cada asset, usá el
+primer **generador de imágenes** disponible:
+
+1. El override `design-studio — imágenes: <skill o herramienta>` de
+   "Overrides de skills" del `CLAUDE.md` global.
+2. El generador nativo de Antigravity (`image-generator`): directo si esta
+   sesión corre en Antigravity; si no, un `delegate_task` puntual a
+   `antigravity` con el prompt y la ruta de salida.
+3. Ninguno o falla: avisale al usuario antes del paso 4 y seguí; los
+   diseñadores resuelven ese asset con CSS o SVG.
+
+Copiá cada asset a `assets/<archivo>` dentro de la subcarpeta de cada
+diseñador que lo usa (todos si es compartido), para que el chequeo, la vista
+previa y el **Diseño aprobado** usen la misma ruta relativa. En la Ronda 2 o
+en un retoque, un asset nuevo o regenerado se genera y se copia antes de
+relanzar al diseñador.
+
 ## Imágenes
 
-Antes de diseñar una imagen, fijate si hay un **generador de imágenes**
-configurado: una línea `design-studio — imágenes: <skill o herramienta>` en
-"Overrides de skills" del `CLAUDE.md` global.
+En medio imagen, cada diseñador escribe un prompt con su dirección y esta
+sesión lo pasa al generador de imágenes, en el mismo orden de
+[Assets](#assets); la imagen queda en la subcarpeta de ese diseñador.
 
-- Con generador: cada diseñador escribe un prompt con su dirección; el
-  generador produce la imagen y la entrega queda en su subcarpeta.
-- Sin generador: cada diseñador entrega `opcion.svg` (logo, ícono o
-  ilustración simple, con `viewBox` y sin imágenes raster embebidas).
-  Si el pedido necesita una foto o una ilustración compleja, avisale al
-  usuario que el resultado en SVG va a ser una aproximación.
+Sin generador, o si el usuario pidió un gráfico vectorial, cada diseñador
+entrega `opcion.svg` (logo, ícono o ilustración simple, con `viewBox` y sin
+imágenes raster embebidas). Si el pedido necesita una foto o una ilustración
+compleja y no hay generador, avisale al usuario que el resultado en SVG va a
+ser una aproximación.
