@@ -8,8 +8,9 @@ disable-model-invocation: true
      (revisar sin arreglar, prioridades P0-P3) y de skill/reference/polish.md (refinar sin rediseñar).
      Ver NOTICE.md.
      Cambios: flujo propio en dos pasos con freno para que el usuario elija; sin binario, detector, hooks,
-     PRODUCT.md ni DESIGN.md propios; el criterio de oficio sale de design-studio/references/oficio.md y el gusto de
-     docs/design/DESIGN.md; tests y un único commit al final. -->
+     PRODUCT.md ni DESIGN.md propios; el criterio de oficio sale de design-studio/references/ (oficio.md y
+     movimiento.md), el gusto de docs/design/DESIGN.md y del Gusto personal, y la fidelidad del Diseño aprobado;
+     tests y un único commit al final. -->
 
 # ui-polish
 
@@ -23,22 +24,48 @@ de diseño que critican mockups: esta lee y arregla el código de la app.
 
 ## Criterio
 
-Tres fuentes, en este orden de precedencia:
+Cinco fuentes, en este orden de precedencia:
 
-1. **`docs/design/DESIGN.md`**, si existe: las reglas de gusto del usuario.
-   Lo que una regla pide no es una Observación, aunque el checklist o el
-   oficio digan lo contrario. Si no existe, seguí sin él. Nunca lo crees ni
-   lo edites: su dueño es `learn-taste`.
-2. **[El checklist técnico](checklist.md)**: accesibilidad, performance,
+1. **`docs/design/DESIGN.md`**, si existe: las reglas de gusto del proyecto.
+   Lo que una regla pide no es una Observación, aunque una fuente de abajo
+   diga lo contrario. Si no existe, seguí sin él. Nunca lo crees ni lo
+   edites: su dueño es `learn-taste`.
+2. **El Gusto personal**, `~/.claude/design/gusto-personal.md`, si existe:
+   las reglas de gusto del usuario para todos sus proyectos. Funciona como
+   `DESIGN.md` un escalón más abajo: una regla del proyecto que lo contradice
+   es una excepción de ese proyecto y gana. Solo lectura, igual que
+   `DESIGN.md`; vive fuera del repo (ADR-0005), así que nunca entra al commit
+   del Pulido.
+3. **El Diseño aprobado** del alcance (paso 1, punto 5), si hay uno: la carpeta
+   `docs/design/<slug>/` que cerró `design-studio`. Su archivo de tokens CSS,
+   la ficha de handoff de su `README.md`, el prototipo y las capturas PNG
+   fijan cómo tiene que verse y comportarse la UI.
+4. **[El checklist técnico](checklist.md)**: accesibilidad, performance,
    theming, responsive e integridad, con una sección por medio, y las reglas
    del Pulido.
-3. **[El núcleo de oficio](../design-studio/references/oficio.md)** de
+5. **[El núcleo de oficio](../design-studio/references/oficio.md)** de
    `design-studio`: los clichés de la IA, los fundamentos de jerarquía y
    superficies, el piso de calidad WCAG AA, el microcopy y las cuatro
-   pruebas. Su regla de precedencia se lee así: lo que pide
-   `docs/design/DESIGN.md` le gana a la lista de clichés.
+   pruebas. Su regla de precedencia se lee así: lo que piden las reglas de
+   gusto (1 y 2) le gana a la lista de clichés. Si el alcance tiene
+   animaciones o transiciones, sumá
+   **[la guía de movimiento](../design-studio/references/movimiento.md)**:
+   curvas, duraciones, interrupción y reducción de movimiento. Las demás
+   guías de `design-studio` y sus Lentes quedan para el estudio.
 
-Usá estos términos con el usuario: Revisión de UI, Observación y Pulido.
+Dos salvaguardas le ganan a ese orden:
+
+- **El piso del checklist.** Las P0 y P1 de accesibilidad o de funcionalidad
+  rota van siempre a la Revisión, aunque una fuente de arriba no las
+  contemple: el prototipo del Diseño aprobado es descartable y pudo
+  saltearlas.
+- **Contradicciones a la vista.** Si una regla de gusto (1 o 2) contradice una
+  decisión explícita del Diseño aprobado, no elijas en silencio: nombrala en
+  el encabezado de la Revisión como pregunta al usuario, y no la conviertas en
+  Observación hasta que conteste.
+
+Usá estos términos con el usuario: Revisión de UI, Observación, Pulido,
+Gusto personal y Diseño aprobado.
 
 ## 1. Alcance
 
@@ -71,14 +98,35 @@ Usá estos términos con el usuario: Revisión de UI, Observación y Pulido.
    crítica de diseño." y terminá.
 4. **Sin nada que revisar.** Si la lista de UI queda vacía, decilo (y que
    puede pasar rutas como argumento) y terminá.
+5. **Diseño aprobado.** Los candidatos son las carpetas `docs/design/<slug>/`
+   con `README.md`, fuera de `docs/design/taste/` (esos son lienzos sueltos,
+   no diseños aprobados).
+   - Ninguno: anotá "ninguno" para el encabezado y seguí sin él.
+   - Uno: usalo.
+   - Varios: emparejalo por la rama (el `<slug>` o el número de
+     `<tipo>/<N>-<slug>` contra el nombre de la carpeta y su `README.md`) o
+     por el alcance (las pantallas que describe el `README.md` contra los
+     archivos del paso 1). Preguntale al usuario cuál aplica solo si quedan
+     dos o más candidatos, o ninguno, con la misma evidencia.
 
 ## 2. Revisión de UI
 
 Leé cada archivo del alcance completo y, si hace falta, los componentes,
-tokens y vecinos que usa. Contrastalo con el checklist de su medio, con el
-oficio y con `docs/design/DESIGN.md`. Si la app se puede correr y tenés
-herramientas de navegador o simulador, mirala renderizada; si no, revisá desde
-el código y decilo.
+tokens y vecinos que usa. Contrastalo con las cinco fuentes del Criterio. Si
+la app se puede correr y tenés herramientas de navegador o simulador, mirala
+renderizada; si no, revisá desde el código y decilo.
+
+Con un Diseño aprobado, medí la **fidelidad**: el código contra sus tokens
+CSS, su ficha de handoff (tipografía, breakpoints, estados, casos borde,
+movimiento) y su prototipo; y, si la app está renderizada, cada vista contra
+la captura PNG de su ancho. Cada desvío es una Observación de la misma lista:
+tokens o tipografía cambiados, jerarquía o punto focal perdidos, el momento
+firma ausente, estados que el handoff pide y faltan, o una regresión a los
+clichés de la IA que el diseño evitaba. Van de P1 (se perdió lo que define al
+diseño) a P3 (un detalle), nunca P0: lo bloqueante sale del checklist. Si la
+implementación ignoró el concepto entero, escribí una sola Observación P1 que
+lo diga, con el arreglo como pregunta: rehacer la pantalla es rediseñar, no
+pulir.
 
 Mostrá la Revisión de UI **en el chat** (nunca como archivo) con este formato:
 
@@ -86,7 +134,9 @@ Mostrá la Revisión de UI **en el chat** (nunca como archivo) con este formato:
 ## Revisión de UI — <rama o rutas>
 
 Medio: <web | móvil | escritorio>. DESIGN.md: <leído | no existe>.
+Gusto personal: <leído | no existe>. Diseño aprobado: <docs/design/<slug>/ | ninguno>.
 Archivos: <n> (<lista corta>).
+Contradicciones: <regla de gusto vs. decisión del Diseño aprobado — ¿cuál vale?> (solo si hay)
 
 1. **[P1] <título corto>** — `src/components/Form.tsx:42`
    Problema: <qué pasa y a quién afecta>.
@@ -153,9 +203,10 @@ modificación.
    ```
 
    Si la rama no tiene número, `style: pulir UI`. Si no quedó nada aplicado,
-   no commitees. Antes del commit confirmá que `docs/design/DESIGN.md` no
-   está entre los cambios del Pulido (`git diff --cached --name-only`); si
-   está, sacalo con `git restore --staged --worktree docs/design/DESIGN.md`.
+   no commitees. Antes del commit confirmá que ni `docs/design/DESIGN.md` ni
+   la carpeta del Diseño aprobado están entre los cambios del Pulido
+   (`git diff --cached --name-only`); si están, sacalos con
+   `git restore --staged --worktree <ruta>`.
 
 ## 5. Resumen
 

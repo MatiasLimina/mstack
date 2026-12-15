@@ -159,7 +159,8 @@ sección [Web](#web). Sumá:
 
 - **Refinar, nunca rediseñar a escondidas.** Conservá el mundo visual, el
   contenido, el comportamiento y todo lo que está fuera del alcance. Si el
-  concepto mismo está mal, decilo en el resumen en vez de reemplazarlo.
+  concepto mismo está mal, o la implementación ignoró entero el del Diseño
+  aprobado, decilo en el resumen en vez de reemplazarlo.
 - **Arreglá la causa en el nivel más chico que corresponde**: un token que
   falta, un componente compartido que reemplaza un caso suelto, o el defecto
   local. Seguí las convenciones del proyecto aunque no tenga un sistema
