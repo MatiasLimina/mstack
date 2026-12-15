@@ -37,9 +37,9 @@ Cinco fuentes, en este orden de precedencia:
    `DESIGN.md`; vive fuera del repo (ADR-0005), así que nunca entra al commit
    del Pulido.
 3. **El Diseño aprobado** del alcance (paso 1, punto 5), si hay uno: la carpeta
-   `docs/design/<slug>/` que cerró `design-studio`. Su archivo de tokens CSS,
-   la ficha de handoff de su `README.md`, el prototipo y las capturas PNG
-   fijan cómo tiene que verse y comportarse la UI.
+   `docs/design/<slug>/` que cerró `design-studio`. Su `tokens.css` (no existe
+   si el diseño es de medio imagen), la ficha de handoff de su `README.md`, el
+   prototipo y las capturas PNG fijan cómo tiene que verse y comportarse la UI.
 4. **[El checklist técnico](checklist.md)**: accesibilidad, performance,
    theming, responsive e integridad, con una sección por medio, y las reglas
    del Pulido.
@@ -116,17 +116,18 @@ tokens y vecinos que usa. Contrastalo con las cinco fuentes del Criterio. Si
 la app se puede correr y tenés herramientas de navegador o simulador, mirala
 renderizada; si no, revisá desde el código y decilo.
 
-Con un Diseño aprobado, medí la **fidelidad**: el código contra sus tokens
-CSS, su ficha de handoff (tipografía, breakpoints, estados, casos borde,
+Con un Diseño aprobado, medí la **fidelidad**: el código contra su
+`tokens.css`, su ficha de handoff (tipografía, breakpoints, estados, casos borde,
 movimiento) y su prototipo; y, si la app está renderizada, cada vista contra
 la captura PNG de su ancho. Cada desvío es una Observación de la misma lista:
 tokens o tipografía cambiados, jerarquía o punto focal perdidos, el momento
 firma ausente, estados que el handoff pide y faltan, o una regresión a los
 clichés de la IA que el diseño evitaba. Van de P1 (se perdió lo que define al
 diseño) a P3 (un detalle), nunca P0: lo bloqueante sale del checklist. Si la
-implementación ignoró el concepto entero, escribí una sola Observación P1 que
-lo diga, con el arreglo como pregunta: rehacer la pantalla es rediseñar, no
-pulir.
+implementación ignoró el concepto entero, no es una Observación: avisalo en la
+línea `Desvío estructural` del encabezado, fuera de la lista que se elige. El
+Pulido nunca lo aplica: rehacer la pantalla es rediseñar, otro pedido (por
+ejemplo, volver a `/design-studio`).
 
 Mostrá la Revisión de UI **en el chat** (nunca como archivo) con este formato:
 
@@ -137,6 +138,7 @@ Medio: <web | móvil | escritorio>. DESIGN.md: <leído | no existe>.
 Gusto personal: <leído | no existe>. Diseño aprobado: <docs/design/<slug>/ | ninguno>.
 Archivos: <n> (<lista corta>).
 Contradicciones: <regla de gusto vs. decisión del Diseño aprobado — ¿cuál vale?> (solo si hay)
+Desvío estructural: <qué concepto del Diseño aprobado ignoró la implementación; el Pulido no lo rehace> (solo si hay)
 
 1. **[P1] <título corto>** — `src/components/Form.tsx:42`
    Problema: <qué pasa y a quién afecta>.
