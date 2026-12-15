@@ -1,12 +1,59 @@
 #!/usr/bin/env bash
 # Chequeos estáticos de mstack. No corre agentes ni toca la red.
 #
-# Uso:   bash check-static.sh [ROOT]
+# Uso:   bash check-static.sh [--check NOMBRE] [ROOT]
+#        bash check-static.sh --list-checks
 #        ROOT = raíz de un checkout de mstack (default: el repo que contiene este script).
+#        --check NOMBRE corre solo ese chequeo (sin la opción, corren todos).
+#        --list-checks imprime los nombres de chequeo, uno por línea, y termina.
 # Salida: un bloque PASS/FAIL por chequeo, con archivo:línea de cada problema.
-# Exit:   0 si todo pasa, 1 si falla algún chequeo, 2 si ROOT no es un checkout de mstack.
+# Exit:   0 si todo pasa, 1 si falla algún chequeo, 2 si ROOT no es un checkout
+#         de mstack o el uso es inválido (como un nombre de chequeo desconocido).
+# Requiere bash 4.4 o más nuevo (mapfile -d, arreglos asociativos): Git Bash
+# de Windows y bash de Linux lo traen; el bash 3.2 de macOS no.
 
 set -u
+
+# Los chequeos, en el orden en que corren: "nombre función" por línea. El
+# nombre es el que elige --check y el que declara cada escenario de
+# selftest.sh; no cambia el texto de las líneas PASS/FAIL. Para sumar un
+# chequeo: escribí su función más abajo, sumala acá con un nombre nuevo y
+# sumale un escenario en selftest.sh que lo nombre.
+CHECKS="
+static-layout     check_layout
+static-foundation check_foundation_clean
+static-names      check_names
+static-derived    check_derived
+static-readme     check_readme_rows
+static-gates      check_gates
+static-links      check_links
+static-models     check_retired_models
+static-external   check_external_section
+static-reader     check_readers
+static-skills     check_retired_skills
+static-tests      check_no_tests
+static-personal   check_personal_design_paths
+static-design     check_design_guides
+"
+CHECK_NAMES=(); CHECK_FUNCS=()
+while read -r n f; do
+  [ -n "$n" ] && { CHECK_NAMES+=("$n"); CHECK_FUNCS+=("$f"); }
+done <<< "$CHECKS"
+unset n f
+
+is_check() { local n; for n in "${CHECK_NAMES[@]}"; do [ "$n" = "$1" ] && return 0; done; return 1; }
+
+ONLY=""
+case "${1:-}" in
+  --list-checks) printf '%s\n' "${CHECK_NAMES[@]}"; exit 0 ;;
+  --check)
+    ONLY="${2:-}"
+    if ! is_check "$ONLY"; then
+      echo "ERROR: chequeo desconocido: '$ONLY'; nombres válidos: ${CHECK_NAMES[*]}" >&2
+      exit 2
+    fi
+    shift 2 ;;
+esac
 
 ROOT="${1:-$(git -C "$(dirname "$0")" rev-parse --show-toplevel)}"
 ROOT="${ROOT%/}"
@@ -38,25 +85,29 @@ skill_dirs() {
   done
 }
 
-# Carpeta de la skill NAME del stack, en la categoría que esté, o nada si no existe.
-skill_path() {
+# Deja en REPLY la carpeta de la skill NAME del stack, en la categoría que esté,
+# o nada si no existe. Sin $(...): en Git Bash cada subshell cuesta decenas de ms.
+find_skill() {
   local d
+  REPLY=""
   for d in "$ROOT"/skills/*/"$1"/; do
-    [ -f "$d/SKILL.md" ] && { echo "${d%/}"; return; }
+    [ -f "$d/SKILL.md" ] && { REPLY="${d%/}"; return; }
   done
 }
 
-# Imprime "N:texto" por cada línea de FILE que contiene algo de FORBIDDEN_RE.
+# Imprime "  RUTA:N:texto" por cada línea de cada FILE que contiene algo de
+# FORBIDDEN_RE, con RUTA relativa a ROOT. Un solo awk para todos los archivos.
 # Exime el bloque <!-- Origen: ... -->: su línea "Cambios:" tiene que poder
 # nombrar lo que se sacó (lo pide la licencia). Fuera de ese bloque, todo cuenta.
 forbidden_hits() {
-  local file="$1"
   # La regex va por el entorno: "awk -v" interpretaría el "\." de CHANGES\.md.
-  tr -d '\r' < "$file" | FRE="$FORBIDDEN_RE" GRE="$OLD_GOVERNANCE_RE" awk '
-    BEGIN { re = ENVIRON["FRE"]; gre = ENVIRON["GRE"] }
+  FRE="$FORBIDDEN_RE" GRE="$OLD_GOVERNANCE_RE" PFX="$ROOT/" awk '
+    BEGIN { re = ENVIRON["FRE"]; gre = ENVIRON["GRE"]; pfx = ENVIRON["PFX"] }
+    FNR == 1 { skip = 0; f = FILENAME; if (index(f, pfx) == 1) f = substr(f, length(pfx) + 1) }
+    { gsub(/\r/, "") }
     /<!-- Origen:/ { skip = 1 }
-    !skip && (tolower($0) ~ tolower(re) || $0 ~ gre) { print NR ":" $0 }
-    skip && /-->/ { skip = 0 }'
+    !skip && (tolower($0) ~ tolower(re) || $0 ~ gre) { print "  " f ":" FNR ":" $0 }
+    skip && /-->/ { skip = 0 }' "$@"
 }
 
 # --- Chequeo de layout de dos niveles (static-layout): corre primero ------
@@ -72,22 +123,33 @@ check_layout() {
   done < <(find "$ROOT/skills" -type f -name SKILL.md | sort)
   # Dentro de una categoría solo hay skills y archivos sueltos (su README.md):
   # una carpeta sin SKILL.md no se instala y queda huérfana.
-  local category sub
+  # Las carpetas de todas las categorías salen de un solo find ordenado: filtrar
+  # una lista ordenada por categoría la deja ordenada.
+  local category sub subs
+  subs=$(find "$ROOT/skills" -mindepth 2 -maxdepth 2 -type d | sort)
   while IFS= read -r category; do
-    [[ "$(basename "$category")" =~ ^[a-z0-9][a-z0-9-]*$ ]] \
+    [[ "${category##*/}" =~ ^[a-z0-9][a-z0-9-]*$ ]] \
       || out="$out  ${category#$ROOT/}: nombre de categoría inválido (kebab-case minúscula: ^[a-z0-9][a-z0-9-]*\$)"$'\n'
     while IFS= read -r sub; do
+      [ "${sub%/*}" = "$category" ] || continue
       [ -f "$sub/SKILL.md" ] \
-        || out="$out  ${sub#$ROOT/}: carpeta sin SKILL.md dentro de la categoría $(basename "$category") (una categoría solo tiene skills y archivos sueltos)"$'\n'
-    done < <(find "$category" -mindepth 1 -maxdepth 1 -type d | sort)
+        || out="$out  ${sub#$ROOT/}: carpeta sin SKILL.md dentro de la categoría ${category##*/} (una categoría solo tiene skills y archivos sueltos)"$'\n'
+    done <<< "$subs"
   done < <(find "$ROOT/skills" -mindepth 1 -maxdepth 1 -type d | sort)
   # Instaladas planas, dos skills con el mismo nombre se pisan. Sin distinguir
   # mayúsculas, como el destino en Windows (y como sync.ps1). Con find y no con
   # un glob, para ver también las carpetas ocultas, como los pasos de arriba.
-  out="$out$(find "$ROOT/skills" -mindepth 3 -maxdepth 3 -type f -name SKILL.md | while IFS= read -r f; do
-      sub="$(dirname "$f")"
-      printf '%s\t%s\n' "$(basename "$sub" | tr '[:upper:]' '[:lower:]')" "${sub#$ROOT/}"
-    done | sort | awk -F'\t' '
+  # Las minúsculas, solo ASCII, como las hacía tr.
+  out="$out$(find "$ROOT/skills" -mindepth 3 -maxdepth 3 -type f -name SKILL.md | PFX="$ROOT/" awk '
+      BEGIN { pfx = ENVIRON["PFX"]; up = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"; lo = "abcdefghijklmnopqrstuvwxyz" }
+      function lower(s,   r, i, c, k) {
+        r = ""
+        for (i = 1; i <= length(s); i++) { c = substr(s, i, 1); k = index(up, c); r = r (k ? substr(lo, k, 1) : c) }
+        return r
+      }
+      { sub(/\/[^\/]*$/, ""); name = $0; sub(/.*\//, "", name); rel = $0
+        if (index(rel, pfx) == 1) rel = substr(rel, length(pfx) + 1)
+        print lower(name) "\t" rel }' | sort | awk -F'\t' '
       { paths[$1] = ($1 in paths) ? paths[$1] " y " $2 : $2; n[$1]++ }
       END { for (k in n) if (n[k] > 1) print "  skill '\''" k "'\'' repetida entre categorías: " paths[k] }' | sort)"
   [ -n "$out" ] && [ "${out: -1}" != $'\n' ] && out="$out"$'\n'
@@ -102,18 +164,21 @@ check_layout() {
 
 # --- Chequeo 1: fundación sin OpenSpec ni estado de orquestador -------------
 check_foundation_clean() {
-  local out="" missing="" s d f hits
+  local out="" missing="" s dirs=() files=()
   for s in $FOUNDATION; do
-    d=$(skill_path "$s")
-    if [ -z "$d" ]; then
+    find_skill "$s"
+    if [ -z "$REPLY" ]; then
       missing="$missing $s"
       continue
     fi
-    while IFS= read -r f; do
-      hits=$(forbidden_hits "$f")
-      [ -n "$hits" ] && out="$out$(printf '%s\n' "$hits" | sed "s|^|  ${f#$ROOT/}:|")"$'\n'
-    done < <(find "$d" -type f)
+    dirs+=("$REPLY")
   done
+  # Un find con todas las carpetas recorre en el mismo orden que uno por carpeta.
+  [ ${#dirs[@]} -gt 0 ] && mapfile -t files < <(find "${dirs[@]}" -type f)
+  if [ ${#files[@]} -gt 0 ]; then
+    out=$(forbidden_hits "${files[@]}")
+    [ -n "$out" ] && out="$out"$'\n'
+  fi
   if [ -n "$out" ]; then
     echo "FAIL fundación sin OpenSpec: estas líneas mencionan OpenSpec, /opsx, CHANGES.md, un archivo de estado del orquestador o governance BAJO/MEDIO/ALTO/CRITICO:"
     printf '%s' "$out"
@@ -125,25 +190,32 @@ check_foundation_clean() {
 }
 
 # --- Chequeo 2: name: del frontmatter == carpeta ---------------------------
-frontmatter_name() {
-  # Devuelve el valor de name: dentro del primer bloque --- ... ---, o nada.
-  tr -d '\r' < "$1" | awk '
-    NR==1 { if ($0 != "---") exit; next }
-    $0 == "---" { exit }
-    /^name:[ \t]*/ { sub(/^name:[ \t]*/, ""); gsub(/^["'\'']|["'\'']$/, ""); print; exit }'
+frontmatter_names() {
+  # Una línea por FILE, en orden: el valor de name: dentro del primer bloque
+  # --- ... ---, o una línea vacía. Un solo awk para todos los archivos.
+  awk '
+    { gsub(/\r/, "") }
+    FNR == 1 { st = ($0 == "---"); next }
+    !st { next }
+    $0 == "---" { st = 0; next }
+    /^name:[ \t]*/ { sub(/^name:[ \t]*/, ""); gsub(/^["'\'']|["'\'']$/, ""); nm[FILENAME] = $0; st = 0 }
+    END { for (i = 1; i < ARGC; i++) print nm[ARGV[i]] }' "$@"
 }
 
 check_names() {
-  local out="" d dir name
-  while IFS= read -r d; do
-    dir=$(basename "$d")
-    name=$(frontmatter_name "$d/SKILL.md")
+  local out="" d dir name i=0 dirs=() files=() names=()
+  mapfile -t dirs < <(skill_dirs)
+  for d in "${dirs[@]}"; do files+=("$d/SKILL.md"); done
+  [ ${#files[@]} -gt 0 ] && mapfile -t names < <(frontmatter_names "${files[@]}")
+  for d in "${dirs[@]}"; do
+    dir="${d##*/}"
+    name="${names[i]-}"; i=$((i + 1))
     if [ -z "$name" ]; then
       out="$out  ${d#$ROOT/}/SKILL.md: no tiene frontmatter con name: (sin eso la skill no se registra)"$'\n'
     elif [ "$name" != "$dir" ]; then
       out="$out  ${d#$ROOT/}/SKILL.md: name: '$name' pero la carpeta es '$dir'"$'\n'
     fi
-  done < <(skill_dirs)
+  done
   if [ -n "$out" ]; then
     echo "FAIL name: coincide con la carpeta:"
     printf '%s' "$out"
@@ -154,65 +226,80 @@ check_names() {
 }
 
 # --- Chequeo 3: derivadas con encabezado Origen y entrada en NOTICE --------
-has_origin() { head -n 20 "$1" | grep -q '<!-- Origen:'; }
-
 notice_paths() {
   # Primer path de cada viñeta "- `skills/<x>...`" de NOTICE.md (los siguientes de la misma viñeta se ignoran).
   tr -d '\r' < "$ROOT/NOTICE.md" | sed -n 's|^- `\(skills/[^`]*\)`.*|\1|p' | sed 's|/$||' | sort -u
 }
 
-# Viñetas a nivel skill: skills/<categoría>/<skill>, tal cual.
-notice_skills() {
-  notice_paths | grep '^skills/[^/]*/[^/]*$'
-}
-
-# Viñetas a nivel archivo (skills/<categoría>/<skill>/<ruta>): se imprime el path completo.
-notice_files() {
-  notice_paths | grep '^skills/[^/]*/[^/]*/.'
-}
-
-# Viñetas con un solo nivel (skills/<x>): la ruta de antes de las categorías.
-notice_without_category() {
-  notice_paths | grep '^skills/[^/]*$'
+# Imprime cada FILE que tiene "<!-- Origen:" en sus primeras 20 líneas. Un solo
+# awk para todos los archivos: en Git Bash cada proceso cuesta decenas de ms.
+origin_files() {
+  awk 'FNR <= 20 && index($0, "<!-- Origen:") && !(FILENAME in seen) { seen[FILENAME] = 1; print FILENAME }' "$@"
 }
 
 check_derived() {
-  local out="" d name rel listed
-  listed=$(notice_skills)
+  local out="" d name rel listed p f
+  local dirs=() skills=() files=() flat=() cand=()
+  local -A origin=()
+  # Las viñetas de NOTICE se leen una vez y se reparten por nivel: a nivel skill
+  # (skills/<categoría>/<skill>), a nivel archivo (skills/<categoría>/<skill>/<ruta>)
+  # y con un solo nivel (skills/<x>, la ruta de antes de las categorías).
+  while IFS= read -r p; do
+    if [[ "$p" =~ ^skills/[^/]*/[^/]*$ ]]; then skills+=("$p")
+    elif [[ "$p" =~ ^skills/[^/]*/[^/]*/. ]]; then files+=("$p")
+    elif [[ "$p" =~ ^skills/[^/]*$ ]]; then flat+=("$p")
+    fi
+  done <<< "$(notice_paths)"
+  printf -v listed '%s\n' "${skills[@]}"
+  listed="${listed%$'\n'}"
+  # Qué archivos tienen Origen, con un solo proceso para todos los candidatos.
+  mapfile -t dirs < <(skill_dirs)
+  for d in "${dirs[@]}"; do
+    case "$d" in "$ROOT"/.claude/*) continue ;; esac
+    cand+=("$d/SKILL.md")
+  done
+  for rel in $listed; do [ -f "$ROOT/$rel/SKILL.md" ] && cand+=("$ROOT/$rel/SKILL.md"); done
+  for f in "${files[@]}"; do [ -f "$ROOT/$f" ] && cand+=("$ROOT/$f"); done
+  if [ ${#cand[@]} -gt 0 ]; then
+    while IFS= read -r f; do origin["$f"]=1; done < <(origin_files "${cand[@]}")
+  fi
   # a) Toda skill con Origen, y toda skill de fundación presente, está en NOTICE y tiene Origen.
-  while IFS= read -r d; do
-    name=$(basename "$d")
+  for d in "${dirs[@]}"; do
+    name="${d##*/}"
     rel="${d#$ROOT/}"
     case "$d" in "$ROOT"/.claude/*) continue ;; esac
     local is_foundation=0
     case " $FOUNDATION " in *" $name "*) is_foundation=1 ;; esac
-    if has_origin "$d/SKILL.md" || [ $is_foundation = 1 ]; then
-      has_origin "$d/SKILL.md" || out="$out  $rel/SKILL.md: es derivada pero no tiene el encabezado <!-- Origen: ... --> en las primeras 20 líneas"$'\n'
-      printf '%s\n' "$listed" | grep -qxF "$rel" || out="$out  $rel: tiene Origen pero NOTICE.md no la lista como - \`$rel\`"$'\n'
+    if [ -n "${origin["$d/SKILL.md"]-}" ] || [ $is_foundation = 1 ]; then
+      [ -n "${origin["$d/SKILL.md"]-}" ] || out="$out  $rel/SKILL.md: es derivada pero no tiene el encabezado <!-- Origen: ... --> en las primeras 20 líneas"$'\n'
+      case $'\n'"$listed"$'\n' in
+        *$'\n'"$rel"$'\n'*) ;;
+        *) out="$out  $rel: tiene Origen pero NOTICE.md no la lista como - \`$rel\`"$'\n' ;;
+      esac
     fi
-  done < <(skill_dirs)
+  done
   # b) Toda entrada de NOTICE apunta a una skill que existe y tiene Origen.
   for rel in $listed; do
     if [ ! -f "$ROOT/$rel/SKILL.md" ]; then
       out="$out  NOTICE.md: lista $rel pero esa skill no existe"$'\n'
-    elif ! has_origin "$ROOT/$rel/SKILL.md"; then
+    elif [ -z "${origin["$ROOT/$rel/SKILL.md"]-}" ]; then
       out="$out  NOTICE.md: lista $rel pero su SKILL.md no tiene encabezado Origen"$'\n'
     fi
   done
   # c) Una viñeta de un solo nivel no acredita nada: las skills están en su categoría.
-  for rel in $(notice_without_category); do
+  # Sin comillas, como siempre: la lista se parte por espacios y saltos de línea.
+  printf -v p '%s\n' "${flat[@]}"
+  for rel in $p; do
     out="$out  NOTICE.md: lista $rel, que no es una ruta skills/<categoría>/<skill>"$'\n'
   done
   # d) Toda viñeta a nivel archivo apunta a un archivo que existe y tiene Origen.
-  local f
-  while IFS= read -r f; do
-    [ -z "$f" ] && continue
+  for f in "${files[@]}"; do
     if [ ! -f "$ROOT/$f" ]; then
       out="$out  NOTICE.md: lista $f pero ese archivo no existe"$'\n'
-    elif ! has_origin "$ROOT/$f"; then
+    elif [ -z "${origin["$ROOT/$f"]-}" ]; then
       out="$out  NOTICE.md: lista $f pero ese archivo no tiene encabezado Origen en las primeras 20 líneas"$'\n'
     fi
-  done < <(notice_files)
+  done
   if [ -n "$out" ]; then
     echo "FAIL derivadas con Origen y NOTICE:"
     printf '%s' "$out"
@@ -239,9 +326,15 @@ check_readme_rows() {
   for d in "$ROOT"/skills/*/*/; do
     [ -f "$d/SKILL.md" ] || continue
     d="${d%/}"
-    name=$(basename "$d")
-    printf '%s\n' "$table" | grep -q "^| \`$name\` |" \
-      || out="$out  ${d#$ROOT/}: no tiene fila en la tabla de skills del README.md (falta una fila que empiece con | \`$name\` |)"$'\n'
+    name="${d##*/}"
+    # Un nombre sin caracteres especiales de regex se busca en bash, sin lanzar
+    # grep; cualquier otro, con el grep de siempre.
+    if [[ "$name" =~ ^[A-Za-z0-9_-]+$ ]]; then
+      case $'\n'"$table" in *$'\n'"| \`$name\` |"*) continue ;; esac
+    elif printf '%s\n' "$table" | grep -q "^| \`$name\` |"; then
+      continue
+    fi
+    out="$out  ${d#$ROOT/}: no tiene fila en la tabla de skills del README.md (falta una fila que empiece con | \`$name\` |)"$'\n'
   done
   if [ -n "$out" ]; then
     echo "FAIL skills en el README:"
@@ -306,8 +399,9 @@ check_gates() {
   fi
 }
 
-# --- Chequeos de enlaces: los .md que enlaza una skill existen --------
-# Parte de static-gates. Cuenta los links Markdown relativos a un .md, como
+# --- Chequeos de enlaces (static-links): los .md que enlaza una skill existen
+# Sus líneas dicen "(static-gates)", de antes de tener nombre propio, pero se
+# eligen con static-links. Cuentan los links Markdown relativos a un .md, como
 # [fuentes.md](fuentes.md) o (formato.md#relevamiento), en cada .md de la
 # carpeta de la skill y de sus subcarpetas. Un link roto deja a la skill sin su documento: al
 # council, sin las fuentes del tercer asiento; a golden-paths y a
@@ -319,16 +413,18 @@ check_gates() {
 # resuelve. La lista es explícita: kb-creator tiene links de ejemplo en
 # backticks que no son documentos suyos.
 
-# Imprime "línea<TAB>destino" por cada link relativo a un .md de FILE, sin el ancla.
+# Imprime "archivo<TAB>línea<TAB>destino" por cada link relativo a un .md de
+# cada FILE, sin el ancla. Un solo awk para todos los archivos.
 md_links() {
-  tr -d '\r' < "$1" | awk '{
+  awk '{
+    gsub(/\r/, "")
     line = $0
     while (match(line, /\]\([^)#: ]+\.md(#[^)]*)?\)/)) {
       target = substr(line, RSTART + 2, RLENGTH - 3)
       sub(/#.*/, "", target)
-      print NR "\t" target
+      print FILENAME "\t" FNR "\t" target
       line = substr(line, RSTART + RLENGTH)
-    }}'
+    }}' "$@"
 }
 
 # check_sibling_links SKILL LABEL: falla si un .md de la carpeta de SKILL (en su
@@ -336,15 +432,16 @@ md_links() {
 # existe. Cada link se resuelve contra la carpeta de su archivo. Si la skill no
 # está en ROOT, pasa.
 check_sibling_links() {
-  local skill="$1" label="$2" out="" f n target dest dir
-  dir=$(skill_path "$skill")
-  while IFS= read -r f; do
-    while IFS=$'\t' read -r n target; do
-      dest="$(dirname "$f")/$target"
+  local skill="$1" label="$2" out="" f n target dest dir files=()
+  find_skill "$skill"; dir="$REPLY"
+  [ -n "$dir" ] && mapfile -t files < <(find "$dir" -type f -name '*.md' | sort)
+  if [ ${#files[@]} -gt 0 ]; then
+    while IFS=$'\t' read -r f n target; do
+      dest="${f%/*}/$target"
       [ -f "$dest" ] \
         || out="$out  ${f#"$ROOT"/}:$n: nombra $target pero ${dest#"$ROOT"/} no existe"$'\n'
-    done < <(md_links "$f")
-  done < <([ -n "$dir" ] && find "$dir" -type f -name '*.md' | sort)
+    done < <(md_links "${files[@]}")
+  fi
   if [ -n "$out" ]; then
     echo "FAIL $label (static-gates):"
     printf '%s' "$out"
@@ -354,6 +451,15 @@ check_sibling_links() {
   fi
 }
 
+# static-links: los enlaces de cada skill que tiene documentos hermanos.
+check_links() {
+  check_sibling_links council "fuentes del council"
+  check_sibling_links golden-paths "enlaces de golden-paths"
+  check_sibling_links ui-polish "enlaces de ui-polish"
+  check_sibling_links design-studio "enlaces de design-studio"
+  check_sibling_links security-council "enlaces de security-council"
+}
+
 # --- Chequeo 9: ninguna skill nombra un modelo fuera de uso ----------------
 # Argon salió de Antigravity y Hydrogen no se usa (issue #53). Busca la palabra
 # suelta, sin importar mayúsculas: "Jargon" no cuenta. Para retirar otro
@@ -361,14 +467,18 @@ check_sibling_links() {
 RETIRED_MODELS="argon hydrogen"
 
 check_retired_models() {
-  local out="" f re
+  local out="" re files=()
   re="(^|[^a-z])($(printf '%s' "$RETIRED_MODELS" | tr ' ' '|'))([^a-z]|$)"
-  while IFS= read -r f; do
-    out="$out$(tr -d '\r' < "$f" | RE="$re" awk -v f="${f#$ROOT/}" '
-      BEGIN { re = ENVIRON["RE"] }
-      tolower($0) ~ re { print "  " f ":" NR ":" $0 }')"
-    [ -n "$out" ] && [ "${out: -1}" != $'\n' ] && out="$out"$'\n'
-  done < <(find "$ROOT/skills" -type f -name '*.md'; ls "$ROOT/README.md" "$ROOT/config/CLAUDE.md" 2>/dev/null)
+  mapfile -t files < <(find "$ROOT/skills" -type f -name '*.md'; ls "$ROOT/README.md" "$ROOT/config/CLAUDE.md" 2>/dev/null)
+  # Un solo awk sobre todos los archivos, en el orden de la lista.
+  if [ ${#files[@]} -gt 0 ]; then
+    out=$(RE="$re" PFX="$ROOT/" awk '
+      BEGIN { re = ENVIRON["RE"]; pfx = ENVIRON["PFX"] }
+      FNR == 1 { f = FILENAME; if (index(f, pfx) == 1) f = substr(f, length(pfx) + 1) }
+      { gsub(/\r/, "") }
+      tolower($0) ~ re { print "  " f ":" FNR ":" $0 }' "${files[@]}")
+    [ -n "$out" ] && out="$out"$'\n'
+  fi
   if [ -n "$out" ]; then
     echo "FAIL modelos fuera de uso (static-models): estas líneas nombran $RETIRED_MODELS:"
     printf '%s' "$out"
@@ -422,7 +532,7 @@ READER_MARKER='**Contenido externo:**'
 check_readers() {
   local out="" s d f
   for s in $READERS; do
-    d=$(skill_path "$s")
+    find_skill "$s"; d="$REPLY"
     f="${d#$ROOT/}/SKILL.md"
     if [ -z "$d" ]; then
       out="$out  skills/<categoría>/$s/SKILL.md: no existe, y $s está en la lista de skills lectoras"$'\n'
@@ -528,7 +638,7 @@ check_personal_design_paths() {
   local out="" pair s want d f
   for pair in $PERSONAL_DESIGN_PATHS; do
     s="${pair%%:*}"; want="${pair#*:}"
-    d=$(skill_path "$s")
+    find_skill "$s"; d="$REPLY"
     [ -z "$d" ] && continue
     f="${d#$ROOT/}/SKILL.md"
     if ! tr -d '\r' < "$ROOT/$f" | grep -qF -- "$want"; then
@@ -555,7 +665,7 @@ LENS_SECTIONS="Síntomas|Cambios|Qué no romper|Criterio de salida"
 
 check_design_guides() {
   local dir out="" g f rel
-  dir=$(skill_path design-studio)
+  find_skill design-studio; dir="$REPLY"
   if [ -n "$dir" ]; then
     for g in $DESIGN_GUIDES; do
       [ -f "$dir/references/$g" ] \
@@ -600,23 +710,9 @@ check_design_guides() {
 }
 
 echo "verify-mstack check-static sobre $ROOT"
-check_layout
-check_foundation_clean
-check_names
-check_derived
-check_readme_rows
-check_gates
-check_sibling_links council "fuentes del council"
-check_sibling_links golden-paths "enlaces de golden-paths"
-check_sibling_links ui-polish "enlaces de ui-polish"
-check_sibling_links design-studio "enlaces de design-studio"
-check_sibling_links security-council "enlaces de security-council"
-check_retired_models
-check_external_section
-check_readers
-check_retired_skills
-check_no_tests
-check_personal_design_paths
-check_design_guides
+for i in "${!CHECK_NAMES[@]}"; do
+  [ -z "$ONLY" ] || [ "$ONLY" = "${CHECK_NAMES[$i]}" ] || continue
+  "${CHECK_FUNCS[$i]}"
+done
 [ $status = 0 ] && echo "RESULTADO: todo en verde" || echo "RESULTADO: hay chequeos en rojo"
 exit $status
