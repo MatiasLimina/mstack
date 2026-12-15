@@ -32,8 +32,8 @@ pide una regla de ahí le gana a la referencia de oficio y al checklist. El
 Diseño aprobado es la referencia de fidelidad: `ui-polish` contrasta el código
 contra sus tokens, su ficha de handoff y sus capturas.
 Fuera de los repos, en `~/.claude/design/` (ADR-0005, el sync no lo toca),
-viven el Gusto personal y la Biblioteca de referencias. Precedencia: brief
-explícito > `DESIGN.md` > Gusto personal > lienzos > oficio.
+viven el Gusto personal y la Biblioteca de referencias. La precedencia de las
+fuentes de gusto la fija el [núcleo de oficio](design-studio/references/oficio.md#precedencia-de-fuentes).
 
 ## Qué hace cada pieza
 
