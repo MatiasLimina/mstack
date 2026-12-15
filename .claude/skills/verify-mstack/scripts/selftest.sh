@@ -448,6 +448,56 @@ mkdir -p "$r/skills/design/design-studio/references"
 printf '# Prueba\n\nVer la [guía que falta](falta.md).\n' > "$r/skills/design/design-studio/references/prueba.md"
 expect design-studio-links-subfolder "$r" static-links 1 '^  skills/design/design-studio/references/prueba\.md:3: nombra falta\.md pero skills/design/design-studio/references/falta\.md no existe'
 
+# line_of FILE TEXTO: número de la primera línea de FILE que contiene TEXTO
+# literal (grep -F, independiente del awk de check-static). Vacío si no está.
+line_of() { grep -nF -- "$2" "$1" | head -n 1 | cut -d: -f1; }
+
+# expect_link_line NAME ROOT FILE TEXTO REGEX_DIAG...: como expect sobre
+# static-links, pero ancla el diagnóstico a la línea exacta donde FILE (ruta
+# relativa a ROOT) enlaza TEXTO. Si el enlace no está, el escenario falla.
+expect_link_line() {
+  local name="$1" root="$2" file="$3" text="$4" n
+  shift 4
+  n=$(line_of "$root/$file" "$text")
+  if [ -z "$n" ]; then
+    echo "MAL  $name: $file ya no enlaza $text; actualizá el escenario"
+    failures=$((failures + 1)); return
+  fi
+  expect "$name" "$root" static-links 1 "^  ${file//./\\.}:$n: $*"
+}
+
+# 14f. design-studio enlaza sus seis references (núcleo de oficio, guías y
+# catálogo de Lentes) desde SKILL.md: sin cualquiera, static-links falla y
+# nombra la línea exacta del enlace.
+for g in oficio operacion presentacion movimiento movil lentes; do
+  r=$(fresh_copy "design-studio-ref-$g")
+  rm "$r/skills/design/design-studio/references/$g.md"
+  expect_link_line "design-studio-ref-$g" "$r" skills/design/design-studio/SKILL.md \
+    "](references/$g.md)" \
+    "nombra references/$g\\.md pero skills/design/design-studio/references/$g\\.md no existe"
+done
+
+# 14g. Sin el catálogo de Lentes, también falla el enlace del núcleo de oficio
+# (references/oficio.md → lentes.md), resuelto contra references/.
+r="$SCRATCH/design-studio-ref-lentes"
+expect_link_line design-studio-ref-lentes-oficio "$r" skills/design/design-studio/references/oficio.md \
+  "](lentes.md)" \
+  "nombra lentes\\.md pero skills/design/design-studio/references/lentes\\.md no existe"
+
+# 14h. Sin la guía editorial (presentacion.md), también falla el enlace del
+# catálogo de Lentes hacia ella.
+r="$SCRATCH/design-studio-ref-presentacion"
+expect_link_line design-studio-ref-presentacion-lentes "$r" skills/design/design-studio/references/lentes.md \
+  "](presentacion.md)" \
+  "nombra presentacion\\.md pero skills/design/design-studio/references/presentacion\\.md no existe"
+
+# 14i. ui-polish enlaza la guía de movimiento e interacción de design-studio
+# (ruta con ../): sin ella, static-links nombra la línea exacta de ui-polish.
+r="$SCRATCH/design-studio-ref-movimiento"
+expect_link_line ui-polish-links-movimiento "$r" skills/design/ui-polish/SKILL.md \
+  "](../design-studio/references/movimiento.md)" \
+  "nombra \\.\\./design-studio/references/movimiento\\.md pero skills/design/ui-polish/\\.\\./design-studio/references/movimiento\\.md no existe"
+
 # 15. Una prueba o sus fixtures dentro de una skill: static-tests falla (el sync las instalaría).
 r=$(fresh_copy tests-in-skills)
 mkdir -p "$r/skills/design/design-studio/scripts/fixtures"
