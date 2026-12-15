@@ -3,7 +3,7 @@
 Las skills para explorar cómo se ve algo, medir referencias, aprender el gusto
 del usuario y pulir la UI ya implementada. Las tres primeras escriben en
 `docs/design/` del proyecto donde corren; `ui-polish` edita el código de UI y
-de `docs/design/` solo lee `DESIGN.md`.
+de `docs/design/` solo lee `DESIGN.md` y el Diseño aprobado.
 
 | Skill | Para qué | Cuándo |
 |---|---|---|

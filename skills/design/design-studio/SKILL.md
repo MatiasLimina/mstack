@@ -329,7 +329,9 @@ Cierra con su favorita.
 
 ## 6. Presentación
 
-Mostrá cada opción con `html_render`, en orden A (Opus), B (OpenCode, con el
+Mostrá cada opción con `html_preview` (si no corrió en el paso 5) y después
+`html_render`; en medio imagen, `opcion.png` u `opcion.svg` embebida en un HTML
+mínimo. Orden: A (Opus), B (OpenCode, con el
 nombre del modelo), C (Neon), cada una con su párrafo de crítica y sus
 **Lentes** recetadas. Las que Neon marcó como "no cumple", rotas o por un
 cliché que el brief no pidió se muestran igual, con la marca y el motivo.
