@@ -406,9 +406,9 @@ check_gates() {
 # carpeta de la skill y de sus subcarpetas. Un link roto deja a la skill sin su documento: al
 # council, sin las fuentes del tercer asiento; a golden-paths y a
 # security-council, sin el formato de lo que escriben; a ui-polish, sin su
-# checklist o sin la referencia de oficio de design-studio; a design-studio,
-# sin su núcleo de oficio y su referencia de operación (en references/) o
-# sin extract-taste. Los ../
+# checklist o sin las referencias de oficio y de movimiento de design-studio;
+# a design-studio, sin sus seis references (oficio, operacion, presentacion,
+# movimiento, movil, lentes) o sin extract-taste. Los ../
 # solo van a hermanas de la misma categoría (ADR-0004) y el chequeo los
 # resuelve. La lista es explícita: kb-creator tiene links de ejemplo en
 # backticks que no son documentos suyos.
