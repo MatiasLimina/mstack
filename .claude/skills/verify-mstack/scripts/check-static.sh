@@ -9,6 +9,8 @@
 # Salida: un bloque PASS/FAIL por chequeo, con archivo:línea de cada problema.
 # Exit:   0 si todo pasa, 1 si falla algún chequeo, 2 si ROOT no es un checkout
 #         de mstack o el uso es inválido (como un nombre de chequeo desconocido).
+# Requiere bash 4.4 o más nuevo (mapfile -d, arreglos asociativos): Git Bash
+# de Windows y bash de Linux lo traen; el bash 3.2 de macOS no.
 
 set -u
 
