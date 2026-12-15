@@ -16,8 +16,8 @@ flujo normal (spec → tickets → implement).
 ## Reglas que valen en todos los pasos
 
 - **Rutas absolutas, no archivos pegados.** Los diseñadores son de otros
-  proveedores y no cargan plugins: leen las referencias (`oficio.md`,
-  `dashboards.md`, lienzos, `docs/design/DESIGN.md`) por su ruta absoluta.
+  proveedores y no cargan plugins: leen las referencias (`references/oficio.md`,
+  `references/operacion.md`, lienzos, `docs/design/DESIGN.md`) por su ruta absoluta.
   Todo brief a un delegado lleva esas rutas.
 - **Lo que el brief pide explícitamente le gana a la lista de clichés** de la
   referencia de oficio: ni se corrige ni se marca en la crítica.
@@ -94,10 +94,10 @@ Decidí también el **tipo de pantalla**, independiente del medio:
 
 Si el pedido mezcla los dos o no alcanza para decidir, preguntale al
 usuario. Solo las **pantallas de operación** usan la
-[referencia de dashboards](dashboards.md) (`dashboards.md`, junto a este
-`SKILL.md`); en una **pantalla de presentación** no se aplica. Si el pedido
-trae pantallas de los dos tipos, la referencia vale solo para las de
-operación.
+[referencia de operación](references/operacion.md)
+(`references/operacion.md`); en una **pantalla de presentación** no se
+aplica. Si el pedido trae pantallas de los dos tipos, la referencia vale solo
+para las de operación.
 
 Buscá también el **design system** del proyecto (tokens, config de Tailwind,
 variables CSS, librería de componentes, tema). Lo que encuentres es una
@@ -150,7 +150,7 @@ escriba el **brief**. Pasale:
 - la ruta absoluta de cada `index.html` de los lienzos de referencias, si hay
   (Neon lee primero sus valores de `:root` y su encabezado);
 - solo en pantallas de operación, la ruta absoluta de
-  [`dashboards.md`](dashboards.md).
+  [`references/operacion.md`](references/operacion.md).
 
 El brief cubre:
 
@@ -162,7 +162,7 @@ El brief cubre:
 - Pantallas: las que nombra el pedido, máximo 3. Si el pedido es amplio
   ("diseñame la app"), Neon elige las 2 o 3 más representativas y lo dice.
 - Solo en pantallas de operación, la **exploración del dominio** de la
-  [referencia de dashboards](dashboards.md), antes de las direcciones: 5
+  [referencia de operación](references/operacion.md), antes de las direcciones: 5
   conceptos del mundo del producto, 5 colores de ese mundo, una firma y 3
   elecciones obvias descartadas con su alternativa.
 - Una **dirección** por diseñador (Opus, OpenCode, Neon), distinta entre sí:
@@ -187,7 +187,7 @@ Usá la carpeta de corrida que creaste en el paso 1, con sus subcarpetas
 
 Lanzá los tres con `delegate_task` en paralelo, cada uno con el brief completo,
 su dirección, la ruta absoluta de su subcarpeta, la ruta absoluta de la
-[referencia de oficio](oficio.md) (`oficio.md`, junto a este `SKILL.md`), las
+[referencia de oficio](references/oficio.md) (`references/oficio.md`), las
 rutas absolutas de los lienzos de referencias y de `docs/design/DESIGN.md` si
 existen, y estas reglas:
 
@@ -202,7 +202,7 @@ existen, y estas reglas:
   palabras ni las imágenes de la fuente. `docs/design/DESIGN.md` y el brief le
   ganan al lienzo si se contradicen.
 - En pantallas de operación, lee también la
-  [referencia de dashboards](dashboards.md) (pasale su ruta absoluta) y suma
+  [referencia de operación](references/operacion.md) (pasale su ruta absoluta) y suma
   la ficha de oficio a su `decisiones.md`. En pantallas de presentación no
   la lee.
 - Entrega según el medio:
@@ -216,7 +216,7 @@ existen, y estas reglas:
 - Una nota `decisiones.md` de 5-10 líneas: paleta, tipografía, layout y cómo
   interpretó su dirección. Suma el plan revisado y lo que cambió al revisarlo
   contra la lista de clichés. En pantallas de operación suma además la **ficha
-  de oficio** de la referencia de dashboards: intención, punto focal,
+  de oficio** de la referencia de operación: intención, punto focal,
   profundidad, superficies y espaciado, cada uno con su porqué.
 
 No esperes sin hacer nada: renderizá cada opción a medida que llega.
@@ -237,8 +237,8 @@ devolvésela a su autor con el error y esperá la corrección.
 
 Con las tres opciones listas, lanzá a Neon para la **crítica**: pasale el brief,
 las rutas de las tres carpetas, el tipo de pantalla y la ruta absoluta de la
-[referencia de oficio](oficio.md) (y, en pantallas de operación, la de la
-[referencia de dashboards](dashboards.md)). Por cada opción: fortalezas,
+[referencia de oficio](references/oficio.md) (y, en pantallas de operación, la de la
+[referencia de operación](references/operacion.md)). Por cada opción: fortalezas,
 debilidades, si cumple el brief (y si no, por qué) y cuál es su favorita.
 
 La crítica suma los clichés y las cuatro pruebas (swap, squint, signature y

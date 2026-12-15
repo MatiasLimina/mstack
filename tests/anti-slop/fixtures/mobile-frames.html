@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Marcos móviles</title>
+<style>
+  body { margin: 0; padding: 24px; font-family: Georgia, serif; background: #ecebe6; color: #1a1a1a; }
+  .frames { display: flex; gap: 32px; width: max-content; }
+  .phone { width: 390px; height: 700px; border: 10px solid #222; border-radius: 40px; background: #fff; padding: 48px 20px; }
+  .phone h1 { font-size: 28px; }
+  .tap { display: block; width: 100%; min-height: 48px; background: #2d4a2b; color: #fff; border: 0; font: inherit; }
+  .tap:focus-visible { outline: 3px solid #c47f00; }
+</style>
+</head>
+<body>
+  <div class="frames">
+    <div class="phone"><h1>Huerta</h1><p>Riego de hoy: 12 litros.</p><button class="tap" type="button">Registrar riego</button></div>
+    <div class="phone"><h1>Historial</h1><p>Semana con 4 riegos.</p></div>
+  </div>
+</body>
+</html>

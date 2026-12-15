@@ -309,11 +309,12 @@ check_gates() {
 # --- Chequeos de enlaces: los .md que enlaza una skill existen --------
 # Parte de static-gates. Cuenta los links Markdown relativos a un .md, como
 # [fuentes.md](fuentes.md) o (formato.md#relevamiento), en cada .md de la
-# carpeta de la skill. Un link roto deja a la skill sin su documento: al
+# carpeta de la skill y de sus subcarpetas. Un link roto deja a la skill sin su documento: al
 # council, sin las fuentes del tercer asiento; a golden-paths y a
 # security-council, sin el formato de lo que escriben; a ui-polish, sin su
 # checklist o sin la referencia de oficio de design-studio; a design-studio,
-# sin sus referencias de oficio y dashboards o sin extract-taste. Los ../
+# sin su núcleo de oficio y su referencia de operación (en references/) o
+# sin extract-taste. Los ../
 # solo van a hermanas de la misma categoría (ADR-0004) y el chequeo los
 # resuelve. La lista es explícita: kb-creator tiene links de ejemplo en
 # backticks que no son documentos suyos.
@@ -331,7 +332,9 @@ md_links() {
 }
 
 # check_sibling_links SKILL LABEL: falla si un .md de la carpeta de SKILL (en su
-# categoría) enlaza un .md que no existe junto a él. Si la skill no está en ROOT, pasa.
+# categoría, también en sus subcarpetas, como references/) enlaza un .md que no
+# existe. Cada link se resuelve contra la carpeta de su archivo. Si la skill no
+# está en ROOT, pasa.
 check_sibling_links() {
   local skill="$1" label="$2" out="" f n target dest dir
   dir=$(skill_path "$skill")
@@ -341,7 +344,7 @@ check_sibling_links() {
       [ -f "$dest" ] \
         || out="$out  ${f#"$ROOT"/}:$n: nombra $target pero ${dest#"$ROOT"/} no existe"$'\n'
     done < <(md_links "$f")
-  done < <([ -n "$dir" ] && find "$dir" -maxdepth 1 -type f -name '*.md' | sort)
+  done < <([ -n "$dir" ] && find "$dir" -type f -name '*.md' | sort)
   if [ -n "$out" ]; then
     echo "FAIL $label (static-gates):"
     printf '%s' "$out"
@@ -498,6 +501,104 @@ check_retired_skills() {
   fi
 }
 
+# --- Chequeo: sin pruebas dentro de skills/ (static-tests) -------------------
+# sync.ps1 copia cada skill entera al directorio instalado: las pruebas y sus
+# fixtures viven en tests/ de la raíz (spec #109), nunca bajo skills/.
+check_no_tests() {
+  local found
+  found=$(find "$ROOT/skills" \( -type d \( -name tests -o -name __tests__ -o -name fixtures \) \) -o \( -type f \( -name '*.test.*' -o -name '*.spec.*' \) \) 2>/dev/null | sed "s|^$ROOT/|  |" | sort)
+  if [ -n "$found" ]; then
+    echo "FAIL pruebas fuera de skills/ (static-tests): mové esto a tests/ en la raíz, el sync lo instalaría:"
+    printf '%s\n' "$found"
+    fail
+  else
+    echo "PASS pruebas fuera de skills/ (static-tests)"
+  fi
+}
+
+# --- Chequeo: las skills de gusto nombran el estado personal (static-personal)
+# ADR-0005: el Gusto personal y la Biblioteca de referencias viven por ruta
+# fija en ~/.claude/design/, fuera del sync. Si learn-taste o extract-taste
+# dejan de nombrar su ruta (o la cambian), escriben en otro lado y el resto de
+# las skills de diseño no lo encuentra. Si la skill no está en ROOT, pasa.
+# Formato: skill:ruta, separados por espacio.
+PERSONAL_DESIGN_PATHS="learn-taste:~/.claude/design/gusto-personal.md extract-taste:~/.claude/design/taste-library/"
+
+check_personal_design_paths() {
+  local out="" pair s want d f
+  for pair in $PERSONAL_DESIGN_PATHS; do
+    s="${pair%%:*}"; want="${pair#*:}"
+    d=$(skill_path "$s")
+    [ -z "$d" ] && continue
+    f="${d#$ROOT/}/SKILL.md"
+    if ! tr -d '\r' < "$ROOT/$f" | grep -qF -- "$want"; then
+      out="$out  $f: no nombra $want (ruta fija del estado personal de diseño, ADR-0005)"$'\n'
+    fi
+  done
+  if [ -n "$out" ]; then
+    echo "FAIL estado personal de diseño (static-personal):"
+    printf '%s' "$out"
+    fail
+  else
+    echo "PASS estado personal de diseño (static-personal)"
+  fi
+}
+
+# --- Chequeo: guías de oficio y catálogo de lentes de design-studio (static-design)
+# Spec #109: references/ de design-studio tiene las cuatro guías hermanas del
+# núcleo y lentes.md define exactamente las seis lentes del glosario, cada una
+# como "## `verbo`" con sus cuatro secciones "### ...". Si design-studio no está
+# en ROOT, pasa.
+DESIGN_GUIDES="presentacion.md movimiento.md movil.md lentes.md"
+DESIGN_LENSES="distill bolder typeset delight clarify harden"
+LENS_SECTIONS="Síntomas|Cambios|Qué no romper|Criterio de salida"
+
+check_design_guides() {
+  local dir out="" g f rel
+  dir=$(skill_path design-studio)
+  if [ -n "$dir" ]; then
+    for g in $DESIGN_GUIDES; do
+      [ -f "$dir/references/$g" ] \
+        || out="$out  ${dir#"$ROOT"/}/references/$g: no existe"$'\n'
+    done
+    f="$dir/references/lentes.md"
+    rel="${f#"$ROOT"/}"
+    [ -f "$f" ] && out="$out$(tr -d '\r' < "$f" | L="$DESIGN_LENSES" S="$LENS_SECTIONS" F="$rel" awk '
+      BEGIN {
+        n = split(ENVIRON["L"], want, " "); for (i = 1; i <= n; i++) ok[want[i]] = 1
+        m = split(ENVIRON["S"], secs, "|"); f = ENVIRON["F"]
+      }
+      function close_lens(   j) {
+        if (cur == "") return
+        for (j = 1; j <= m; j++)
+          if (!has[secs[j]]) print "  " f ":" at ": la lente \047" cur "\047 no tiene \047### " secs[j] "\047"
+        delete has; cur = ""
+      }
+      /^## / {
+        close_lens()
+        if (match($0, /^## `[^`]+`$/)) {
+          cur = substr($0, 5, length($0) - 5); at = NR; seen[cur]++
+          if (!(cur in ok)) print "  " f ":" NR ": la lente \047" cur "\047 no está entre las seis (" ENVIRON["L"] ")"
+          else if (seen[cur] > 1) print "  " f ":" NR ": la lente \047" cur "\047 está repetida"
+        }
+        next
+      }
+      cur != "" && /^### / { has[substr($0, 5)] = 1 }
+      END {
+        close_lens()
+        for (i = 1; i <= n; i++) if (!(want[i] in seen)) print "  " f ": falta la lente \047" want[i] "\047"
+      }')"
+    [ -n "$out" ] && [ "${out: -1}" != $'\n' ] && out="$out"$'\n'
+  fi
+  if [ -n "$out" ]; then
+    echo "FAIL guías y lentes de design-studio (static-design):"
+    printf '%s' "$out"
+    fail
+  else
+    echo "PASS guías y lentes de design-studio (static-design)"
+  fi
+}
+
 echo "verify-mstack check-static sobre $ROOT"
 check_layout
 check_foundation_clean
@@ -514,5 +615,8 @@ check_retired_models
 check_external_section
 check_readers
 check_retired_skills
+check_no_tests
+check_personal_design_paths
+check_design_guides
 [ $status = 0 ] && echo "RESULTADO: todo en verde" || echo "RESULTADO: hay chequeos en rojo"
 exit $status

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Con problemas</title>
+<style>
+  @font-face { font-family: "Fantasma"; src: url("no-existe.woff2") format("woff2"); }
+  body { margin: 0; font-family: Inter, sans-serif; background: #fff; color: #111; }
+  .ghost { font-family: "Fantasma", serif; }
+  .faint { color: #aaa; font-size: 15px; }
+  .wide { width: 640px; height: 20px; }
+  .icon { width: 24px; height: 24px; padding: 0; border: 0; font: inherit; transition: transform .3s; }
+  .eyebrow { text-transform: uppercase; letter-spacing: .2em; font-size: 12px; margin: 0; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { padding: 16px; border: 1px solid #ddd; border-radius: 12px; }
+  a.more { display: inline-block; padding: 12px; }
+</style>
+</head>
+<body>
+  <p class="eyebrow">Novedades</p>
+  <h2>Todo lo que necesitás</h2>
+  <p class="faint">Texto gris claro que casi no se lee.</p>
+  <p class="ghost">Una fuente que no carga.</p>
+  <img src="no-existe.png" alt="rota" width="40" height="40">
+  <div class="wide"></div>
+  <button class="icon" type="button" aria-label="cerrar">x</button>
+  <p class="eyebrow">Funciones</p>
+  <h2>Hecho para equipos</h2>
+  <section class="grid">
+    <div class="card"><h3>Rápido</h3><p>Uno.</p><a class="more" href="#a">Ver más →</a></div>
+    <div class="card"><h3>Seguro</h3><p>Dos.</p><a class="more" href="#b">Ver más →</a></div>
+    <div class="card"><h3>Simple</h3><p>Tres.</p><a class="more" href="#c">Ver más →</a></div>
+  </section>
+  <script>console.error('falla deliberada del fixture')</script>
+</body>
+</html>

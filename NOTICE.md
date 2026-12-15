@@ -223,7 +223,7 @@ SOFTWARE.
 
 Archivos derivados:
 
-- `skills/design/design-studio/oficio.md` (de `skills/frontend-design/SKILL.md`, commit `41bbe19`; destilada y traducida al español)
+- `skills/design/design-studio/references/oficio.md` (de `skills/frontend-design/SKILL.md`, commit `41bbe19`; destilada y traducida al español)
 
 Fuente: https://github.com/anthropics/skills
 
@@ -233,8 +233,8 @@ Licencia: Apache-2.0 (texto completo en [Apache License 2.0](#apache-license-20)
 
 Archivos derivados:
 
-- `skills/design/design-studio/oficio.md` (de `.claude/skills/interface-design/SKILL.md`, commit `2f9be32`; solo las cuatro pruebas de calidad: swap, squint, signature y token)
-- `skills/design/design-studio/dashboards.md` (de `.claude/skills/interface-design/SKILL.md`, commit `2f9be32`; destilada y traducida al español, sin la memoria propia ni los comandos de review y deslop)
+- `skills/design/design-studio/references/oficio.md` (de `.claude/skills/interface-design/SKILL.md`, commit `2f9be32`; los fundamentos de jerarquía, superficies, tokens y estados, y las cuatro pruebas de calidad: swap, squint, signature y token)
+- `skills/design/design-studio/references/operacion.md` (de `.claude/skills/interface-design/SKILL.md`, commit `2f9be32`; destilada y traducida al español, sin la memoria propia ni los comandos de review y deslop; solo lo propio de pantallas de operación)
 
 Fuente: https://github.com/Dammyjay93/interface-design
 
@@ -275,7 +275,7 @@ Licencia: Apache-2.0 (texto completo en [Apache License 2.0](#apache-license-20)
 ## Apache License 2.0
 
 Licencia de las cinco skills de fundación de arriba, de la referencia de
-oficio de `design-studio` (`skills/design/design-studio/oficio.md`, derivada de
+oficio de `design-studio` (`skills/design/design-studio/references/oficio.md`, derivada de
 `frontend-design`) y de `ui-polish` (derivada de `impeccable`). Salvo
 `impeccable` (ver su sección), ninguno de esos repos publica un archivo
 `NOTICE` ni completa la línea de copyright del apéndice;

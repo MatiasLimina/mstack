@@ -33,8 +33,8 @@ Explorar, medir, aprender y pulir diseño. Carpeta: [`skills/design/`](skills/de
 | Skill | Decí | Qué hace | Origen |
 |---|---|---|---|
 | `design-studio` | `/design-studio` | Explora un diseño (web, móvil, escritorio o imagen): Gemini Neon lidera, tres diseñadores proponen en paralelo (Neon, Opus y un modelo gratis de OpenCode que te recomienda, como el `council`) y elegís entre capturas. La ganadora queda en `docs/design/`. Si das referencias visuales (hasta 2), las mide con `extract-taste` antes de diseñar, y al cerrar te ofrece `/learn-taste` para volver reglas tus retoques. Los diseñadores siguen una referencia de oficio que frena los clichés visuales de la IA y, en pantallas de operación (dashboards, paneles, herramientas), una referencia de dashboards. Solo la invocás vos. | Propia, con referencias de `frontend-design` ([anthropics/skills](https://github.com/anthropics/skills)) e `interface-design` ([Dammyjay93](https://github.com/Dammyjay93/interface-design)) |
-| `extract-taste` | "extraé el gusto de `<fuente>`" | Convierte una referencia visual (URL, imagen, video o app) en un lienzo con su gusto: paleta, tipografías, escala, firma y piezas en código, con valores medidos y de 3 a 6 reglas con números. Queda en `docs/design/taste/<fuente>/`; la fuente nunca se commitea. | Adaptada de `extract-taste` ([ibelick/skills](https://github.com/ibelick/skills)) |
-| `learn-taste` | `/learn-taste` | Convierte las correcciones de diseño de la sesión en reglas con su motivo y las escribe en `docs/design/DESIGN.md`. Propone cada regla y escribe solo las que aprobás; un motivo que no diste se marca como inferido y se confirma antes. Solo la invocás vos. | Adaptada de `learn-taste` ([emilkowalski/skills](https://github.com/emilkowalski/skills)) |
+| `extract-taste` | "extraé el gusto de `<fuente>`" | Convierte una referencia visual (URL, imagen, video o app) en un lienzo con su gusto: paleta, tipografías, escala, firma y piezas en código, con valores medidos y de 3 a 6 reglas con números. Queda en `docs/design/taste/<fuente>/`, o en tu biblioteca personal `~/.claude/design/taste-library/<fuente>/` si lo pedís; la fuente nunca se commitea. | Adaptada de `extract-taste` ([ibelick/skills](https://github.com/ibelick/skills)) |
+| `learn-taste` | `/learn-taste` | Convierte las correcciones de diseño de la sesión en reglas con su motivo y las escribe en `docs/design/DESIGN.md` o, si valen para todos tus proyectos, en tu gusto personal `~/.claude/design/gusto-personal.md`. Propone cada regla con su destino y escribe solo las que aprobás; un motivo que no diste se marca como inferido y se confirma antes. Solo la invocás vos. | Adaptada de `learn-taste` ([emilkowalski/skills](https://github.com/emilkowalski/skills)) |
 | `ui-polish` | `/ui-polish` | Pule UI ya implementada, después de `implement` en tickets de UI: muestra una Revisión de UI con Observaciones P0-P3 (`archivo:línea` y arreglo propuesto) sobre los archivos de UI que cambió la rama o las rutas que nombres, sin tocar el código; espera que elijas y aplica el Pulido de las aprobadas, con tests y un único commit `style: pulir UI (#N)`. Web, móvil y escritorio. Respeta `docs/design/DESIGN.md` y usa la referencia de oficio de `design-studio`. A diferencia de `design-critique`, `accessibility-review` y `design-system`, que critican diseños y mockups, lee y arregla el código. Solo la invocás vos. | Adaptada de `audit` y `polish` ([pbakaus/impeccable](https://github.com/pbakaus/impeccable)) |
 
 ### Seguridad
@@ -284,13 +284,14 @@ Este stack se apoya en el trabajo de otros. Gracias a:
   `learn-taste` es una adaptación de su skill homónima.
   Ver [`NOTICE.md`](NOTICE.md).
 - **Anthropic** — [skills](https://github.com/anthropics/skills) (Apache-2.0).
-  La referencia de oficio de `design-studio` (`skills/design/design-studio/oficio.md`)
+  El núcleo de oficio de `design-studio` (`skills/design/design-studio/references/oficio.md`)
   está destilada de su skill `frontend-design`.
   Ver [`NOTICE.md`](NOTICE.md).
 - **Damola Akinleye (Dammyjay93)** — [interface-design](https://github.com/Dammyjay93/interface-design) (MIT).
-  Las cuatro pruebas de calidad (swap, squint, signature y token) de la
-  referencia de oficio de `design-studio` vienen de su skill, y la referencia
-  de dashboards (`skills/design/design-studio/dashboards.md`) está destilada de ella.
+  Los fundamentos y las cuatro pruebas de calidad (swap, squint, signature y
+  token) del núcleo de oficio de `design-studio` vienen de su skill, y la
+  referencia de operación (`skills/design/design-studio/references/operacion.md`)
+  está destilada de ella.
   Ver [`NOTICE.md`](NOTICE.md).
 
 Si alguna skill de este repo pasa a derivar de otro trabajo, su licencia y

@@ -8,7 +8,7 @@ disable-model-invocation: true
      (revisar sin arreglar, prioridades P0-P3) y de skill/reference/polish.md (refinar sin rediseñar).
      Ver NOTICE.md.
      Cambios: flujo propio en dos pasos con freno para que el usuario elija; sin binario, detector, hooks,
-     PRODUCT.md ni DESIGN.md propios; el criterio de oficio sale de design-studio/oficio.md y el gusto de
+     PRODUCT.md ni DESIGN.md propios; el criterio de oficio sale de design-studio/references/oficio.md y el gusto de
      docs/design/DESIGN.md; tests y un único commit al final. -->
 
 # ui-polish
@@ -32,8 +32,9 @@ Tres fuentes, en este orden de precedencia:
 2. **[El checklist técnico](checklist.md)**: accesibilidad, performance,
    theming, responsive e integridad, con una sección por medio, y las reglas
    del Pulido.
-3. **[La referencia de oficio](../design-studio/oficio.md)** de
-   `design-studio`: los clichés de la IA, el piso de calidad y las cuatro
+3. **[El núcleo de oficio](../design-studio/references/oficio.md)** de
+   `design-studio`: los clichés de la IA, los fundamentos de jerarquía y
+   superficies, el piso de calidad WCAG AA, el microcopy y las cuatro
    pruebas. Su regla de precedencia se lee así: lo que pide
    `docs/design/DESIGN.md` le gana a la lista de clichés.
 
