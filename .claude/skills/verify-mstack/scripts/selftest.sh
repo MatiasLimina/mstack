@@ -466,12 +466,20 @@ expect_link_line() {
   expect "$name" "$root" static-links 1 "^  ${file//./\\.}:$n: $*"
 }
 
+# copy_without_ref NAME REF: copia descartable propia, sin
+# design-studio/references/REF.md. Cada escenario de 14f a 14i arma la suya.
+copy_without_ref() {
+  local r
+  r=$(fresh_copy "$1")
+  rm "$r/skills/design/design-studio/references/$2.md"
+  echo "$r"
+}
+
 # 14f. design-studio enlaza sus seis references (núcleo de oficio, guías y
 # catálogo de Lentes) desde SKILL.md: sin cualquiera, static-links falla y
 # nombra la línea exacta del enlace.
 for g in oficio operacion presentacion movimiento movil lentes; do
-  r=$(fresh_copy "design-studio-ref-$g")
-  rm "$r/skills/design/design-studio/references/$g.md"
+  r=$(copy_without_ref "design-studio-ref-$g" "$g")
   expect_link_line "design-studio-ref-$g" "$r" skills/design/design-studio/SKILL.md \
     "](references/$g.md)" \
     "nombra references/$g\\.md pero skills/design/design-studio/references/$g\\.md no existe"
@@ -479,21 +487,21 @@ done
 
 # 14g. Sin el catálogo de Lentes, también falla el enlace del núcleo de oficio
 # (references/oficio.md → lentes.md), resuelto contra references/.
-r="$SCRATCH/design-studio-ref-lentes"
+r=$(copy_without_ref design-studio-ref-lentes-oficio lentes)
 expect_link_line design-studio-ref-lentes-oficio "$r" skills/design/design-studio/references/oficio.md \
   "](lentes.md)" \
   "nombra lentes\\.md pero skills/design/design-studio/references/lentes\\.md no existe"
 
 # 14h. Sin la guía editorial (presentacion.md), también falla el enlace del
 # catálogo de Lentes hacia ella.
-r="$SCRATCH/design-studio-ref-presentacion"
+r=$(copy_without_ref design-studio-ref-presentacion-lentes presentacion)
 expect_link_line design-studio-ref-presentacion-lentes "$r" skills/design/design-studio/references/lentes.md \
   "](presentacion.md)" \
   "nombra presentacion\\.md pero skills/design/design-studio/references/presentacion\\.md no existe"
 
 # 14i. ui-polish enlaza la guía de movimiento e interacción de design-studio
 # (ruta con ../): sin ella, static-links nombra la línea exacta de ui-polish.
-r="$SCRATCH/design-studio-ref-movimiento"
+r=$(copy_without_ref ui-polish-links-movimiento movimiento)
 expect_link_line ui-polish-links-movimiento "$r" skills/design/ui-polish/SKILL.md \
   "](../design-studio/references/movimiento.md)" \
   "nombra \\.\\./design-studio/references/movimiento\\.md pero skills/design/ui-polish/\\.\\./design-studio/references/movimiento\\.md no existe"

@@ -151,16 +151,17 @@ reemplazan la propuesta desde la biblioteca.
 sin `www` y con los puntos como guiones (`https://www.stripe.com/` →
 `stripe-com`), o el nombre del archivo de la imagen sin extensión.
 
-Por cada referencia:
+Un lienzo vive en una de tres **carpetas de lienzo**:
+`docs/design/taste/<fuente>/` y `~/.claude/design/taste-library/<fuente>/`
+(lienzos previos) o `<carpeta de corrida>/taste/<fuente>/` (medido en esta
+corrida). Por cada referencia:
 
-- Si ya hay un lienzo de esa fuente en `docs/design/taste/<fuente>/` o en
-  `~/.claude/design/taste-library/<fuente>/`, reutilizalo sin volver a
-  extraer, y anotá su ruta absoluta.
+- Si ya hay un lienzo de esa fuente en una carpeta de lienzos previos,
+  reutilizalo sin volver a extraer, y anotá su ruta absoluta.
 - Si no, corré extract-taste sobre la fuente con la carpeta de salida
   `<carpeta de corrida>/taste/` en lugar del `docs/design/taste/` por
-  defecto: el lienzo queda en `<carpeta de corrida>/taste/<fuente>/` y su
-  `check` corre sobre `<carpeta de corrida>/taste/<fuente>/index.html`, no
-  sobre `docs/design/taste/`. Anotá la ruta absoluta del lienzo. La fuente
+  defecto: su `check` corre sobre el `index.html` de ahí, no sobre
+  `docs/design/taste/`. Anotá la ruta absoluta del lienzo. La fuente
   (`source.*`, que extract-taste no commitea) queda ahí, en la carpeta de
   corrida.
 - Dentro de design-studio, extract-taste omite su oferta de editar
@@ -232,8 +233,8 @@ generalos antes de lanzar a nadie, como dice [Assets](#assets).
 Lanzá los tres con `delegate_task` en paralelo, cada uno con el brief completo,
 su dirección, la ruta absoluta de su subcarpeta, los módulos de oficio, las
 rutas absolutas de los lienzos de referencias, de `docs/design/DESIGN.md` y
-del **Gusto personal** si existen, la lista de assets de su subcarpeta, y
-estas reglas:
+del **Gusto personal** si existen, la lista de assets de su subcarpeta y la
+de los que fallaron (ver [Assets](#assets)), y estas reglas:
 
 - El repo es de solo lectura. Escribe únicamente en su subcarpeta.
 - Trabaja en dos pasadas, como dice el núcleo de oficio: primero escribe su
@@ -244,9 +245,10 @@ estas reglas:
   reglas y sus `Avoid`, como pide la sección "Construir con un gusto" de
   [extract-taste](../extract-taste/SKILL.md). Nunca copia el nombre, las
   palabras ni las imágenes de la fuente.
-- Usa los assets por su ruta relativa `assets/<archivo>`; no dibuja en SVG lo
-  que un asset ya resuelve.
-- Entrega según el medio:
+- Usa los assets de su subcarpeta por su ruta relativa `assets/<archivo>`;
+  no dibuja en SVG lo que un asset ya resuelve. Los que fallaron los
+  resuelve con CSS o SVG, sin nombrar su `assets/<archivo>`.
+- Formato de salida según el medio:
   - **web**: `opcion.html` autocontenido (CSS y JS inline, sin dependencias
     remotas salvo fuentes; los assets de `assets/` sí), con layout
     responsive.
@@ -254,7 +256,8 @@ estas reglas:
     un marco de teléfono de 390 px de ancho.
   - **escritorio**: `opcion.html` con las pantallas dentro de un marco de
     ventana (barra de título y controles del sistema operativo del proyecto).
-  - **imagen**: ver [Imágenes](#imágenes).
+  - **imagen**: el prompt de su imagen, o `opcion.svg` sin generador; ver
+    [Imágenes](#imágenes).
 - Una nota `decisiones.md` de 5-10 líneas: paleta, tipografía, layout, cómo
   interpretó su dirección, qué lienzo y qué assets usó. Suma el plan revisado
   y lo que cambió al revisarlo contra la lista de clichés. En pantallas de
@@ -266,9 +269,18 @@ No esperes sin hacer nada: chequeá cada opción a medida que llega.
 
 ## 5. Chequeo anti-slop y crítica
 
-Corré el **Chequeo anti-slop** sobre cada opción web, móvil o escritorio
-apenas llega, con [`scripts/anti-slop.mjs`](scripts/anti-slop.mjs) por su
-ruta absoluta:
+Antes del primer chequeo de la corrida, comprobá una sola vez que hay Node y
+navegador, con la misma búsqueda de Chrome que usa el script (el argumento
+`chequeo` evita que el script se ejecute como comando):
+
+```
+node -e "import(require('node:url').pathToFileURL(process.argv[2]).href).then((m) => process.exit(m.findChrome() ? 0 : 1))" chequeo <ruta absoluta de scripts/anti-slop.mjs>
+```
+
+Si sale con 0, corré el **Chequeo anti-slop** sobre cada opción web, móvil o
+escritorio apenas llega, con [`scripts/anti-slop.mjs`](scripts/anti-slop.mjs)
+por su ruta absoluta. Con cualquier otro resultado (sin `node`, o sale con 1),
+seguí toda la corrida por **Sin Node o sin navegador**, más abajo.
 
 ```
 node <ruta absoluta de scripts/anti-slop.mjs> <subcarpeta>/opcion.html --out <subcarpeta>/anti-slop --medium web|mobile|desktop --allow-fonts "<fuentes del brief>"
@@ -281,14 +293,13 @@ node <ruta absoluta de scripts/anti-slop.mjs> <subcarpeta>/opcion.html --out <su
   `mobile-marco.png` o `desktop-1280.png`) y `anti-slop.json`, con
   `technical` (problemas técnicos) y `slop` (señales de salida genérica).
 
-**Devolución automática**: si el script sale con código 3 porque la página
-no renderiza, o si `technical` trae `consola` o `imagen-rota`, devolvé la
-opción a su autor con el error y volvé a chequearla. Máximo un reintento; si
+**Devolución automática**: si el script sale con código 3 (con el navegador
+ya comprobado, significa que la página no renderiza), o si `technical` trae
+`consola` o `imagen-rota`, devolvé la opción a su autor con el error y volvé a chequearla. Máximo un reintento; si
 sigue rota, pasa a la crítica marcada. El resto de los hallazgos (contraste,
 foco, overflow, señales de slop) no se devuelve: va a la crítica.
 
-**Sin Node o sin navegador** (no hay `node`, o el script sale con código 3
-diciendo que no encontró Chrome): avisale al usuario una vez y capturá con
+**Sin Node o sin navegador**: avisale al usuario una vez y capturá con
 `html_preview` (web: anchos 1280 y 390; móvil: el ancho que entre el marco,
 hasta 1600; escritorio: 1280), revisando su salida de consola. Una opción que
 no renderiza vuelve a su autor igual.
@@ -299,7 +310,9 @@ un HTML mínimo, ancho 728, o usá la imagen generada tal cual.
 Con las opciones listas, lanzá a Neon para la **crítica**. Pasale el brief y,
 por opción, las rutas absolutas de sus capturas PNG (para mirarlas, no solo
 leer el código), de `anti-slop.json`, de `opcion.html` y de `decisiones.md`;
-más los módulos de oficio y el [catálogo de Lentes](references/lentes.md).
+más, por ruta absoluta, los módulos de oficio, los lienzos de referencias que
+usa la corrida, `docs/design/DESIGN.md` y el **Gusto personal** si existen, y
+el [catálogo de Lentes](references/lentes.md).
 Por cada opción, la crítica cubre:
 
 - **Lo que se ve** en las capturas: impresión en dos segundos, squint test
@@ -345,35 +358,36 @@ Repetí hasta que el usuario diga "listo". No hay límite de rondas.
 ## 8. Cierre: Diseño aprobado
 
 Con el "listo", guardá la ganadora en el repo, en `docs/design/<slug>/`
-(`<slug>`: el pedido en kebab-case corto):
+(`<slug>`: el pedido en kebab-case corto). En medio imagen se guardan solo
+la imagen ganadora (`opcion.png` u `opcion.svg`) y su `README.md` con las
+decisiones, sin handoff. En web, móvil o escritorio:
 
-- `opcion.html` (o la imagen).
+- `opcion.html`.
 - Capturas en PNG: las últimas del **Chequeo anti-slop** de la ganadora,
-  copiadas con un nombre que diga el ancho (`captura-1280.png`,
-  `captura-390.png`). Solo si faltó el navegador: abrí el HTML con
-  `preview_open`, `preview_resize` a cada ancho del paso 5 y
-  `preview_snapshot` con `save: true`, y cerrá la pestaña al terminar.
+  copiadas con el nombre que les dio el script (`web-1280.png` y
+  `web-390.png`, `mobile-marco.png` o `desktop-1280.png`). Solo si faltó el
+  navegador: abrí el HTML con `preview_open`, `preview_resize` a cada ancho
+  del paso 5 y `preview_snapshot` con `save: true`, guardalas con esos mismos
+  nombres y cerrá la pestaña al terminar.
 - `assets/`: solo los archivos que `opcion.html` referencia, con la misma
   ruta relativa `assets/<archivo>`.
-- `tokens.css` (medio web, móvil o escritorio): lo escribe esta sesión, sin
-  delegados, con los valores exactos de la ganadora como variables de `:root`
-  autocontenidas: colores, tipografía, escala, espaciado, radios, superficies
+- `tokens.css`: lo escribe esta sesión, sin delegados, con los valores
+  exactos de la ganadora como variables de `:root` autocontenidas: colores, tipografía, escala, espaciado, radios, superficies
   y curvas y duraciones de movimiento. Va aunque el proyecto tenga design
   system: es el contrato estable de la implementación.
 - `README.md` con las decisiones: el `decisiones.md` del autor, más el medio,
-  el brief resumido y por qué ganó (en palabras del usuario si las dio). En
-  medio web, móvil o escritorio suma una sección `## Handoff`, concisa:
+  el brief resumido y por qué ganó (en palabras del usuario si las dio), y
+  una sección `## Handoff`, concisa:
   mapeo de `tokens.css` al design system del proyecto si existe, tipografía,
   breakpoints, estados interactivos y casos borde, movimiento, mapeo a
-  componentes nativos (solo móvil) y lista de assets. En medio imagen no hay
-  `tokens.css` ni handoff: solo la imagen ganadora y su `README.md`.
+  componentes nativos (solo móvil) y lista de assets.
 - `taste/<fuente>/`, solo si la ganadora se basó en un lienzo de referencia
   (lo que dice el `decisiones.md` de su autor): copiá a
-  `docs/design/<slug>/taste/<fuente>/` la carpeta del lienzo
-  (`<carpeta de corrida>/taste/<fuente>/`, `docs/design/taste/<fuente>/` o
-  `~/.claude/design/taste-library/<fuente>/`), con `index.html` y `canvas.js`
-  **sin la fuente**: ni `source.*` ni el `.gitignore` de al lado. La pieza
-  `Source` del `index.html` queda sin su imagen; es lo esperado, porque la
+  `docs/design/<slug>/taste/<fuente>/` la carpeta del lienzo (cualquiera de
+  las [carpetas de lienzo](#medir-las-referencias-visuales)), con
+  `index.html` y `canvas.js` **sin la fuente**: ni `source.*` ni el
+  `.gitignore` de al lado. La pieza `Source` del `index.html` queda sin su
+  imagen; es lo esperado, porque la
   fuente es obra ajena y no se commitea. Si el lienzo se reutilizó, se copia
   igual: la ganadora lo lleva consigo. Mencioná en el `README.md` de la
   ganadora de qué fuente viene.
@@ -432,8 +446,9 @@ primer **generador de imágenes** disponible:
 2. El generador nativo de Antigravity (`image-generator`): directo si esta
    sesión corre en Antigravity; si no, un `delegate_task` puntual a
    `antigravity` con el prompt y la ruta de salida.
-3. Ninguno o falla: avisale al usuario antes del paso 4 y seguí; los
-   diseñadores resuelven ese asset con CSS o SVG.
+3. Ninguno o falla: avisale al usuario antes del paso 4 y seguí. Ese asset
+   no se copia: va en la lista de assets que fallaron que recibe cada
+   diseñador, para que lo resuelva con CSS o SVG.
 
 Copiá cada asset a `assets/<archivo>` dentro de la subcarpeta de cada
 diseñador que lo usa (todos si es compartido), para que el chequeo, la vista
@@ -443,12 +458,15 @@ relanzar al diseñador.
 
 ## Imágenes
 
-En medio imagen, cada diseñador escribe un prompt con su dirección y esta
-sesión lo pasa al generador de imágenes, en el mismo orden de
-[Assets](#assets); la imagen queda en la subcarpeta de ese diseñador.
+En medio imagen, resolvé el generador de imágenes (el orden de
+[Assets](#assets)) antes del paso 4. El paso 4 es uno solo, sin ida y vuelta:
 
-Sin generador, o si el usuario pidió un gráfico vectorial, cada diseñador
-entrega `opcion.svg` (logo, ícono o ilustración simple, con `viewBox` y sin
-imágenes raster embebidas). Si el pedido necesita una foto o una ilustración
-compleja y no hay generador, avisale al usuario que el resultado en SVG va a
-ser una aproximación.
+- **Con generador**: cada diseñador escribe en su subcarpeta `prompt.md`, el
+  prompt de su imagen, y su `decisiones.md`. Apenas llega, esta sesión genera
+  esa imagen y la guarda como `opcion.png` en la misma subcarpeta; el
+  diseñador no vuelve a intervenir.
+- **Sin generador, o si el usuario pidió un gráfico vectorial**: cada
+  diseñador escribe `opcion.svg` (logo, ícono o ilustración simple, con
+  `viewBox` y sin imágenes raster embebidas). Si el pedido necesita una foto
+  o una ilustración compleja, avisale al usuario que el resultado en SVG va a
+  ser una aproximación.
