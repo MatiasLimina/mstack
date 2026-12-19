@@ -49,9 +49,12 @@ no saltea un pedido de aprobación del harness o del sistema si aparece.
 1. **Terminá el cambio en su worktree.** Antes de editar o commitear, seguí la
    regla de worktrees de las instrucciones globales: el checkout principal
    queda en la default y limpio.
-   - En T3 Code, si arrancaste en el checkout principal, frená y pedile al
-     usuario que abra un hilo en modo worktree para esta tarea (ver
-     "Preguntarle al usuario").
+   - En T3 Code, si arrancaste en el checkout principal, mudá el hilo a su
+     worktree con `t3_worktree_handoff` como dice esa regla, con un
+     `continuationPrompt` que retome full-send (o full-stop, si viniste por
+     ahí) desde este paso con todo el contexto. Solo si la herramienta no
+     está o falla, frená y pedile al usuario que abra un hilo en modo
+     worktree (ver "Preguntarle al usuario").
    - Fuera de T3 Code, si arrancaste en el checkout principal, creá el
      worktree con su rama como dice esa regla y trabajá ahí.
    - Si ya estás en un worktree pero sobre la rama default, creá ahí la rama
@@ -75,11 +78,13 @@ no saltea un pedido de aprobación del harness o del sistema si aparece.
    las fallas de CI. Conseguí prueba de cada arreglo antes de pushearlo.
 6. **Mergeá** cuando pase el gate de merge.
 7. **Reportá** en tu mensaje final: el link al PR, el commit de merge, tu
-   prueba y cada decisión que tomaste por el usuario. Fuera de T3 Code, sumá
-   los comandos de limpieza PowerShell de la regla de worktrees de las
-   instrucciones globales, con la ruta y la rama reales completadas. En T3
-   Code no los sumes: la limpieza queda al ciclo de vida del hilo. Nunca
-   corras `git worktree remove` sobre el directorio en el que estás parado.
+   prueba y cada decisión que tomaste por el usuario. Fuera de T3 Code, o en
+   T3 Code si el worktree salió de `t3_worktree_handoff` (queda en disco
+   aunque se borre el hilo), sumá los comandos de limpieza PowerShell de la
+   regla de worktrees de las instrucciones globales, con la ruta y la rama
+   reales completadas. En un hilo abierto en modo worktree no los sumes: la
+   limpieza queda al ciclo de vida del hilo. Nunca corras
+   `git worktree remove` sobre el directorio en el que estás parado.
 
 Seguí activo del paso 1 al 7. Si terminás el turno con checks o bots
 pendientes, el trabajo se frena, porque nadie te va a volver a llamar. Esperá

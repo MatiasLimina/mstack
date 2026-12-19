@@ -72,7 +72,8 @@ LOW/MEDIUM, que se cierran con un PR por spec (ADR-0003 de mstack).
      LOW/MEDIUM → `/mattpocock-skills:implement-spec #<spec>`; si no,
      `/mattpocock-skills:implement #N` por cada ticket desbloqueado. Recordá
      que cada uno arranca en su propio worktree (ver "Worktrees" abajo): en
-     T3 Code, un hilo nuevo en modo worktree; fuera de T3 Code,
+     T3 Code, cada ticket en su hilo, y el agente que arranca en el checkout
+     principal lo muda solo con `t3_worktree_handoff`; fuera de T3 Code,
      `git worktree add`.
 - `implement` commitea en la rama actual, así que `/implement #N` corre
   parado en la rama del ticket, dentro de su worktree (ver "Worktrees").
@@ -126,9 +127,17 @@ del issue en kebab-case corto). Sin issue (un fix o un doc sin número): rama
 
 - **En T3 Code**: 1 hilo en modo worktree = 1 ticket o spec. El hilo trae
   su worktree; trabajá adentro sin crear otros con `git worktree` por shell.
-  Si arrancaste en el checkout principal, frená antes de editar o crear una
-  rama y pedile al usuario que abra un hilo en modo worktree. La limpieza
-  queda a cargo del ciclo de vida del hilo.
+  Si arrancaste en el checkout principal y el trabajo va a abrir un PR,
+  antes de editar o crear una rama mudá este hilo a su worktree vos mismo
+  con `t3_worktree_handoff` (`branch`: la rama de arriba,
+  `startFromOrigin: true` y un `continuationPrompt` con el pedido, el issue,
+  la skill en curso y lo que ya sabés, para que el hilo siga solo). Es la
+  última llamada del turno. Solo si la herramienta no está o falla, pedile
+  al usuario que abra un hilo en modo worktree. La limpieza del hilo en
+  modo worktree queda a cargo de su ciclo de vida; el worktree que crea
+  `t3_worktree_handoff` queda en disco aunque se borre el hilo, así que al
+  cerrar o mergear el PR entregale al usuario los comandos de limpieza de
+  abajo.
 - **Fuera de T3 Code (CLI)**: creá el worktree en una carpeta hermana, fuera
   del árbol del repo, en `..\<repo>-wt\<N>-<slug>`:
   `git worktree add "..\<repo>-wt\<N>-<slug>" -b <tipo>/<N>-<slug> origin/<default>`
@@ -146,8 +155,8 @@ del issue en kebab-case corto). Sin issue (un fix o un doc sin número): rama
   ```
 
 Nunca corras `git worktree remove` sobre el directorio en el que estás parado:
-esa limpieza es del usuario (CLI) o del ciclo de vida del hilo
-(T3 Code).
+esa limpieza es del usuario (CLI o worktree de `t3_worktree_handoff`) o del
+ciclo de vida del hilo (T3 Code).
 
 El worktree nuevo arranca sin los archivos gitignored (`.env`, dependencias
 locales); no los copies. Si un proyecto necesita bootstrap, lo declara en su
