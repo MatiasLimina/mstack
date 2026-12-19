@@ -29,6 +29,7 @@ static-gates      check_gates
 static-links      check_links
 static-models     check_retired_models
 static-external   check_external_section
+static-worktrees  check_worktrees
 static-reader     check_readers
 static-skills     check_retired_skills
 static-tests      check_no_tests
@@ -515,6 +516,62 @@ check_external_section() {
     fail
   else
     echo "PASS regla de contenido externo (static-external)"
+  fi
+}
+
+# --- Chequeo 10b: la regla de worktrees (static-worktrees) ------------------
+# Spec #129. config/CLAUDE.md tiene '### Worktrees' dentro de '## Workflow' con
+# sus piezas esenciales, y full-send remite a esa regla sin volver a mandar a
+# crear una rama directo en la rama default. Anclas cortas y sin importar
+# mayúsculas: encabezado + pocas palabras clave por línea, no la redacción.
+WORKTREES_SECTION="### Worktrees"
+
+check_worktrees() {
+  local out="" f="config/CLAUDE.md" fs="skills/workflow/full-send/SKILL.md"
+  if [ ! -f "$ROOT/$f" ]; then
+    out+="  $f: no existe en $ROOT"$'\n'
+  else
+    out+=$(tr -d '\r' < "$ROOT/$f" | F="$f" H="$WORKTREES_SECTION" awk '
+      BEGIN { f = ENVIRON["F"]; h = ENVIRON["H"]; p = f ":"; q = "\047" h "\047" }
+      /^## / { inwf = ($0 == "## Workflow"); insec = 0; next }
+      /^### / { insec = (inwf && $0 == h); if (insec && !at) at = NR; next }
+      !insec { next }
+      { l = tolower($0) }
+      l ~ /checkout principal/ && l ~ /default/ { inv = 1 }
+      l ~ /fuera de t3 code/ { cli = 1 }
+      l ~ /t3 code/ && l !~ /fuera de t3 code/ { t3 = 1 }
+      l ~ /git worktree add/ { add = 1 }
+      l ~ /nunca/ && l ~ /git worktree remove/ { rm = 1 }
+      END {
+        if (!at) { print "  " f ": no tiene la sección " q " dentro de \047## Workflow\047"; exit }
+        if (!inv) print "  " p at ": la sección " q " no dice que el checkout principal queda en la rama default"
+        if (!cli || !t3) print "  " p at ": la sección " q " no distingue T3 Code de fuera de T3 Code"
+        if (!add) print "  " p at ": la sección " q " no indica \047git worktree add\047 fuera de T3 Code"
+        if (!rm) print "  " p at ": la sección " q " no prohíbe \047git worktree remove\047 sobre el directorio propio"
+      }')
+    [ -n "$out" ] && [ "${out: -1}" != $'\n' ] && out+=$'\n'
+  fi
+  if [ ! -f "$ROOT/$fs" ]; then
+    out+="  $fs: no existe en $ROOT"$'\n'
+  else
+    out+=$(tr -d '\r' < "$ROOT/$fs" | F="$fs" awk '
+      BEGIN { f = ENVIRON["F"] }
+      /^## Pasos/ && !pasos { pasos = NR }
+      { l = tolower($0) }
+      l ~ /regla de worktrees/ { ref = 1 }
+      # "creá" va sobre $0: en locale C, tolower rompe los bytes de la "á".
+      l ~ /rama default/ && $0 ~ /[Cc]re(á|a) (una |la )?rama/ && l !~ /worktree/ {
+        print "  " f ":" NR ": manda a crear una rama en la rama default sin pasar por un worktree"
+      }
+      END { if (!ref) print "  " f ":" (pasos ? pasos : 1) ": no remite a la regla de worktrees de las instrucciones globales" }')
+    [ -n "$out" ] && [ "${out: -1}" != $'\n' ] && out+=$'\n'
+  fi
+  if [ -n "$out" ]; then
+    echo "FAIL regla de worktrees (static-worktrees):"
+    printf '%s' "$out"
+    fail
+  else
+    echo "PASS regla de worktrees (static-worktrees)"
   fi
 }
 
