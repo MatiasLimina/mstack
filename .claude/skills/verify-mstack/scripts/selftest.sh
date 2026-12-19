@@ -339,6 +339,16 @@ r=$(fresh_copy worktrees-fullsend-branch)
 sed -i 's/^## Pasos$/## Pasos\n\nSi estás en la rama default, creá una rama primero./' "$r/skills/workflow/full-send/SKILL.md"
 expect worktrees-fullsend-branch "$r" static-worktrees 1 "^  skills/workflow/full-send/SKILL\.md:[0-9]+: manda a crear una rama en la rama default sin pasar por un worktree"
 
+# 10j. La sección vuelve a frenar en T3 Code: sin t3_worktree_handoff, static-worktrees falla.
+r=$(fresh_copy worktrees-handoff)
+sed -i 's/t3_worktree_handoff/otra herramienta/g' "$r/config/CLAUDE.md"
+expect worktrees-handoff "$r" static-worktrees 1 "^  config/CLAUDE\.md:[0-9]+: la sección '### Worktrees' no manda a mudar el hilo con 't3_worktree_handoff' en T3 Code"
+
+# 10k. full-send vuelve a frenar en T3 Code: sin t3_worktree_handoff, static-worktrees falla.
+r=$(fresh_copy worktrees-fullsend-handoff)
+sed -i 's/t3_worktree_handoff/otra herramienta/g' "$r/skills/workflow/full-send/SKILL.md"
+expect worktrees-fullsend-handoff "$r" static-worktrees 1 "^  skills/workflow/full-send/SKILL\.md:[0-9]+: no manda a mudar el hilo con 't3_worktree_handoff' en T3 Code"
+
 # 11. Una skill lectora pierde la línea de su regla: static-reader falla y nombra el archivo.
 r=$(fresh_copy reader-marker)
 sed -i '/^\*\*Contenido externo:\*\*/d' "$r/skills/workflow/babysit-pr/SKILL.md"

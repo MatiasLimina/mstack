@@ -49,9 +49,11 @@ no saltea un pedido de aprobación del harness o del sistema si aparece.
 1. **Terminá el cambio en su worktree.** Antes de editar o commitear, seguí la
    regla de worktrees de las instrucciones globales: el checkout principal
    queda en la default y limpio.
-   - En T3 Code, si arrancaste en el checkout principal, frená y pedile al
-     usuario que abra un hilo en modo worktree para esta tarea (ver
-     "Preguntarle al usuario").
+   - En T3 Code, si arrancaste en el checkout principal, mudá el hilo a su
+     worktree con `t3_worktree_handoff` como dice esa regla, con un
+     `continuationPrompt` que retome full-send desde este paso con todo el
+     contexto. Solo si la herramienta no está o falla, frená y pedile al
+     usuario que abra un hilo en modo worktree (ver "Preguntarle al usuario").
    - Fuera de T3 Code, si arrancaste en el checkout principal, creá el
      worktree con su rama como dice esa regla y trabajá ahí.
    - Si ya estás en un worktree pero sobre la rama default, creá ahí la rama

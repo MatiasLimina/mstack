@@ -72,8 +72,8 @@ LOW/MEDIUM, que se cierran con un PR por spec (ADR-0003 de mstack).
      LOW/MEDIUM → `/mattpocock-skills:implement-spec #<spec>`; si no,
      `/mattpocock-skills:implement #N` por cada ticket desbloqueado. Recordá
      que cada uno arranca en su propio worktree (ver "Worktrees" abajo): en
-     T3 Code, un hilo nuevo en modo worktree; fuera de T3 Code,
-     `git worktree add`.
+     T3 Code, el agente muda su hilo con `t3_worktree_handoff` (o se abre un
+     hilo nuevo en modo worktree); fuera de T3 Code, `git worktree add`.
 - `implement` commitea en la rama actual, así que `/implement #N` corre
   parado en la rama del ticket, dentro de su worktree (ver "Worktrees").
   Arrancá un ticket recién cuando sus bloqueantes estén mergeados.
@@ -126,9 +126,13 @@ del issue en kebab-case corto). Sin issue (un fix o un doc sin número): rama
 
 - **En T3 Code**: 1 hilo en modo worktree = 1 ticket o spec. El hilo trae
   su worktree; trabajá adentro sin crear otros con `git worktree` por shell.
-  Si arrancaste en el checkout principal, frená antes de editar o crear una
-  rama y pedile al usuario que abra un hilo en modo worktree. La limpieza
-  queda a cargo del ciclo de vida del hilo.
+  Si arrancaste en el checkout principal, antes de editar o crear una rama
+  mudá este hilo a su worktree vos mismo con `t3_worktree_handoff`
+  (`branch: <tipo>/<N>-<slug>`, `startFromOrigin: true` y un
+  `continuationPrompt` con el pedido, el issue y lo que ya sabés, para que
+  el hilo siga solo). Es la última llamada del turno. Solo si la herramienta
+  no está o falla, pedile al usuario que abra un hilo en modo worktree. La
+  limpieza queda a cargo del ciclo de vida del hilo.
 - **Fuera de T3 Code (CLI)**: creá el worktree en una carpeta hermana, fuera
   del árbol del repo, en `..\<repo>-wt\<N>-<slug>`:
   `git worktree add "..\<repo>-wt\<N>-<slug>" -b <tipo>/<N>-<slug> origin/<default>`

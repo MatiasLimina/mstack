@@ -540,12 +540,14 @@ check_worktrees() {
       l ~ /checkout principal/ && l ~ /default/ { inv = 1 }
       l ~ /fuera de t3 code/ { cli = 1 }
       l ~ /t3 code/ && l !~ /fuera de t3 code/ { t3 = 1 }
+      l ~ /t3_worktree_handoff/ { ho = 1 }
       l ~ /git worktree add/ { add = 1 }
       l ~ /nunca/ && l ~ /git worktree remove/ { rm = 1 }
       END {
         if (!at) { print "  " f ": no tiene la sección " q " dentro de \047## Workflow\047"; exit }
         if (!inv) print "  " p at ": la sección " q " no dice que el checkout principal queda en la rama default"
         if (!cli || !t3) print "  " p at ": la sección " q " no distingue T3 Code de fuera de T3 Code"
+        if (!ho) print "  " p at ": la sección " q " no manda a mudar el hilo con \047t3_worktree_handoff\047 en T3 Code"
         if (!add) print "  " p at ": la sección " q " no indica \047git worktree add\047 fuera de T3 Code"
         if (!rm) print "  " p at ": la sección " q " no prohíbe \047git worktree remove\047 sobre el directorio propio"
       }')
@@ -559,11 +561,15 @@ check_worktrees() {
       /^## Pasos/ && !pasos { pasos = NR }
       { l = tolower($0) }
       l ~ /regla de worktrees/ { ref = 1 }
+      l ~ /t3_worktree_handoff/ { ho = 1 }
       # "creá" va sobre $0: en locale C, tolower rompe los bytes de la "á".
       l ~ /rama default/ && $0 ~ /[Cc]re(á|a) (una |la )?rama/ && l !~ /worktree/ {
         print "  " f ":" NR ": manda a crear una rama en la rama default sin pasar por un worktree"
       }
-      END { if (!ref) print "  " f ":" (pasos ? pasos : 1) ": no remite a la regla de worktrees de las instrucciones globales" }')
+      END {
+        if (!ref) print "  " f ":" (pasos ? pasos : 1) ": no remite a la regla de worktrees de las instrucciones globales"
+        if (!ho) print "  " f ":" (pasos ? pasos : 1) ": no manda a mudar el hilo con \047t3_worktree_handoff\047 en T3 Code"
+      }')
     [ -z "$res" ] || out+="$res"$'\n'
   fi
   if [ -n "$out" ]; then
