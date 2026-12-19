@@ -77,11 +77,11 @@ LOW/MEDIUM, que van en un PR por spec
 /mattpocock-skills:to-tickets     → issues hijos con bloqueos y governance:*
                   ▼
 ¿algún ticket HIGH/CRITICAL o sin label? (ADR-0003)
-  ├─ no → /mattpocock-skills:implement-spec #<spec>  (worktrees en paralelo, un PR por spec)
+  ├─ no → /mattpocock-skills:implement-spec #<spec>  (en su worktree; worktrees en paralelo, un PR por spec)
   │         ▼
   │       verify-<proyecto> → gate final del nivel de la spec → PR listo → babysit-pr
-  └─ sí → por ticket desbloqueado (rama <tipo>/<N>-<slug>):
-            /mattpocock-skills:implement #N  (tdd + code-review) ── (mismo error 2 veces) ──→ advisor  [causa raíz]
+  └─ sí → por ticket desbloqueado (su worktree, rama <tipo>/<N>-<slug>):
+            /mattpocock-skills:implement #N en su worktree  (tdd + code-review) ── (mismo error 2 veces) ──→ advisor  [causa raíz]
                     │ └─ (ticket de UI, opcional) ──→ /ui-polish
                     ▼
             verify-<proyecto>                                        [¿funciona de verdad?]
@@ -90,6 +90,9 @@ LOW/MEDIUM, que van en un PR por spec
                     ▼
             file-pr (Closes #N) → babysit-pr   ← full-stop / full-send encadenan desde verify
 ```
+
+Todo trabajo que abre un PR corre en su propio worktree y el checkout
+principal queda en `main` y limpio (regla en `config/CLAUDE.md`, "Worktrees").
 
 Cada proyecto necesita antes `/mattpocock-skills:setup-matt-pocock-skills` con
 GitHub como tracker.

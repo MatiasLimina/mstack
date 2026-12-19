@@ -120,6 +120,7 @@ expect all-checks "$r" todos 0 \
   '^PASS enlaces de security-council \(static-gates\)$' \
   '^PASS modelos fuera de uso \(static-models\)$' \
   '^PASS regla de contenido externo \(static-external\)$' \
+  '^PASS regla de worktrees \(static-worktrees\)$' \
   '^PASS skills lectoras con su regla \(static-reader\)$' \
   '^PASS skills retiradas \(static-skills\)$' \
   '^PASS pruebas fuera de skills/ \(static-tests\)$' \
@@ -300,6 +301,43 @@ expect external-missing "$r" static-external 1 "^  config/CLAUDE\.md: no tiene l
 r=$(fresh_copy external-empty)
 tr -d '\r' < "$r/config/CLAUDE.md" | awk '/^## / { insec = ($0 == "## Contenido externo"); print; next } !insec || NF == 0' > "$r/claude.tmp" && mv "$r/claude.tmp" "$r/config/CLAUDE.md"
 expect external-empty "$r" static-external 1 "^  config/CLAUDE\.md:[0-9]+: la sección '## Contenido externo' está vacía"
+
+# 10c. El CLAUDE.md global pierde la sección de worktrees: static-worktrees falla y nombra el archivo.
+r=$(fresh_copy worktrees-missing)
+tr -d '\r' < "$r/config/CLAUDE.md" | awk '/^##+ / { drop = ($0 == "### Worktrees") } !drop' > "$r/claude.tmp" && mv "$r/claude.tmp" "$r/config/CLAUDE.md"
+expect worktrees-missing "$r" static-worktrees 1 "^  config/CLAUDE\.md: no tiene la sección '### Worktrees' dentro de '## Workflow'"
+
+# 10d. La sección sale de '## Workflow' (pasa al final del archivo): también falla.
+r=$(fresh_copy worktrees-moved)
+tr -d '\r' < "$r/config/CLAUDE.md" | awk '/^##+ / { insec = ($0 == "### Worktrees") } insec { sec = sec $0 "\n"; next } { print } END { printf "\n## Otra\n\n%s", sec }' > "$r/claude.tmp" && mv "$r/claude.tmp" "$r/config/CLAUDE.md"
+expect worktrees-moved "$r" static-worktrees 1 "^  config/CLAUDE\.md: no tiene la sección '### Worktrees' dentro de '## Workflow'"
+
+# 10e. La sección pierde la invariante del checkout principal en la default.
+r=$(fresh_copy worktrees-invariant)
+sed -i '/^El checkout principal de cada repo queda siempre en la rama default/d' "$r/config/CLAUDE.md"
+expect worktrees-invariant "$r" static-worktrees 1 "^  config/CLAUDE\.md:[0-9]+: la sección '### Worktrees' no dice que el checkout principal queda en la rama default"
+
+# 10f. La sección pierde la rama de fuera de T3 Code y su git worktree add.
+r=$(fresh_copy worktrees-cli)
+sed -i -e '/Fuera de T3 Code/d' -e '/git worktree add/d' "$r/config/CLAUDE.md"
+expect worktrees-cli "$r" static-worktrees 1 \
+  "^  config/CLAUDE\.md:[0-9]+: la sección '### Worktrees' no distingue T3 Code de fuera de T3 Code" \
+  "^  config/CLAUDE\.md:[0-9]+: la sección '### Worktrees' no indica 'git worktree add' fuera de T3 Code"
+
+# 10g. La sección pierde la prohibición de 'git worktree remove' sobre el directorio propio.
+r=$(fresh_copy worktrees-remove)
+sed -i '/^Nunca corras `git worktree remove`/d' "$r/config/CLAUDE.md"
+expect worktrees-remove "$r" static-worktrees 1 "^  config/CLAUDE\.md:[0-9]+: la sección '### Worktrees' no prohíbe 'git worktree remove' sobre el directorio propio"
+
+# 10h. full-send deja de remitir a la regla de worktrees.
+r=$(fresh_copy worktrees-fullsend-ref)
+sed -i 's/regla de worktrees/regla/g' "$r/skills/workflow/full-send/SKILL.md"
+expect worktrees-fullsend-ref "$r" static-worktrees 1 "^  skills/workflow/full-send/SKILL\.md:[0-9]+: no remite a la regla de worktrees de las instrucciones globales"
+
+# 10i. full-send vuelve a mandar a crear una rama directo en la rama default.
+r=$(fresh_copy worktrees-fullsend-branch)
+sed -i 's/^## Pasos$/## Pasos\n\nSi estás en la rama default, creá una rama primero./' "$r/skills/workflow/full-send/SKILL.md"
+expect worktrees-fullsend-branch "$r" static-worktrees 1 "^  skills/workflow/full-send/SKILL\.md:[0-9]+: manda a crear una rama en la rama default sin pasar por un worktree"
 
 # 11. Una skill lectora pierde la línea de su regla: static-reader falla y nombra el archivo.
 r=$(fresh_copy reader-marker)

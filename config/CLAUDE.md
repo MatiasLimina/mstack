@@ -34,11 +34,11 @@ LOW/MEDIUM, que se cierran con un PR por spec (ADR-0003 de mstack).
 /mattpocock-skills:to-tickets     → issues hijos de la spec, con bloqueos y governance:*
           ▼
 ¿algún ticket HIGH/CRITICAL o sin label? (ADR-0003 de mstack)
-  ├─ no → /mattpocock-skills:implement-spec #<spec>  (worktrees en paralelo, un PR por spec)
+  ├─ no → /mattpocock-skills:implement-spec #<spec>  (en su worktree; worktrees en paralelo, un PR por spec)
   │         ▼
   │       verify-<proyecto> → gate final del nivel de la spec → PR listo → babysit-pr
-  └─ sí → por cada ticket desbloqueado (su rama, su PR):
-            /mattpocock-skills:implement #N (tdd + code-review adentro) ── (mismo error 2 veces) ──→ advisor
+  └─ sí → por cada ticket desbloqueado (su worktree, su rama, su PR):
+            /mattpocock-skills:implement #N en su worktree (tdd + code-review adentro) ── (mismo error 2 veces) ──→ advisor
                     │ └─ (ticket de UI, opcional) ──→ /ui-polish
                     ▼
             verify-<proyecto>
@@ -70,11 +70,12 @@ LOW/MEDIUM, que se cierran con un PR por spec (ADR-0003 de mstack).
      tickets, y un ticket sin label cuenta como HIGH;
   4. anunciá el camino (ADR-0003 de mstack) con el comando exacto: spec toda
      LOW/MEDIUM → `/mattpocock-skills:implement-spec #<spec>`; si no,
-     `/mattpocock-skills:implement #N` por cada ticket desbloqueado.
-- `implement` commitea en la rama actual, así que antes de `/implement #N`
-  parate en la rama del ticket: si no existe, creala desde la default
-  actualizada como `<tipo>/<N>-<slug>` (`<tipo>`: `feat`, `fix`, `refactor`,
-  `docs` o `chore`; `<slug>`: el título del issue en kebab-case corto).
+     `/mattpocock-skills:implement #N` por cada ticket desbloqueado. Recordá
+     que cada uno arranca en su propio worktree (ver "Worktrees" abajo): en
+     T3 Code, un hilo nuevo en modo worktree; fuera de T3 Code,
+     `git worktree add`.
+- `implement` commitea en la rama actual, así que `/implement #N` corre
+  parado en la rama del ticket, dentro de su worktree (ver "Worktrees").
   Arrancá un ticket recién cuando sus bloqueantes estén mergeados.
 - En `implement-spec`, abrí siempre el PR draft de la rama integrada con
   `Closes` de la spec y de cada ticket; nunca cierres issues con
@@ -106,6 +107,51 @@ LOW/MEDIUM, que se cierran con un PR por spec (ADR-0003 de mstack).
   triviales (tautologías, chequeos solo de tipo).
 - Un proyecto que use OpenSpec se trabaja con la skill opt-in
   `opsx-orchestrator`; fuera de ese caso, OpenSpec no aplica.
+
+### Worktrees
+
+El checkout principal de cada repo queda siempre en la rama default (`main`)
+y limpio: ahí se lee, se explora, se planifica y se commitea directo a `main`
+solo en repos sin branch protection.
+
+La divisoria es **¿va a abrir un PR?** Si sí, el trabajo corre en su propio
+worktree: `implement #N`, `implement-spec #<spec>` (ahí vive su rama de
+integración), fixes sueltos y docs que entren por PR. Si no, alcanza el
+checkout principal.
+
+La rama del worktree es `<tipo>/<N>-<slug>` desde la default actualizada
+(`<tipo>`: `feat`, `fix`, `refactor`, `docs` o `chore`; `<slug>`: el título
+del issue en kebab-case corto). Sin issue (un fix o un doc sin número): rama
+`<tipo>/<slug>` y carpeta `..\<repo>-wt\<slug>`.
+
+- **En T3 Code**: 1 hilo en modo worktree = 1 ticket o spec. El hilo trae
+  su worktree; trabajá adentro sin crear otros con `git worktree` por shell.
+  Si arrancaste en el checkout principal, frená antes de editar o crear una
+  rama y pedile al usuario que abra un hilo en modo worktree. La limpieza
+  queda a cargo del ciclo de vida del hilo.
+- **Fuera de T3 Code (CLI)**: creá el worktree en una carpeta hermana, fuera
+  del árbol del repo, en `..\<repo>-wt\<N>-<slug>`:
+  `git worktree add "..\<repo>-wt\<N>-<slug>" -b <tipo>/<N>-<slug> origin/<default>`
+  (después de un `git fetch`; `<default>` es la rama default del repo, que no
+  siempre es `main`). Si arrancaste en el checkout principal, creá ahí el
+  worktree en vez de cambiar de rama. Al cerrar o mergear el PR, entregale al
+  usuario los comandos PowerShell para correr; `-D` porque un merge por
+  squash hace fallar `-d`:
+
+  ```powershell
+  Set-Location "<checkout principal>"
+  git worktree remove "<ruta del worktree>"
+  git pull --ff-only
+  git branch -D <rama>
+  ```
+
+Nunca corras `git worktree remove` sobre el directorio en el que estás parado:
+esa limpieza es del usuario (CLI) o del ciclo de vida del hilo
+(T3 Code).
+
+El worktree nuevo arranca sin los archivos gitignored (`.env`, dependencias
+locales); no los copies. Si un proyecto necesita bootstrap, lo declara en su
+`AGENTS.md`.
 
 ## Delegación
 
