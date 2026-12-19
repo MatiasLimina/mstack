@@ -46,9 +46,19 @@ no saltea un pedido de aprobación del harness o del sistema si aparece.
 
 ## Pasos
 
-1. **Terminá el cambio.** Cumplí el objetivo del pedido con el cambio más chico
-   que funcione. Arreglá el caso que pasó, no todos los que podrían pasar. Si
-   estás en la rama default, creá una rama primero.
+1. **Terminá el cambio en su worktree.** Antes de editar o commitear, seguí la
+   regla de worktrees de las instrucciones globales: el checkout principal
+   queda en la default y limpio.
+   - En T3 Code, si arrancaste en el checkout principal, frená y pedile al
+     usuario que abra un hilo en modo worktree para esta tarea (ver
+     "Preguntarle al usuario").
+   - Fuera de T3 Code, si arrancaste en el checkout principal, creá el
+     worktree con su rama como dice esa regla y trabajá ahí.
+   - Si ya estás en un worktree pero sobre la rama default, creá ahí la rama
+     `<tipo>/<N>-<slug>`.
+
+   Después cumplí el objetivo del pedido con el cambio más chico que funcione.
+   Arreglá el caso que pasó, no todos los que podrían pasar.
 2. **Probalo.** Conseguí prueba de cada cambio que hiciste. Ver "Prueba".
 3. **Conseguí feedback.** Corré la skill `mattpocock-skills:code-review` (no el `/code-review` built-in) sobre el
    diff y resolvé sus hallazgos. Después usá la skill `cross-loop` como gate
@@ -65,7 +75,19 @@ no saltea un pedido de aprobación del harness o del sistema si aparece.
    las fallas de CI. Conseguí prueba de cada arreglo antes de pushearlo.
 6. **Mergeá** cuando pase el gate de merge.
 7. **Reportá** en tu mensaje final: el link al PR, el commit de merge, tu
-   prueba y cada decisión que tomaste por el usuario.
+   prueba y cada decisión que tomaste por el usuario. Fuera de T3 Code, sumá
+   los comandos de limpieza para que el usuario los corra en PowerShell desde
+   el checkout principal, con la ruta y la rama reales:
+
+   ```powershell
+   Set-Location "<checkout principal>"
+   git worktree remove "<ruta del worktree>"
+   git pull --ff-only
+   git branch -d <rama>
+   ```
+
+   En T3 Code no los sumes: la limpieza queda al ciclo de vida del hilo. Nunca
+   corras `git worktree remove` sobre el directorio en el que estás parado.
 
 Seguí activo del paso 1 al 7. Si terminás el turno con checks o bots
 pendientes, el trabajo se frena, porque nadie te va a volver a llamar. Esperá
