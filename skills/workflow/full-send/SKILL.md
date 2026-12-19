@@ -76,17 +76,9 @@ no saltea un pedido de aprobación del harness o del sistema si aparece.
 6. **Mergeá** cuando pase el gate de merge.
 7. **Reportá** en tu mensaje final: el link al PR, el commit de merge, tu
    prueba y cada decisión que tomaste por el usuario. Fuera de T3 Code, sumá
-   los comandos de limpieza para que el usuario los corra en PowerShell desde
-   el checkout principal, con la ruta y la rama reales:
-
-   ```powershell
-   Set-Location "<checkout principal>"
-   git worktree remove "<ruta del worktree>"
-   git pull --ff-only
-   git branch -d <rama>
-   ```
-
-   En T3 Code no los sumes: la limpieza queda al ciclo de vida del hilo. Nunca
+   los comandos de limpieza PowerShell de la regla de worktrees de las
+   instrucciones globales, con la ruta y la rama reales completadas. En T3
+   Code no los sumes: la limpieza queda al ciclo de vida del hilo. Nunca
    corras `git worktree remove` sobre el directorio en el que estás parado.
 
 Seguí activo del paso 1 al 7. Si terminás el turno con checks o bots

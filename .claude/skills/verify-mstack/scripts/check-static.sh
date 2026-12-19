@@ -527,11 +527,11 @@ check_external_section() {
 WORKTREES_SECTION="### Worktrees"
 
 check_worktrees() {
-  local out="" f="config/CLAUDE.md" fs="skills/workflow/full-send/SKILL.md"
+  local out="" res f="config/CLAUDE.md" fs="skills/workflow/full-send/SKILL.md"
   if [ ! -f "$ROOT/$f" ]; then
     out+="  $f: no existe en $ROOT"$'\n'
   else
-    out+=$(tr -d '\r' < "$ROOT/$f" | F="$f" H="$WORKTREES_SECTION" awk '
+    res=$(tr -d '\r' < "$ROOT/$f" | F="$f" H="$WORKTREES_SECTION" awk '
       BEGIN { f = ENVIRON["F"]; h = ENVIRON["H"]; p = f ":"; q = "\047" h "\047" }
       /^## / { inwf = ($0 == "## Workflow"); insec = 0; next }
       /^### / { insec = (inwf && $0 == h); if (insec && !at) at = NR; next }
@@ -549,12 +549,12 @@ check_worktrees() {
         if (!add) print "  " p at ": la sección " q " no indica \047git worktree add\047 fuera de T3 Code"
         if (!rm) print "  " p at ": la sección " q " no prohíbe \047git worktree remove\047 sobre el directorio propio"
       }')
-    [ -n "$out" ] && [ "${out: -1}" != $'\n' ] && out+=$'\n'
+    [ -z "$res" ] || out+="$res"$'\n'
   fi
   if [ ! -f "$ROOT/$fs" ]; then
     out+="  $fs: no existe en $ROOT"$'\n'
   else
-    out+=$(tr -d '\r' < "$ROOT/$fs" | F="$fs" awk '
+    res=$(tr -d '\r' < "$ROOT/$fs" | F="$fs" awk '
       BEGIN { f = ENVIRON["F"] }
       /^## Pasos/ && !pasos { pasos = NR }
       { l = tolower($0) }
@@ -564,7 +564,7 @@ check_worktrees() {
         print "  " f ":" NR ": manda a crear una rama en la rama default sin pasar por un worktree"
       }
       END { if (!ref) print "  " f ":" (pasos ? pasos : 1) ": no remite a la regla de worktrees de las instrucciones globales" }')
-    [ -n "$out" ] && [ "${out: -1}" != $'\n' ] && out+=$'\n'
+    [ -z "$res" ] || out+="$res"$'\n'
   fi
   if [ -n "$out" ]; then
     echo "FAIL regla de worktrees (static-worktrees):"

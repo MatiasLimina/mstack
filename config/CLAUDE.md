@@ -121,7 +121,8 @@ checkout principal.
 
 La rama del worktree es `<tipo>/<N>-<slug>` desde la default actualizada
 (`<tipo>`: `feat`, `fix`, `refactor`, `docs` o `chore`; `<slug>`: el título
-del issue en kebab-case corto).
+del issue en kebab-case corto). Sin issue (un fix o un doc sin número): rama
+`<tipo>/<slug>` y carpeta `..\<repo>-wt\<slug>`.
 
 - **En T3 Code**: 1 hilo en modo worktree = 1 ticket o spec. El hilo trae
   su worktree; trabajá adentro sin crear otros con `git worktree` por shell.
@@ -130,16 +131,18 @@ del issue en kebab-case corto).
   queda a cargo del ciclo de vida del hilo.
 - **Fuera de T3 Code (CLI)**: creá el worktree en una carpeta hermana, fuera
   del árbol del repo, en `..\<repo>-wt\<N>-<slug>`:
-  `git worktree add "..\<repo>-wt\<N>-<slug>" -b <tipo>/<N>-<slug> origin/main`
-  (después de un `git fetch`). Si arrancaste en el checkout principal, creá
-  ahí el worktree en vez de cambiar de rama. Al cerrar o mergear el PR,
-  entregale al usuario los comandos PowerShell para correr desde el checkout
-  principal:
+  `git worktree add "..\<repo>-wt\<N>-<slug>" -b <tipo>/<N>-<slug> origin/<default>`
+  (después de un `git fetch`; `<default>` es la rama default del repo, que no
+  siempre es `main`). Si arrancaste en el checkout principal, creá ahí el
+  worktree en vez de cambiar de rama. Al cerrar o mergear el PR, entregale al
+  usuario los comandos PowerShell para correr; `-D` porque un merge por
+  squash hace fallar `-d`:
 
   ```powershell
-  git worktree remove "..\<repo>-wt\<N>-<slug>"
-  git branch -D <tipo>/<N>-<slug>
+  Set-Location "<checkout principal>"
+  git worktree remove "<ruta del worktree>"
   git pull --ff-only
+  git branch -D <rama>
   ```
 
 Nunca corras `git worktree remove` sobre el directorio en el que estás parado:
@@ -149,6 +152,7 @@ esa limpieza es del usuario (CLI) o del ciclo de vida del hilo
 El worktree nuevo arranca sin los archivos gitignored (`.env`, dependencias
 locales); no los copies. Si un proyecto necesita bootstrap, lo declara en su
 `AGENTS.md`.
+
 ## Delegación
 
 Delegá cuando el trabajo inflaría tu contexto sin necesidad:
