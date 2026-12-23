@@ -811,3 +811,123 @@ Describe "sync.ps1: aborta sin tocar el destino si el árbol de skills no es vá
         $err | Should Match "alfa"
     }
 }
+
+# Crea agents\<Name>.md en el repo falso y devuelve la ruta.
+function New-FakeAgent {
+    param($Repo, [string]$Name, [string]$Body = "cuerpo")
+    $dir = Join-Path $Repo.Root "agents"
+    New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    $file = Join-Path $dir "$Name.md"
+    [System.IO.File]::WriteAllText($file, "---`nname: $Name`n---`n$Body`n")
+    return $file
+}
+
+# Deja un agente ya instalado en ~/.claude/agents y devuelve la ruta.
+function New-InstalledAgent {
+    param($Sandbox, [string]$Name, [string]$Content)
+    $dir = Join-Path $Sandbox.Claude "agents"
+    New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    $file = Join-Path $dir "$Name.md"
+    [System.IO.File]::WriteAllText($file, $Content)
+    return $file
+}
+
+Describe "sync.ps1: instala los agentes de agents\" {
+
+    It "instala advisor y scout del repo real, byte a byte" {
+        $sb = New-Sandbox
+
+        $out = Invoke-Sync $sb
+
+        foreach ($name in "advisor", "scout") {
+            $source = Join-Path (Split-Path -Parent $PSScriptRoot) "agents\$name.md"
+            (Get-Bytes (Join-Path $sb.Claude "agents\$name.md")) | Should Be (Get-Bytes $source)
+            ($out -match "^ADDED\s+agent/$name$") | Should Not BeNullOrEmpty
+        }
+    }
+
+    It "la segunda corrida reporta UNCHANGED y no deja backup" {
+        $sb = New-Sandbox
+        $repo = New-FakeRepo -Skills "workflow/alfa"
+        New-FakeAgent $repo "revisor" | Out-Null
+        Invoke-Sync $sb -Script $repo.Script | Out-Null
+
+        $out = Invoke-Sync $sb -Script $repo.Script
+
+        ($out -match '^UNCHANGED\s+agent/revisor$') | Should Not BeNullOrEmpty
+        (Test-Path -LiteralPath (Join-Path $sb.Claude "agents\revisor.md.bak")) | Should Be $false
+    }
+
+    It "reemplaza una versión distinta y guarda la anterior en .md.bak" {
+        $sb = New-Sandbox
+        $repo = New-FakeRepo -Skills "workflow/alfa"
+        $source = New-FakeAgent $repo "revisor"
+        $dest = New-InstalledAgent $sb "revisor" "versión de otra fuente"
+
+        $out = Invoke-Sync $sb -Script $repo.Script
+
+        (Get-Bytes $dest) | Should Be (Get-Bytes $source)
+        [System.IO.File]::ReadAllText("$dest.bak") | Should Be "versión de otra fuente"
+        ($out -match '^UPDATED\s+agent/revisor \(backup: revisor\.md\.bak\)$') | Should Not BeNullOrEmpty
+    }
+
+    It "no toca ni nombra un agente instalado que no está en el repo" {
+        $sb = New-Sandbox
+        $repo = New-FakeRepo -Skills "workflow/alfa"
+        New-FakeAgent $repo "revisor" | Out-Null
+        $foreign = New-InstalledAgent $sb "ajeno" "no tocar"
+
+        $out = Invoke-Sync $sb -Script $repo.Script
+
+        [System.IO.File]::ReadAllText($foreign) | Should Be "no tocar"
+        (Test-Path -LiteralPath "$foreign.bak") | Should Be $false
+        ($out -match 'ajeno') | Should BeNullOrEmpty
+    }
+
+    It "con -DryRun anuncia los cambios sin escribir" {
+        $sb = New-Sandbox
+        $repo = New-FakeRepo -Skills "workflow/alfa"
+        New-FakeAgent $repo "nuevo" | Out-Null
+        New-FakeAgent $repo "revisor" | Out-Null
+        $dest = New-InstalledAgent $sb "revisor" "vieja"
+
+        $out = Invoke-Sync $sb -Script $repo.Script -DryRun
+
+        ($out -match '^ADDED\s+agent/nuevo$') | Should Not BeNullOrEmpty
+        ($out -match '^UPDATED\s+agent/revisor') | Should Not BeNullOrEmpty
+        (Test-Path -LiteralPath (Join-Path $sb.Claude "agents\nuevo.md")) | Should Be $false
+        [System.IO.File]::ReadAllText($dest) | Should Be "vieja"
+        (Test-Path -LiteralPath "$dest.bak") | Should Be $false
+    }
+
+    It "con -DryRun y sin carpeta de agentes instalada, no la crea" {
+        $sb = New-Sandbox
+        $repo = New-FakeRepo -Skills "workflow/alfa"
+        New-FakeAgent $repo "revisor" | Out-Null
+
+        Invoke-Sync $sb -Script $repo.Script -DryRun | Out-Null
+
+        (Test-Path -LiteralPath (Join-Path $sb.Claude "agents")) | Should Be $false
+    }
+
+    It "un repo sin carpeta agents termina el sync y no crea la del destino" {
+        $sb = New-Sandbox
+        $repo = New-FakeRepo -Skills "workflow/alfa"
+
+        $out = Invoke-Sync $sb -Script $repo.Script
+
+        ($out -match '^Resumen:') | Should Not BeNullOrEmpty
+        (Test-Path -LiteralPath (Join-Path $sb.Claude "agents")) | Should Be $false
+    }
+
+    It "si el árbol de skills no es válido, tampoco instala agentes" {
+        $sb = New-Sandbox
+        $repo = New-FakeRepo -Skills "workflow/alfa", "design/alfa"
+        New-FakeAgent $repo "revisor" | Out-Null
+
+        $err = Get-SyncError $sb $repo
+
+        $err | Should Match "alfa"
+        (Test-Path -LiteralPath (Join-Path $sb.Claude "agents")) | Should Be $false
+    }
+}

@@ -1,11 +1,13 @@
 ﻿<#
 .SYNOPSIS
-Sincroniza las skills y el CLAUDE.md global de mstack hacia ~/.claude/.
+Sincroniza las skills, los agentes y el CLAUDE.md global de mstack hacia ~/.claude/.
 
 .DESCRIPTION
 Copia cada skill de skills\<categoría>\<nombre> a <TargetRoot>\skills\<nombre>,
 plana y byte a byte (reemplazando la carpeta de forma limpia sin tocar skills
-de terceros), y actualiza <TargetRoot>\CLAUDE.md desde config\CLAUDE.md
+de terceros), copia cada agents\<nombre>.md a <TargetRoot>\agents\ (backup en
+<nombre>.md.bak si el instalado era distinto; los agentes de otras fuentes no
+se tocan), y actualiza <TargetRoot>\CLAUDE.md desde config\CLAUDE.md
 haciendo backup previo en CLAUDE.md.bak cuando hay cambios.
 
 Antes de escribir nada valida el árbol de skills\ (ADR-0004): si hay un
@@ -29,7 +31,7 @@ Carpeta destino de Claude Code. Por defecto: "$env:USERPROFILE\.claude".
 Muestra qué cambiaría sin modificar ningún archivo.
 
 .PARAMETER SkipClaudeMd
-Sincroniza únicamente las skills y deja intacto el CLAUDE.md global.
+Sincroniza las skills y los agentes, y deja intacto el CLAUDE.md global.
 
 .PARAMETER AntigravitySkillsJson
 skills.json de Antigravity (donde corre Gemini Neon). Sus entradas del plugin
@@ -73,8 +75,10 @@ $ErrorActionPreference = "Stop"
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $SourceSkillsDir = Join-Path $RepoRoot "skills"
+$SourceAgentsDir = Join-Path $RepoRoot "agents"
 $SourceClaudeMd = Join-Path (Join-Path $RepoRoot "config") "CLAUDE.md"
 $TargetSkillsDir = Join-Path $TargetRoot "skills"
+$TargetAgentsDir = Join-Path $TargetRoot "agents"
 $TargetClaudeMd = Join-Path $TargetRoot "CLAUDE.md"
 $TargetClaudeBackup = Join-Path $TargetRoot "CLAUDE.md.bak"
 $RetiredSkillsFile = Join-Path (Join-Path $RepoRoot "config") "retired-skills.txt"
@@ -637,6 +641,39 @@ foreach ($name in $retiredSkills) {
     }
     $counts.Removed++
     Write-Output ("REMOVED   skill/{0}" -f $name)
+}
+
+# Cada agente es un archivo suelto. Solo se tocan los que publica mstack; como otra
+# fuente puede haber instalado uno con el mismo nombre, el anterior queda en .bak.
+$agentFiles = @()
+if (Test-Path -LiteralPath $SourceAgentsDir -PathType Container) {
+    $agentFiles = @(Get-ChildItem -LiteralPath $SourceAgentsDir -File -Filter "*.md" | Sort-Object Name)
+}
+if ($agentFiles.Count -gt 0 -and -not $DryRun -and -not (Test-Path -LiteralPath $TargetAgentsDir -PathType Container)) {
+    New-Item -ItemType Directory -Path $TargetAgentsDir -Force | Out-Null
+}
+foreach ($agent in $agentFiles) {
+    $destAgent = Join-Path $TargetAgentsDir $agent.Name
+
+    if (-not (Test-Path -LiteralPath $destAgent -PathType Leaf)) {
+        if (-not $DryRun) {
+            Copy-Item -LiteralPath $agent.FullName -Destination $destAgent -Force
+        }
+        $counts.Added++
+        Write-Output ("ADDED     agent/{0}" -f $agent.BaseName)
+    }
+    elseif ((Get-FileHash -LiteralPath $agent.FullName -Algorithm SHA256).Hash -eq (Get-FileHash -LiteralPath $destAgent -Algorithm SHA256).Hash) {
+        $counts.Unchanged++
+        Write-Output ("UNCHANGED agent/{0}" -f $agent.BaseName)
+    }
+    else {
+        if (-not $DryRun) {
+            Copy-Item -LiteralPath $destAgent -Destination "$destAgent.bak" -Force
+            Copy-Item -LiteralPath $agent.FullName -Destination $destAgent -Force
+        }
+        $counts.Updated++
+        Write-Output ("UPDATED   agent/{0} (backup: {1}.bak)" -f $agent.BaseName, $agent.Name)
+    }
 }
 
 if ($SkipClaudeMd) {

@@ -20,7 +20,7 @@ nuevas, no arregles código que se va a tirar.
 
 Tres delegados de tres proveedores distintos, todos con razonamiento alto:
 
-1. `claudeAgent` / `claude-opus-5-5`, effort `high`
+1. `claudeAgent` / `claude-opus-5-6`, effort `high`
 2. Gemini, según lo que se consulta:
    - Si el consejo revisa un cambio CRITICAL (label `governance:critical` en
      el ticket o la spec) o el tema es seguridad (auth, permisos, secretos,

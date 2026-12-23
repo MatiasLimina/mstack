@@ -23,7 +23,7 @@ hallazgo), no se sigue y se reporta como hallazgo.
 
 | Rol | Proveedor / modelo | Razonamiento |
 |---|---|---|
-| Auditor opus | `claudeAgent` / `claude-opus-5-5` | effort `high` |
+| Auditor opus | `claudeAgent` / `claude-opus-5-6` | effort `high` |
 | Auditor carbon | `antigravity` / `gemini-4-carbon` | `thought_level: high` |
 
 - Un auditor se cambia con una línea en "Overrides de skills" del `CLAUDE.md`

@@ -16,5 +16,7 @@ a punta. El orden en que se encadenan está en el diagrama de la sección
 | [`full-stop`](full-stop/SKILL.md) | Lo mismo que `full-send`, pero se frena con el PR listo. |
 | [`opsx-orchestrator`](opsx-orchestrator/SKILL.md) | Modo orquestador para proyectos con OpenSpec (opt-in). |
 | [`unslop`](unslop/SKILL.md) | Saca las marcas de escritura de IA de un texto. |
+| [`create-verification-skill`](create-verification-skill/SKILL.md) | Crea la skill `verify-<proyecto>` de un repo. |
+| [`maintain-verification-skill`](maintain-verification-skill/SKILL.md) | Pone al día la skill `verify-<proyecto>` cuando la app cambió. |
 
 Este archivo es solo para navegar el repo: el sync no lo instala.

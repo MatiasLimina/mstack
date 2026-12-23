@@ -25,7 +25,7 @@ paso 1, y no cambia a mitad del loop.
 | Proveedor del hilo | Cambio normal (MEDIUM / HIGH) | Arriesgado (CRITICAL) |
 |---|---|---|
 | Claude (cualquier modelo: Opus, Sonnet, Haiku, Fable) | `antigravity` / `gemini-4-neon`, `thought_level` `medium` en MEDIUM y `high` en HIGH | `antigravity` / `gemini-4-carbon`, `thought_level: high` |
-| Cualquier otro (Gemini, GPT, OpenCode…) | `claudeAgent` / `claude-opus-5-5`, effort `medium` en MEDIUM y `high` en HIGH | `claudeAgent` / `claude-opus-5-5`, effort `high` |
+| Cualquier otro (Gemini, GPT, OpenCode…) | `claudeAgent` / `claude-opus-5-6`, effort `medium` en MEDIUM y `high` en HIGH | `claudeAgent` / `claude-opus-5-6`, effort `high` |
 
 Reglas:
 
@@ -104,7 +104,7 @@ Escribí la línea de detección:
 `Hilo: <modelo> (<proveedor>) → revisor: <modelo> (<default | override>)`
 
 Con un revisor del mismo proveedor que el hilo, agregá ` ⚠ mismo proveedor`
-al final. Por ejemplo: `Hilo: claude-opus-5-5 (Claude) → revisor: gemini-4-neon (default)`
+al final. Por ejemplo: `Hilo: claude-opus-5-6 (Claude) → revisor: gemini-4-neon (default)`
 o `Hilo: gemini-4-neon (Gemini) → revisor: gemini-4-carbon (override) ⚠ mismo proveedor`.
 Esa misma línea va en el brief y en el reporte, y sus modelos en la línea del
 PR (paso 5).

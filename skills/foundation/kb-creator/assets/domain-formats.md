@@ -5,8 +5,8 @@
 
 Son los formatos de la skill `domain-modeling` de Matt Pocock (`GLOSSARY-FORMAT.md` y
 `ADR-FORMAT.md`). Respetalos al pie de la letra, incluidos los encabezados en inglés
-(`## Language`, `_Avoid_:`): `/grill-with-docs` y `domain-modeling` extienden estos
-archivos después y esperan exactamente esta forma.
+(`## Language`, `_Avoid_:`): `/mattpocock-skills:grill-with-docs` y
+`domain-modeling` extienden estos archivos después y esperan exactamente esta forma.
 
 ---
 

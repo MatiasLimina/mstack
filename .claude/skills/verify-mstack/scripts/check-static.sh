@@ -35,6 +35,7 @@ static-skills     check_retired_skills
 static-tests      check_no_tests
 static-personal   check_personal_design_paths
 static-design     check_design_guides
+static-agents     check_agents
 "
 CHECK_NAMES=(); CHECK_FUNCS=()
 while read -r n f; do
@@ -470,7 +471,7 @@ RETIRED_MODELS="argon hydrogen"
 check_retired_models() {
   local out="" re files=()
   re="(^|[^a-z])($(printf '%s' "$RETIRED_MODELS" | tr ' ' '|'))([^a-z]|$)"
-  mapfile -t files < <(find "$ROOT/skills" -type f -name '*.md'; ls "$ROOT/README.md" "$ROOT/config/CLAUDE.md" 2>/dev/null)
+  mapfile -t files < <(find "$ROOT/skills" "$ROOT/agents" -type f -name '*.md' 2>/dev/null; ls "$ROOT/README.md" "$ROOT/config/CLAUDE.md" 2>/dev/null)
   # Un solo awk sobre todos los archivos, en el orden de la lista.
   if [ ${#files[@]} -gt 0 ]; then
     out=$(RE="$re" PFX="$ROOT/" awk '
@@ -769,6 +770,34 @@ check_design_guides() {
     fail
   else
     echo "PASS guías y lentes de design-studio (static-design)"
+  fi
+}
+
+# --- Chequeo: los agentes que nombra el workflow (static-agents) ------------
+# config/CLAUDE.md manda a usar estos agentes y sync.ps1 instala cada
+# agents/<nombre>.md. Claude Code los registra por su name:, así que tiene que
+# coincidir con el archivo.
+REQUIRED_AGENTS="advisor scout"
+
+check_agents() {
+  local out="" a f i=0 files=() names=()
+  for a in $REQUIRED_AGENTS; do
+    [ -f "$ROOT/agents/$a.md" ] || out="$out  agents/$a.md: no existe, y config/CLAUDE.md manda a usar el agente $a"$'\n'
+  done
+  for f in "$ROOT"/agents/*.md; do [ -f "$f" ] && files+=("$f"); done
+  [ ${#files[@]} -gt 0 ] && mapfile -t names < <(frontmatter_names "${files[@]}")
+  for f in "${files[@]}"; do
+    a="${f##*/}"; a="${a%.md}"
+    [ "${names[i]-}" = "$a" ] \
+      || out="$out  agents/$a.md: name: '${names[i]-}' pero el archivo es '$a.md'"$'\n'
+    i=$((i + 1))
+  done
+  if [ -n "$out" ]; then
+    echo "FAIL agentes del workflow (static-agents):"
+    printf '%s' "$out"
+    fail
+  else
+    echo "PASS agentes del workflow (static-agents)"
   fi
 }
 

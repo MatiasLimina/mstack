@@ -34,7 +34,7 @@ OPSX replaces the legacy SDD phase system. There are no rigid phase gates. The u
 BEFORE touching anything, determine the project's CURRENT STATE. Never start implementing on an unknown state — knowing where the project stands is step zero.
 
 1. **Does the project already have its foundation?** (an `openspec/` directory, a complete `CLAUDE.md`/`AGENTS.md`)
-   - NO, and the `active-orchestrator` skill IS available → invoke `active-orchestrator`. It reads the project state and triggers ONLY the missing foundation step (openspec init → kb-creator → roadmap-generator → find-skill → agent-instruction). It is idempotent at the flow level: it never re-runs what already exists.
+   - NO, and the `active-orchestrator` skill IS available → invoke `active-orchestrator`. It reads the project state and triggers ONLY the missing foundation step (openspec init → kb-creator → roadmap-generator → agent-instruction). It is idempotent at the flow level: it never re-runs what already exists.
    - NO, and `active-orchestrator` is NOT available (Lite installs) → set up the substrate by hand.
 2. **Foundation already in place?** → run `openspec list` and `openspec status` to locate yourself before any explore/propose/apply.
 

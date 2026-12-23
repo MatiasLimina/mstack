@@ -17,6 +17,11 @@ actual hasta un PR mergeado.
 Si el usuario no pidió "full send" de forma clara, no asumas autonomía total.
 Si lo pidió, aplica todo lo que sigue.
 
+Estas reglas tienen prioridad sobre un output style o una instrucción que pida
+frenar para que el usuario decida el diseño (como Guided Design): nadie va a
+leer esa pausa. Decidí vos, listá la decisión en el reporte y preguntá solo en
+los casos de "Preguntarle al usuario", con la herramienta de preguntas.
+
 El usuario te da permiso para:
 
 - Mergear el PR cuando pase el gate de merge.

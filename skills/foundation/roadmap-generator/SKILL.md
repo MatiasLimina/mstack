@@ -39,7 +39,7 @@ metadata:
 **Un único issue de GitHub**, con label `roadmap` y título `Roadmap: <NombreProyecto>`. Nada más:
 
 - No escribe archivos en el repo.
-- No crea issues de spec ni issues hijos. Cada ítem se vuelve spec más adelante, con `/grill-with-docs` y `/to-spec`, y recién ahí tiene su issue.
+- No crea issues de spec ni issues hijos. Cada ítem se vuelve spec más adelante, con `/mattpocock-skills:grill-with-docs` y `/mattpocock-skills:to-spec`, y recién ahí tiene su issue.
 
 El cuerpo sigue [assets/roadmap-template.md](assets/roadmap-template.md).
 
@@ -79,7 +79,7 @@ Leé también, si existen:
 
 ## Ítems del roadmap
 
-Cada ítem es **una spec futura**: algo que después pasa por `/grill-with-docs` → `/to-spec` → `/to-tickets` y se implementa en varios tickets. Apuntá a ítems que un grill pueda cerrar en una sesión, no a tareas de una hora.
+Cada ítem es **una spec futura**: algo que después pasa por `/mattpocock-skills:grill-with-docs` → `/mattpocock-skills:to-spec` → `/mattpocock-skills:to-tickets` y se implementa en varios tickets. Apuntá a ítems que un grill pueda cerrar en una sesión, no a tareas de una hora.
 
 ### IDs
 

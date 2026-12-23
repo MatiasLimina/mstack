@@ -25,6 +25,8 @@ El día a día: revisar cambios, consultar al council, abrir y vigilar PRs, y el
 | `opsx-orchestrator` | "opsx" | Modo orquestador OpenSpec (propose/apply/archive), opt-in para proyectos que usan `openspec/`. | Propia (antes vivía en el `CLAUDE.md` global) |
 | `leaving-pr-comments` | (automática) | Formatea los comentarios que un agente deja en GitHub en tu nombre. La usan `file-pr` y `babysit-pr`. | Adaptada de `leaving-pr-comments` ([tstack](https://github.com/t3dotgg/tstack)) |
 | `unslop` | `/unslop` | Saca de un texto las marcas típicas de la escritura de IA. Solo la invocás vos. | Copia de `unslop` ([pstack](https://github.com/cursor/plugins/tree/main/pstack)) |
+| `create-verification-skill` | `/create-verification-skill` | Crea en `.claude/skills/` la skill `verify-<proyecto>` de un repo: cómo levantar la app, manejarla como un usuario y guardar la prueba. Se corre una vez por proyecto. Solo la invocás vos. | Adaptada de `create-verification-skill` ([pstack](https://github.com/cursor/plugins/tree/main/pstack)) |
+| `maintain-verification-skill` | `/maintain-verification-skill` | Recorre la app y corrige la skill `verify-<proyecto>` si quedó vieja, con un PR como máximo. Solo la invocás vos. | Adaptada de `maintain-verification-skill` ([pstack](https://github.com/cursor/plugins/tree/main/pstack)) |
 
 ### Diseño
 
@@ -57,6 +59,16 @@ La cadena de arranque de un proyecto grande y vacío; el orden está más abajo,
 | `kb-creator` | "armá la KB" | Fundación: arma la base de conocimiento del proyecto en `knowledge-base/`, el vocabulario en `GLOSSARY.md` y las decisiones como ADRs en `docs/adr/`. | Adaptada de [Group-Active-IA/kb-creator](https://github.com/Group-Active-IA/kb-creator) |
 | `roadmap-generator` | "armá el roadmap" | Fundación: publica el plan de trabajo como un issue de roadmap en GitHub, con una línea de task list por spec futura. | Adaptada de [Group-Active-IA/roadmap-generator](https://github.com/Group-Active-IA/roadmap-generator) |
 | `agent-instruction` | "generá el AGENTS.md" | Fundación: escribe las instrucciones del proyecto en `AGENTS.md` (y un `CLAUDE.md` que lo importa) a partir de la KB y el roadmap, sin pisar las secciones ajenas como `## Agent skills`. | Adaptada de [JuanCruzRobledo/agent-instruction](https://github.com/JuanCruzRobledo/agent-instruction) |
+
+## Agentes
+
+Sub-agentes de solo lectura que viven en `agents/` y se instalan en
+`~/.claude/agents/`. Los dos son propios.
+
+| Agente | Modelo | Qué hace |
+|---|---|---|
+| `advisor` | Opus | Segunda opinión en dos casos: el mismo error falla 2 veces seguidas, o aceptás que reemplace el gate final porque no hay ruta al revisor. |
+| `scout` | Haiku | Barridos grandes de archivos y documentación; devuelve rutas y líneas. |
 
 ## Workflow
 
@@ -135,9 +147,9 @@ resto) y GitHub la tilda sola al cerrarse la spec.
 
 ## Instalación
 
-Clonar el repo y correr el script de sincronización (copia las skills y
-`config/CLAUDE.md` a `~/.claude/`, haciendo backup en `CLAUDE.md.bak` sin tocar
-tus otras skills):
+Clonar el repo y correr el script de sincronización (copia las skills, los
+agentes y `config/CLAUDE.md` a `~/.claude/`, haciendo backup en `CLAUDE.md.bak`
+sin tocar tus otras skills ni agentes):
 
 ```powershell
 git clone https://github.com/MatiasLimina/mstack
@@ -147,11 +159,14 @@ cd mstack
 
 Para actualizar después de un `git pull`, volvé a correr `.\scripts\sync.ps1`.
 Acepta `-DryRun` (muestra qué cambiaría sin escribir nada) y `-SkipClaudeMd`
-(actualiza solo las skills).
+(deja intacto el `CLAUDE.md` global).
 
 **Ojo:** cada skill de mstack instalada en `~/.claude/skills/` se reemplaza entera
 en cada sincronización, así que lo que edites a mano ahí se pierde. Las
 ediciones van en el repo de mstack. Las skills de otras fuentes no se tocan.
+
+Con los agentes pasa lo mismo: se reemplazan solo los que publica mstack
+(`advisor` y `scout`). Si el instalado era distinto, queda en `<agente>.md.bak`.
 
 Cuando mstack retira o renombra una skill, el nombre viejo va a
 `config/retired-skills.txt`, y el script borra su copia instalada en
@@ -202,20 +217,16 @@ El workflow usa skills de terceros que este repo no copia:
 # Matt Pocock (grill-with-docs, to-spec, implement, tdd, code-review): plugin, se actualiza solo
 claude plugin marketplace add mattpocock/skills
 claude plugin install mattpocock-skills@mattpocock --scope user
-
-# pstack (Lauren Tan): solo las dos skills de verificación; el plugin entero suma ~40 skills que el workflow no usa
-git clone https://github.com/cursor/plugins cursor-plugins
-Copy-Item -Recurse -Force "cursor-plugins\pstack\skills\create-verification-skill" "$env:USERPROFILE\.claude\skills\"
-Copy-Item -Recurse -Force "cursor-plugins\pstack\skills\maintain-verification-skill" "$env:USERPROFILE\.claude\skills\"
 ```
 
 No mezcles el plugin de Matt con copias sueltas de sus skills en
 `~/.claude/skills`: quedarían duplicadas.
 
-Las skills de fundación vienen en este repo; no hace falta active-stack para
-correrlas. Los agentes `advisor` y `scout` vienen de **active-stack**. Instalalo
-antes, pero ojo: su install/update reescribe el `CLAUDE.md` global con bloques
-`active-stack:sdd-*`; después de correrlo, volvé a copiar `config/CLAUDE.md`.
+Las skills de fundación, las de verificación y los agentes `advisor` y `scout`
+vienen en este repo: no hacen falta active-stack ni pstack. Si igual usás
+active-stack, ojo: su install/update reescribe el `CLAUDE.md` global y puede
+reinstalar sus propios agentes; después de correrlo, volvé a correr
+`.\scripts\sync.ps1`.
 
 `config/CLAUDE.md` es el `CLAUDE.md` global: shell, workflow, governance,
 gate final y preferencias. Reemplaza al tuyo (el bloque de instalación hace
@@ -276,8 +287,8 @@ Este stack se apoya en el trabajo de otros. Gracias a:
   `agent-instruction` es una adaptación de su skill.
   Ver [`NOTICE.md`](NOTICE.md).
 - **Lauren Tan** — [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT).
-  La idea de una skill de verificación por proyecto (`create-verification-skill`)
-  viene de ahí. `unslop` es una copia de su skill homónima.
+  `create-verification-skill` y `maintain-verification-skill` son adaptaciones
+  de sus skills homónimas, y `unslop` es una copia de la suya.
   Ver [`NOTICE.md`](NOTICE.md).
 - **Julien Thibeaut (ibelick)** — [skills](https://github.com/ibelick/skills) (MIT).
   `extract-taste` es una adaptación de su skill homónima (el script de medición

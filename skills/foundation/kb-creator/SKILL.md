@@ -67,7 +67,7 @@ Si el dominio lo requiere, sumá extras con prefijo `1X_` o `2X_` y nombre kebab
 - **Términos**: cada término del dominio se define **una sola vez**, en `GLOSSARY.md`. Los archivos de la KB lo usan en negrita con link al glosario (`[**Turno**](../GLOSSARY.md)`) y no lo redefinen. Un término de actor se define en el glosario; `03` describe sus permisos.
 - **Decisiones**: una decisión de diseño va a un ADR solo si pasa el filtro ADR de [assets/domain-formats.md](assets/domain-formats.md) (difícil de revertir, sorprendente sin contexto, resultado de un trade-off real). Una decisión que no lo pasa queda como una línea en el archivo temático donde se aplica (stack en `02`, patrones en `08`). Un proyecto con stack decidido tiene al menos un ADR: las tecnologías con lock-in (base de datos, auth, deploy) pasan el filtro.
 - **Supuestos**: todo supuesto inferido va a `10_preguntas_abiertas.md`, sección "Supuestos a validar".
-- **Archivos existentes**: si `GLOSSARY.md` o `docs/adr/` ya existen (por ejemplo, de un `/grill-with-docs` anterior), extendelos: sumá los términos que faltan y numerá los ADRs nuevos a partir del más alto. Los términos y ADRs existentes quedan como están; si la KB los contradice, registrá la contradicción en `10_preguntas_abiertas.md`.
+- **Archivos existentes**: si `GLOSSARY.md` o `docs/adr/` ya existen (por ejemplo, de un `/mattpocock-skills:grill-with-docs` anterior), extendelos: sumá los términos que faltan y numerá los ADRs nuevos a partir del más alto. Los términos y ADRs existentes quedan como están; si la KB los contradice, registrá la contradicción en `10_preguntas_abiertas.md`.
 
 ### Discovery previo (opcional)
 
