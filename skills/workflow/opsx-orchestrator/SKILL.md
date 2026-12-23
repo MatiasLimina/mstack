@@ -231,7 +231,7 @@ Read this table at session start (or before first delegation), cache it for the 
 | scout (agent `scout`) | haiku | medium | File discovery, grep scans, docs lookup |
 | apply | sonnet | medium (high if governance CRITICAL/HIGH) | Implementation; highest token volume |
 | archive | haiku | low | File operations |
-| advisor (agent `advisor`) | opus | high | Read-only review at checkpoints |
+| advisor (agent `advisor`) | opus | high | Read-only; only in the cases the global `CLAUDE.md` lists |
 | default | sonnet | medium | General delegation |
 
 

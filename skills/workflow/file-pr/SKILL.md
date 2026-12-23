@@ -25,8 +25,7 @@ BIEN
 > ✅ perf(server): frames del websocket 70%+ más chicos con gzip
 
 Esta skill define el formato de la descripción, aunque otra skill cargada (como
-`mattpocock-skills:pr`) pida secciones o una plantilla distinta. Si el repo
-tiene su propia plantilla de PR, respetala.
+`mattpocock-skills:pr`) pida secciones o una plantilla distinta.
 
 Arrancá la descripción con una explicación simple del problema, basada en el
 pedido original del usuario, y después contá brevemente la solución. No
