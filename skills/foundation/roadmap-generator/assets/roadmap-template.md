@@ -12,7 +12,7 @@ Cuerpo del issue `Roadmap: <NombreProyecto>`. Adaptá nombres y contenido al dom
 
 1. Elegí un ítem cuyas dependencias (`deps`) ya estén cerradas. El camino crítico marca cuáles conviene priorizar.
 2. Leé los punteros de `leer` del ítem.
-3. Corré `/grill-with-docs` sobre el ítem y después `/to-spec`.
+3. Corré `/mattpocock-skills:grill-with-docs` sobre el ítem y después `/mattpocock-skills:to-spec`.
 4. Cuando la spec exista como issue `#N`, editá este roadmap y dejá la línea del ítem como `- [ ] R-NN #N`: se conserva el ID y se reemplaza el resto. GitHub muestra el título y el estado de la spec en esa línea.
 5. Los IDs `R-NN` no se renumeran ni se reciclan. Las dependencias, el árbol y el camino crítico los usan.
 

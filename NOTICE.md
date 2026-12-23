@@ -46,6 +46,8 @@ SOFTWARE.
 Skills derivadas:
 
 - `skills/workflow/unslop` (de `pstack/skills/unslop`)
+- `skills/workflow/create-verification-skill` (de `pstack/skills/create-verification-skill`)
+- `skills/workflow/maintain-verification-skill` (de `pstack/skills/maintain-verification-skill`)
 
 Fuente: https://github.com/cursor/plugins/tree/main/pstack
 

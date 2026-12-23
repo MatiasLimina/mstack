@@ -21,9 +21,9 @@ No escribe archivos en el repo ni crea issues hijos. Antes de publicar te muestr
 
 Es el tercer paso de la fundación:
 
-`discovery-research` (opcional) → `kb-creator` → **`roadmap-generator`** → `agent-instruction` → `/setup-matt-pocock-skills`
+`discovery-research` (opcional) → `kb-creator` → **`roadmap-generator`** → `agent-instruction` → `/mattpocock-skills:setup-matt-pocock-skills`
 
-Después, cada ítem del roadmap entra al workflow normal: `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement`. Cuando la spec de un ítem existe como `#N`, su línea pasa a `- [ ] R-NN #N`.
+Después, cada ítem del roadmap entra al workflow normal: `/mattpocock-skills:grill-with-docs` → `/mattpocock-skills:to-spec` → `/mattpocock-skills:to-tickets` → `/mattpocock-skills:implement`. Cuando la spec de un ítem existe como `#N`, su línea pasa a `- [ ] R-NN #N`.
 
 ---
 

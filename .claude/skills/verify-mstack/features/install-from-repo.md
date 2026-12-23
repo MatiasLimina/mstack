@@ -1,6 +1,7 @@
 # Instalar las skills desde el repo
 
-El dev copia cada skill de `skills/<categoría>/<skill>/` de mstack a `~/.claude/skills/<skill>/`, plana, como hace `scripts/sync.ps1`, y
+El dev copia cada skill de `skills/<categoría>/<skill>/` de mstack a `~/.claude/skills/<skill>/`, plana, como hace `scripts/sync.ps1` (que además
+instala los agentes; acá no hacen falta, la fundación no los usa), y
 desde ese momento las sesiones nuevas de Claude Code usan esa versión. Para la
 corrida de punta a punta es obligatorio: si no, se prueban las skills viejas de
 active-stack que ya estaban instaladas.

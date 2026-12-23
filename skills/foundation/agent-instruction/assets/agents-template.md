@@ -88,7 +88,10 @@ Todo el trabajo vive en GitHub Issues:
 3. /mattpocock-skills:grill-with-docs → /mattpocock-skills:to-spec   → issue de spec #M
 4. Editar la línea del ítem en el roadmap: - [ ] R-NN #M
 5. /mattpocock-skills:to-tickets                                      → issues hijos con bloqueos
-6. Por cada ticket desbloqueado: su rama, /mattpocock-skills:implement #T, su PR con "Closes #T"
+6. Implementar, según el label governance:* de los tickets de la spec:
+   - todos LOW/MEDIUM → /mattpocock-skills:implement-spec #M, en su worktree, un PR para toda la spec
+   - alguno HIGH/CRITICAL o sin label → por cada ticket desbloqueado: su worktree y su rama,
+     /mattpocock-skills:implement #T, su PR con "Closes #T"
 ```
 
 Aplicar TODAS las reglas duras en cada paso. Ante conflicto entre la KB y este archivo, las reglas duras prevalecen.

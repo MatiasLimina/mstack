@@ -11,8 +11,9 @@ description: Hace el mismo trabajo que full-send pero se frena con el PR listo p
 Hacé el mismo trabajo que `full-send`, pero frená con el PR listo para que el
 usuario lo mergee. Nunca lo mergees.
 
-Leé [full-send](../full-send/SKILL.md) y seguí su workflow, sus reglas de
-prueba, de feedback y de vigilancia. Un pedido explícito de "full stop"
+Leé [full-send](../full-send/SKILL.md) y seguí su workflow, su prioridad sobre
+los output styles que piden frenar, y sus reglas de prueba, de feedback y de
+vigilancia. Un pedido explícito de "full stop"
 autoriza ese trabajo sin un pedido aparte de "full send". Eso incluye el
 permiso para probar de full-send: un pedido de "full stop" es el permiso para
 los métodos de prueba que pida la sección Prueba, aunque un archivo del

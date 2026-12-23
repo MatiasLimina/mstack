@@ -75,8 +75,8 @@ LOW/MEDIUM, que se cierran con un PR por spec (ADR-0003 de mstack).
      T3 Code, cada ticket en su hilo, y el agente que arranca en el checkout
      principal lo muda solo con `t3_worktree_handoff`; fuera de T3 Code,
      `git worktree add`.
-- `implement` commitea en la rama actual, así que `/implement #N` corre
-  parado en la rama del ticket, dentro de su worktree (ver "Worktrees").
+- `implement` commitea en la rama actual, así que
+  `/mattpocock-skills:implement #N` corre parado en la rama del ticket, dentro de su worktree (ver "Worktrees").
   Arrancá un ticket recién cuando sus bloqueantes estén mergeados.
 - En `implement-spec`, abrí siempre el PR draft de la rama integrada con
   `Closes` de la spec y de cada ticket; nunca cierres issues con
@@ -102,7 +102,7 @@ LOW/MEDIUM, que se cierran con un PR por spec (ADR-0003 de mstack).
   `/mattpocock-skills:setup-matt-pocock-skills` con GitHub como tracker antes
   del primer `to-spec` (en la fundación, después de `agent-instruction`); sin
   eso, `to-spec` y `to-tickets` no saben dónde publicar.
-- `verify-<proyecto>` se crea con `/create-verification-skill` (pstack) si el
+- `verify-<proyecto>` se crea con `/create-verification-skill` si el
   proyecto no la tiene.
 - Implementá test-first con `mattpocock-skills:tdd`. Nunca escribas aserciones
   triviales (tautologías, chequeos solo de tipo).
@@ -164,12 +164,14 @@ locales); no los copies. Si un proyecto necesita bootstrap, lo declara en su
 
 ## Delegación
 
-Delegá cuando el trabajo inflaría tu contexto sin necesidad:
+Trabajá inline por defecto: un sub-agente arranca en frío y vuelve a leer lo
+que ya sabés. Delegá solo cuando eso rinda:
 
-- Leer 1-3 archivos para decidir o verificar → inline.
-- Explorar 4+ archivos, barridos de grep, docs → agente `scout` (Haiku).
-- Correr tests o builds largos, o escribir una feature en varios archivos →
-  sub-agente, con el contexto completo en el brief (arranca en frío).
+- Leer algunos archivos, una búsqueda puntual, correr tests o builds → inline.
+- Barridos grandes (muchos archivos, greps amplios, docs) → agente `scout`
+  (Haiku).
+- Módulos independientes que se pueden escribir en paralelo → sub-agentes, con
+  el contexto completo en el brief.
 - En dominios CRITICAL/HIGH leé los archivos clave vos, no solo el resumen
   de `scout`.
 

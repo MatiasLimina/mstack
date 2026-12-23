@@ -35,7 +35,7 @@ tickets → implement). El **Gusto personal** y la **Biblioteca de referencias**
 | Rol | Proveedor / modelo | Razonamiento |
 |---|---|---|
 | Líder y diseñador | `antigravity` / `gemini-4-neon` | `thought_level: high` |
-| Diseñador | `claudeAgent` / `claude-opus-5-5` | effort `high` |
+| Diseñador | `claudeAgent` / `claude-opus-5-6` | effort `high` |
 | Diseñador | `opencode` / un modelo gratis (ver [Diseñador de OpenCode](#diseñador-de-opencode)) | su nivel más alto |
 
 - Un miembro se cambia con una línea en "Overrides de skills" del

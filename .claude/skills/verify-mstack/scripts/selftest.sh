@@ -45,12 +45,13 @@ uncovered_checks() {
   done
 }
 
-# Copia limpia de lo que lee check-static: skills/, .claude/skills/, NOTICE.md,
+# Copia limpia de lo que lee check-static: skills/, agents/, .claude/skills/, NOTICE.md,
 # README.md y config/CLAUDE.md.
 fresh_copy() {
   local dst="$SCRATCH/$1"
   mkdir -p "$dst/.claude"
   cp -r "$REPO/skills" "$dst/skills"
+  cp -r "$REPO/agents" "$dst/agents"
   cp -r "$REPO/.claude/skills" "$dst/.claude/skills"
   cp "$REPO/NOTICE.md" "$dst/NOTICE.md"
   cp "$REPO/README.md" "$dst/README.md"
@@ -125,7 +126,8 @@ expect all-checks "$r" todos 0 \
   '^PASS skills retiradas \(static-skills\)$' \
   '^PASS pruebas fuera de skills/ \(static-tests\)$' \
   '^PASS estado personal de diseño \(static-personal\)$' \
-  '^PASS guías y lentes de design-studio \(static-design\)$'
+  '^PASS guías y lentes de design-studio \(static-design\)$' \
+  '^PASS agentes del workflow \(static-agents\)$'
 
 # 0b. Un nombre de chequeo desconocido es un error de uso: exit 2 y la lista
 # de nombres válidos, para que un typo no corra cero chequeos y pase en verde.
@@ -291,6 +293,11 @@ expect retired-model "$r" static-models 1 '^  skills/workflow/council/SKILL\.md:
 r=$(fresh_copy retired-model-readme)
 printf '\nEl diseñador Hydrogen propone una opción.\n' >> "$r/README.md"
 expect retired-model-readme "$r" static-models 1 '^  README\.md:[0-9]+:.*Hydrogen'
+
+# 9c. Un agente que nombra un modelo fuera de uso también cuenta.
+r=$(fresh_copy retired-model-agent)
+printf '\nUsá Argon.\n' >> "$r/agents/scout.md"
+expect retired-model-agent "$r" static-models 1 '^  agents/scout\.md:[0-9]+:.*Argon'
 
 # 10. El CLAUDE.md global pierde la sección de contenido externo: static-external falla y nombra el archivo.
 r=$(fresh_copy external-missing)
@@ -586,6 +593,16 @@ awk '/^## `harden`$/ { h = 1 } h && /^### Criterio de salida$/ { next } { print 
   "$r/skills/design/design-studio/references/lentes.md" > "$r/lentes.tmp" \
   && mv "$r/lentes.tmp" "$r/skills/design/design-studio/references/lentes.md"
 expect design-lenses-section "$r" static-design 1 "^  skills/design/design-studio/references/lentes\.md:[0-9]+: la lente 'harden' no tiene '### Criterio de salida'"
+
+# 17e. Falta un agente que el workflow manda a usar.
+r=$(fresh_copy agents-missing)
+rm "$r/agents/scout.md"
+expect agents-missing "$r" static-agents 1 '^  agents/scout\.md: no existe, y config/CLAUDE\.md manda a usar el agente scout'
+
+# 17f. El name: de un agente no coincide con su archivo.
+r=$(fresh_copy agents-name)
+sed -i 's/^name: advisor/name: asesor/' "$r/agents/advisor.md"
+expect agents-name "$r" static-agents 1 "^  agents/advisor\.md: name: 'asesor' pero el archivo es 'advisor\.md'"
 
 # 18. El control de cobertura detecta y nombra un chequeo sin escenario: la
 # lista real de --list-checks más uno inventado, contra los chequeos apuntados.

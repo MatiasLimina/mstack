@@ -31,7 +31,7 @@ FOR EACH TASK:
 │   ├── Read relevant spec scenarios (these ARE your acceptance criteria)
 │   ├── Read the design decisions (these CONSTRAIN your approach)
 │   ├── Read existing code and test patterns (match the style)
-│   └── Determine test layer (see "Choosing Test Layer" below)
+│   └── Pick the test layer (unit, integration, E2E) that observes the behavior
 │
 ├── 2. RED — Write a failing test FIRST
 │   ├── Write test(s) that describe the expected behavior from the spec
