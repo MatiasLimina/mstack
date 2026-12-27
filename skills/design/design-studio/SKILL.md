@@ -215,8 +215,8 @@ Usá la carpeta de corrida que creaste en el paso 1, con sus subcarpetas
 generalos antes de lanzar a nadie, como dice [Assets](#assets).
 
 Lanzá los tres con `delegate_task` en paralelo (los dos Opus son dos
-delegados separados), cada uno con el brief completo, su dirección, la ruta absoluta de su subcarpeta, los módulos de oficio, las
-rutas absolutas de los lienzos de referencias, de `docs/design/DESIGN.md` y
+delegados separados), cada uno con el brief completo, su dirección, la ruta
+absoluta de su subcarpeta, los módulos de oficio, las rutas absolutas de los lienzos de referencias, de `docs/design/DESIGN.md` y
 del **Gusto personal** si existen, la lista de assets de su subcarpeta y la
 de los que fallaron (ver [Assets](#assets)), y estas reglas:
 
@@ -412,9 +412,11 @@ direcciones divergentes.
    [catálogo de Lentes](references/lentes.md)). Puede pedir assets nuevos.
    No hay segunda parada de brief: seguí directo.
 3. **Finalistas.** Creá `<carpeta de corrida>/ronda-2/` con una subcarpeta
-   por finalista; la Ronda 1 queda intacta como referencia. Las hacen los
-   autores de las dos opciones elegidas; si se sintetiza desde una sola base
-   o desde las tres, Opus y Neon. Generá o copiá sus assets a
+   por finalista, con el nombre de la de su autor en la Ronda 1 (`opus/`,
+   `opus-2/` o `neon/`); la Ronda 1 queda intacta como referencia. Las hacen
+   los autores de las dos opciones elegidas; si se sintetiza desde una sola
+   base o desde las tres, Neon y un Opus: el autor de la base si es de Opus,
+   si no el primero. Generá o copiá sus assets a
    `ronda-2/<autor>/assets/` y lanzalos como en el paso 4, con el mini-brief,
    su dirección finalista, las rutas de las opciones de Ronda 1 que heredan y
    el catálogo de Lentes.
