@@ -36,15 +36,18 @@ tickets → implement). El **Gusto personal** y la **Biblioteca de referencias**
 |---|---|---|
 | Líder y diseñador | `antigravity` / `gemini-4-neon` | `thought_level: high` |
 | Diseñador | `claudeAgent` / `claude-opus-5-6` | effort `high` |
-| Diseñador | `opencode` / un modelo gratis (ver [Diseñador de OpenCode](#diseñador-de-opencode)) | su nivel más alto |
+| Segundo diseñador Opus | `claudeAgent` / `claude-opus-5-6` | effort `high` |
 
 - Un miembro se cambia con una línea en "Overrides de skills" del
   `CLAUDE.md` global, una por rol: `design-studio — líder: <proveedor>/<modelo>`,
-  `design-studio — diseñador opus: ...` o `design-studio — diseñador opencode: ...`.
+  `design-studio — diseñador opus: ...` o `design-studio — diseñador opus 2: ...`.
   Los roles sin línea usan la tabla.
+- Si el usuario nombra un diseñador al invocar la skill ("design-studio con
+  Qwen"), ese modelo ocupa el lugar del segundo Opus, con su nivel de
+  razonamiento más alto. Si no nombra ninguno, no le ofrezcas elegir.
 - Gemini va siempre por `antigravity`, nunca por `opencode`.
-- El tercer diseñador viene de OpenCode para sumar un ángulo de otra familia
-  de modelos.
+- Opus va dos veces, con direcciones distintas: en diseño la variedad la da
+  la dirección, y equilibra a Neon, que además escribe el brief y la crítica.
 - **Neon lidera con lo que escribe**: el brief, la crítica y el mini-brief de
   Ronda 2. La orquestación (lanzar delegados, generar assets, correr el
   **Chequeo anti-slop**, mostrar) la hace esta sesión, porque un delegado no
@@ -57,29 +60,10 @@ cualquier otra cosa.
 
 - Sin `orchestrator_capabilities` (fuera de T3 Code) o sin Neon: no arranques.
   Reportá el motivo.
-- Si falta Opus: decile al usuario y preguntale si sigue con menos opciones.
-  Si falta el diseñador de OpenCode que eligió, mostrale las alternativas de
-  la recomendación; si no hubo recomendación (lo nombró él), preguntale cuál
-  usar.
+- Si falta Opus (o el diseñador que nombró el usuario): decile al usuario y
+  preguntale si sigue con menos opciones o qué modelo usar.
 - Cada miembro que falta se reporta; el reemplazo lo elige el usuario,
   nunca vos.
-
-## Diseñador de OpenCode
-
-El usuario lo nombra al invocar la skill ("design-studio con Qwen") o en el
-override `design-studio — diseñador opencode: <proveedor>/<modelo>`; en ese
-caso usá ese, sin recomendar. Si no, recomendale uno:
-
-- Seguí los pasos 2 a 4 de "Recomendar el tercer miembro" de la skill
-  `council` (`~/.claude/skills/council/SKILL.md`; está en otra categoría del
-  repo, por eso va sin enlace): solo modelos gratis de OpenCode, fuentes y
-  reglas de su `fuentes.md` (`~/.claude/skills/council/fuentes.md`).
-  La tarea es la fila "UI / web" del mapa, también para imágenes.
-- Armala mientras Neon escribe el brief (paso 2) y presentala en la parada
-  del brief (paso 3): el modelo elegido con motivo y dos alternativas. Esa
-  parada reemplaza el "frená" del paso 4 del council.
-- Neon escribe el brief antes de la parada porque es miembro fijo; ningún
-  otro delegado arranca hasta que el usuario acepte el diseñador.
 
 ## 1. Detectar el medio y el tipo de pantalla
 
@@ -132,7 +116,7 @@ y las direcciones que el usuario haya dado al invocar la skill.
 
 Creá siempre la **carpeta de corrida** fuera del repo (el scratchpad de la
 sesión si existe; si no, el directorio temporal del sistema), con una
-subcarpeta por diseñador: `opus/`, `opencode/`, `neon/`. La usan los lienzos
+subcarpeta por diseñador: `opus/`, `opus-2/`, `neon/`. La usan los lienzos
 de abajo, los assets y el paso 4, aunque no haya referencias que medir.
 
 Si el usuario no dio URLs ni imágenes, listá los lienzos de la **Biblioteca
@@ -203,10 +187,11 @@ El brief cubre:
   [referencia de operación](references/operacion.md), antes de las direcciones: 5
   conceptos del mundo del producto, 5 colores de ese mundo, una firma y 3
   elecciones obvias descartadas con su alternativa.
-- Una **dirección** por diseñador (Opus, OpenCode, Neon), distinta entre sí:
+- Una **dirección** por diseñador (Opus, segundo Opus, Neon), distinta entre sí:
   una frase de estilo más 2-3 decisiones concretas (paleta, tipografía, densidad,
-  layout). Las direcciones que dio el usuario se respetan tal cual; Neon
-  completa solo las libres.
+  layout). Las de los dos Opus son las más alejadas entre sí: comparten modelo,
+  así que la variedad sale solo de la dirección. Las direcciones que dio el
+  usuario se respetan tal cual; Neon completa solo las libres.
 - **Assets** (opcional, medio web, móvil o escritorio): hasta 3 imágenes que
   el pedido necesite (fotografía editorial, texturas, ilustración compleja),
   cada una con nombre de archivo, prompt y si es compartida o de una
@@ -218,20 +203,19 @@ Mostrale al usuario un resumen del brief: medio, tipo de pantalla y ritmo
 detectados (y la exploración del dominio, si es de operación), restricciones
 (con las referencias medidas, los lienzos propuestos desde la biblioteca y si
 existen `docs/design/DESIGN.md` y el **Gusto personal**), pantallas, la
-dirección de cada diseñador y los assets, más la recomendación del diseñador
-de OpenCode si hace falta. Esperá su OK al brief y al diseñador. Si acepta,
+dirección de cada diseñador y los assets. Esperá su OK al brief. Si acepta,
 cambia o descarta un lienzo propuesto, cambia o reemplaza una dirección o un
-asset, o elige otro modelo, actualizá y seguí sin volver a parar. Esta es la
+asset, o pide otro modelo, actualizá y seguí sin volver a parar. Esta es la
 única parada antes de diseñar.
 
 ## 4. Diseño en paralelo
 
 Usá la carpeta de corrida que creaste en el paso 1, con sus subcarpetas
-`opus/`, `opencode/` y `neon/`; no crees otra. Si el brief declara assets,
+`opus/`, `opus-2/` y `neon/`; no crees otra. Si el brief declara assets,
 generalos antes de lanzar a nadie, como dice [Assets](#assets).
 
-Lanzá los tres con `delegate_task` en paralelo, cada uno con el brief completo,
-su dirección, la ruta absoluta de su subcarpeta, los módulos de oficio, las
+Lanzá los tres con `delegate_task` en paralelo (los dos Opus son dos
+delegados separados), cada uno con el brief completo, su dirección, la ruta absoluta de su subcarpeta, los módulos de oficio, las
 rutas absolutas de los lienzos de referencias, de `docs/design/DESIGN.md` y
 del **Gusto personal** si existen, la lista de assets de su subcarpeta y la
 de los que fallaron (ver [Assets](#assets)), y estas reglas:
@@ -331,8 +315,8 @@ Cierra con su favorita.
 
 Mostrá cada opción con `html_preview` (si no corrió en el paso 5) y después
 `html_render`; en medio imagen, `opcion.png` u `opcion.svg` embebida en un HTML
-mínimo. Orden: A (Opus), B (OpenCode, con el
-nombre del modelo), C (Neon), cada una con su párrafo de crítica y sus
+mínimo. Orden: A (Opus), B (segundo Opus, o el
+modelo que nombró el usuario), C (Neon), cada una con su párrafo de crítica y sus
 **Lentes** recetadas. Las que Neon marcó como "no cumple", rotas o por un
 cliché que el brief no pidió se muestran igual, con la marca y el motivo.
 Cerrá con la favorita de Neon y preguntale al usuario cuál elige (en un

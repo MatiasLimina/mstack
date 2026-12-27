@@ -76,7 +76,7 @@ fuentes de gusto la fija el [núcleo de oficio](design-studio/references/oficio.
 - **Enlaces.** Entre skills de esta carpeta usá links relativos
   (`../design-studio/references/oficio.md`): funcionan igual en el repo y en la
   instalación plana. Hacia otra categoría, como `council`, nombrá la ruta
-  instalada (`~/.claude/skills/council/fuentes.md`) en vez de un link
+  instalada (`~/.claude/skills/council/SKILL.md`) en vez de un link
   ([ADR-0004](../../docs/adr/0004-skills-por-categoria-en-repo-e-instalacion-plana.md)).
 - **Un archivo nuevo** va dentro de la carpeta de su skill, nunca suelto en
   `design/`: lo suelto no se instala.

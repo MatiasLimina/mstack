@@ -404,9 +404,9 @@ check_gates() {
 # --- Chequeos de enlaces (static-links): los .md que enlaza una skill existen
 # Sus líneas dicen "(static-gates)", de antes de tener nombre propio, pero se
 # eligen con static-links. Cuentan los links Markdown relativos a un .md, como
-# [fuentes.md](fuentes.md) o (formato.md#relevamiento), en cada .md de la
-# carpeta de la skill y de sus subcarpetas. Un link roto deja a la skill sin su documento: al
-# council, sin las fuentes del tercer asiento; a golden-paths y a
+# [formato.md](formato.md) o (formato.md#relevamiento), en cada .md de la
+# carpeta de la skill y de sus subcarpetas. Un link roto deja a la skill sin su documento:
+# a golden-paths y a
 # security-council, sin el formato de lo que escriben; a ui-polish, sin su
 # checklist o sin las referencias de oficio y de movimiento de design-studio;
 # a design-studio, sin sus seis references (oficio, operacion, presentacion,
@@ -455,7 +455,6 @@ check_sibling_links() {
 
 # static-links: los enlaces de cada skill que tiene documentos hermanos.
 check_links() {
-  check_sibling_links council "fuentes del council"
   check_sibling_links golden-paths "enlaces de golden-paths"
   check_sibling_links ui-polish "enlaces de ui-polish"
   check_sibling_links design-studio "enlaces de design-studio"

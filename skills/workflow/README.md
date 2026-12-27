@@ -7,7 +7,7 @@ a punta. El orden en que se encadenan está en el diagrama de la sección
 
 | Skill | Para qué |
 |---|---|
-| [`council`](council/SKILL.md) | Tres modelos de distintos proveedores revisan o dan feedback. Sus fuentes para elegir el tercero están en [`council/fuentes.md`](council/fuentes.md). |
+| [`council`](council/SKILL.md) | Opus y Gemini revisan o dan feedback; un tercer modelo se suma solo si lo nombrás. |
 | [`cross-loop`](cross-loop/SKILL.md) | Un revisor de otro proveedor revisa el cambio en loop hasta que los dos agentes coinciden. |
 | [`file-pr`](file-pr/SKILL.md) | Abre un PR conciso. |
 | [`babysit-pr`](babysit-pr/SKILL.md) | Vigila CI y reviews del PR hasta que esté listo. |

@@ -114,7 +114,6 @@ expect all-checks "$r" todos 0 \
   '^PASS derivadas con Origen y NOTICE$' \
   '^PASS skills en el README$' \
   '^PASS tabla del gate final \(static-gates\)$' \
-  '^PASS fuentes del council \(static-gates\)$' \
   '^PASS enlaces de golden-paths \(static-gates\)$' \
   '^PASS enlaces de ui-polish \(static-gates\)$' \
   '^PASS enlaces de design-studio \(static-gates\)$' \
@@ -253,17 +252,6 @@ expect readme-row-elsewhere "$r" static-readme 1 'skills/workflow/solo-afuera: n
 r=$(fresh_copy gates-medium)
 sed -i 's/^| MEDIUM | .*/| MEDIUM | `mattpocock-skills:code-review` |/' "$r/README.md"
 expect gates-medium "$r" static-gates 1 '^  MEDIUM: config/CLAUDE\.md:[0-9]+ dice .* y README\.md:[0-9]+ dice '
-
-# 8. El council nombra su documento de fuentes y el archivo no existe: static-gates falla y lo nombra.
-r=$(fresh_copy council-sources)
-rm "$r/skills/workflow/council/fuentes.md"
-expect council-sources "$r" static-links 1 '^  skills/workflow/council/SKILL\.md:[0-9]+: nombra fuentes\.md pero skills/workflow/council/fuentes\.md no existe'
-
-# 8b. Un link con ancla (fuentes.md#5-mapa) también cuenta.
-r=$(fresh_copy council-sources-anchor)
-sed -i 's/](fuentes\.md)/](fuentes.md#5-mapa)/' "$r/skills/workflow/council/SKILL.md"
-rm "$r/skills/workflow/council/fuentes.md"
-expect council-sources-anchor "$r" static-links 1 '^  skills/workflow/council/SKILL\.md:[0-9]+: nombra fuentes\.md pero'
 
 # 8c. golden-paths enlaza su formato.md y el archivo no existe: static-gates falla y nombra la línea.
 r=$(fresh_copy golden-paths-links)

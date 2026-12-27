@@ -4,7 +4,7 @@ Cuando un diseño web, móvil o de escritorio requiere fotografía editorial, te
 
 ## Considered Options
 
-- **Que cada diseñador genere sus propias imágenes en el paso 4:** inviable por asimetría de proveedores (Opus y OpenCode no tienen `image-generator`, y los delegados no pueden lanzar otros delegados), lo que dejaría a Neon con ventaja artificial frente a los otros dos.
+- **Que cada diseñador genere sus propias imágenes en el paso 4:** inviable por asimetría de proveedores (los diseñadores que no son Gemini no tienen `image-generator`, y los delegados no pueden lanzar otros delegados), lo que dejaría a Neon con ventaja artificial frente a los otros dos.
 - **Dos pasadas con generación a demanda (diseñadores piden prompts → orquestador genera → diseñadores integran):** agrega una ronda completa de espera antes de ver el primer borrador y duplica la latencia del estudio.
 - **No cablear generación de imágenes y resolver todo con SVG/CSS:** obliga a los modelos a dibujar arte complejo en SVG crudo, una de las señales más evidentes de salida genérica de IA.
 
